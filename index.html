@@ -4714,8 +4714,13 @@
             // the name rises as far as its own width demands — a base
             // front is 86 tall, so even the widest name («غسالة
             // أطباق», needing a ~34-unit gap) still fits on it.
+            // The measured boxes run a few units taller than the
+            // slantH estimate (the font's full line height plus the
+            // halo), so the gap carries a flat +4 allowance — with
+            // the bare estimate the name's box still clipped its
+            // own number («وحدة ضلف» over «60») by a few pixels.
             var numTxt = '' + Math.round(num);
-            var zName = Math.min(74, 16 + lineGap(short, numTxt, 11));
+            var zName = Math.min(74, 16 + lineGap(short, numTxt, 11) + 4);
             return isoTag(wall, s0, s1, v, zName, short, 11, fill, halo) + isoTag(wall, s0, s1, v, 16, numTxt, 11, fill, halo);
           }
           // The blind corner's name + size tag sits on its DOOR
@@ -5044,11 +5049,20 @@
               if (dw < 24) return;
               h += fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 10)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
             });
-            // P1-4: the name rides higher and the door numbers lower
-            // than before (a ~31-unit baseline gap on a 60 cm bridge
-            // instead of ~21), so the slanted «37.5» boxes clear the
-            // «كوبري» box — they used to overlap on every bridge.
-            h += isoTag(wall, s0, s1, v, z1 - 9, 'كوبري', 10.5, '#2e2a21', 'rgba(255,253,247,.85)');
+            // P1-4: the name is drawn LEVEL (not slanted along the
+            // face) in the face's upper-middle band, centred on the
+            // face with its halo. A slanted «كوبري» is ~30 units
+            // tall as an axis-aligned box, and on a 60 cm face it
+            // cannot stack between the door numbers below and the
+            // top-storage number above (the storage row runs over
+            // the bridge at the appliance's own width, so its
+            // number sits directly over the label) without touching
+            // one of them — it used to overlap on every bridge, and
+            // ride half-clipped over the face's top edge. Level,
+            // the same word is ~20 units tall and sits clear of
+            // both numbers.
+            var lp = wp(wall, (s0 + s1) / 2, v, z1 - 5);
+            h += '<text x="' + lp[0].toFixed(1) + '" y="' + lp[1].toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">كوبري</text>';
             return h;
           }
           function upperDetail(wall, s0, s1, z0, z1, v, d0, d1, oneDoor, noNum) {
@@ -5083,7 +5097,12 @@
             if (!noNum && z1 - z0 >= 30) sp.forEach(function (d) {
               var dw = d[1] - d[0];
               if (dw < 24) return;
-              h += fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 3)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
+              // P1-4: the door numbers sit 3 units lower than
+              // before (mid − 6, was mid − 3) — the top-storage
+              // row's flap number rides directly above them, and
+              // the two slanted boxes used to touch; storageDetail
+              // raises its own number 5 the other way.
+              h += fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 6)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
             });
             return h;
           }
@@ -5107,7 +5126,14 @@
             // One handle, centred at the bottom of the flap.
             var hx0 = Math.max(d0 + 3, mid - 8), hx1 = Math.min(d1 - 3, mid + 8);
             if (hx1 > hx0) h += fl(wall, v, hx0, z0 + 9, hx1, z0 + 9, BRASS, 2.2);
-            if (!noNum && z1 - z0 >= 30 && dw >= 24) h += fgroup(wall, d0, d1, v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 3)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
+            // P1-4: the flap number rides 5 units above the face's
+            // middle (was 3 below it): the upper row's door numbers
+            // sit directly under the storage row, and the two
+            // slanted number boxes used to touch («85» over
+            // «42.5», «90» over «45») — together with the upper
+            // numbers' 3-unit drop in upperDetail, the pair now
+            // keeps clear air.
+            if (!noNum && z1 - z0 >= 30 && dw >= 24) h += fgroup(wall, d0, d1, v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 + 2)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
             return h;
           }
           function fridgeDetail(wall, s0, s1, sg, fhD) {
@@ -5201,7 +5227,13 @@
               h += poly([wp(wall, s0 + 4, v, ovenZ0 + 3), wp(wall, s1 - 4, v, ovenZ0 + 3), wp(wall, s1 - 4, v, ovenZ1 - 3), wp(wall, s0 + 4, v, ovenZ1 - 3)], '#2b2823', 'stroke="#17150f" stroke-width="1.6" stroke-linejoin="round"');
               h += poly([wp(wall, s0 + 9, v, ovenZ0 + 14), wp(wall, s1 - 9, v, ovenZ0 + 14), wp(wall, s1 - 9, v, ovenZ1 - 16), wp(wall, s0 + 9, v, ovenZ1 - 16)], '#454038', 'stroke="none"');
               h += fl(wall, v, s0 + 7, ovenZ1 - 8, s1 - 7, ovenZ1 - 8, '#c9cfd2', 3);
-              h += fgroup(wall, s0, s1, v) + '<text x="' + (w / 2).toFixed(1) + '" y="-' + Math.round((ovenZ0 + ovenZ1) / 2 - 5) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e8e2d2">فرن</text></g>';
+              // P1-4 round 2: the niche word is drawn only inside
+              // an appliance cabinet, where it is the built-in's
+              // only name. A standalone oven housing carries its
+              // own unit tag («فرن» + width) low on the same front,
+              // and the two identical words stacked ~12 px apart
+              // on screen overlapped — the label is drawn once.
+              if (sg.type === 'appl') h += fgroup(wall, s0, s1, v) + '<text x="' + (w / 2).toFixed(1) + '" y="-' + Math.round((ovenZ0 + ovenZ1) / 2 - 5) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#e8e2d2">فرن</text></g>';
             }
             if (sg.hasMicro) {
               // Microwave niche sits at 95..140 whether it is stacked
@@ -5213,7 +5245,10 @@
               h += poly([wp(wall, s0 + 4, v, mz0 + 3), wp(wall, s1 - 4, v, mz0 + 3), wp(wall, s1 - 4, v, mz1 - 3), wp(wall, s0 + 4, v, mz1 - 3)], '#35322c', 'stroke="#17150f" stroke-width="1.6" stroke-linejoin="round"');
               h += poly([wp(wall, s0 + 8, v, mz0 + 9), wp(wall, s1 - 16, v, mz0 + 9), wp(wall, s1 - 16, v, mz1 - 9), wp(wall, s0 + 8, v, mz1 - 9)], '#57534a', 'stroke="none"');
               h += fl(wall, v, s1 - 11, mz0 + 10, s1 - 11, mz1 - 10, '#c9cfd2', 2.2);
-              h += fgroup(wall, s0, s1, v) + '<text x="' + (w / 2 - 4).toFixed(1) + '" y="-' + Math.round((mz0 + mz1) / 2 - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#e8e2d2">ميكروويف</text></g>';
+              // Same rule as the oven niche above: inside a
+              // cabinet the word names the built-in; a standalone
+              // microwave housing is named once by its unit tag.
+              if (sg.type === 'appl') h += fgroup(wall, s0, s1, v) + '<text x="' + (w / 2 - 4).toFixed(1) + '" y="-' + Math.round((mz0 + mz1) / 2 - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#e8e2d2">ميكروويف</text></g>';
             }
             // Storage above the stack, up to the top of the tower —
             // real doors (≤ 60) with handles straddling their seams.
@@ -6415,8 +6450,21 @@
               }
               // Every cabinet carries its exported door width low on
               // the long face, deferred like every island tag.
+              // P1-4 round 3: the numbers ride at the foot of the
+              // face (z 2), with a 4-unit step along the face whose
+              // sign follows the view, so the step projects DOWNWARD
+              // on screen in both views. Round 2 had raised them
+              // from z 19 to z 28 to clear the wall tags behind the
+              // peninsula, but the rise only traded pairs: the «50»
+              // still sat inside the «رخامة 110» tag's slanted box
+              // in view 2, and the rise itself pushed the «50» up
+              // into the «ركنة 85» corner tag in view 1. At the
+              // foot of the face the numbers pass BELOW both tags
+              // (and below every wall tag band behind the unit),
+              // while the unit's own tag stays up at z 54, far
+              // clear of them.
               pSp.forEach(function (spP) {
-                var wPosY = P(fxY, (spP[0] + spP[1]) / 2, 19);
+                var wPosY = P(fxY, (spP[0] + spP[1]) / 2 + (flip ? -4 : 4), 2);
                 lateTags.push('<text x="' + wPosY[0].toFixed(1) + '" y="' + wPosY[1].toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#41503a" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + fmtW(spP[2]) + '</text>');
               });
               // Countertop slab over the full footprint, then its top.
@@ -6426,7 +6474,7 @@
               ihY += poly([P(penY.x1, penY.y1, 90), P(penY.x2, penY.y1, 90), P(penY.x2, penY.y2, 90), P(penY.x1, penY.y2, 90)], '#e8dfc8');
               var icxY = (penY.x1 + penY.x2) / 2, icyY = (penY.y1 + penY.y2) / 2;
               boxes.push({ key: flip ? (W - icxY) + (Dp - icyY) : icxY + icyY, seq: seq++, html: ihY });
-              var tPosY = P(fxY, icyY, 45);
+              var tPosY = P(fxY, icyY, 54);
               lateTags.push('<text x="' + tPosY[0].toFixed(1) + '" y="' + tPosY[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + 'شبه جزيرة ' + Math.round(penY.len) + '×' + Math.round(penY.wid) + '</text>');
               return;
             }
@@ -8294,7 +8342,28 @@
                   var tot10 = sg.calcW || sg.w, lw10 = 0;
                   if (sg.type === 'corner') {
                     if (sg.treat === 'blind') lw10 = sg.w - Math.min(60, sg.w);
-                    else if (sg.treat === 'diagonal') lw10 = Math.sqrt(Math.pow(Math.max(0, sg.w - 60), 2) + Math.pow(Math.max(0, tot10 - sg.w - 60), 2));
+                    else if (sg.treat === 'diagonal') {
+                      // Round 3: R10's widest diagonal leaf is the
+                      // UPPER door, not the base one — the check
+                      // measures the upper face from the upper
+                      // depth ((leg − upperDepth) per axis, ≈ 86 cm
+                      // at the conventional 95 legs), while the base
+                      // face measures from the 60 cm depth (≈ 49.5).
+                      // Scoring only the base face let a plain 55 cm
+                      // counter run on the NEXT wall outscore the
+                      // corner, so the jump opened that wall's card
+                      // and focused nothing. Score the corner by
+                      // BOTH faces, exactly as the check does, so
+                      // the jump lands on the wall that owns the
+                      // wide door.
+                      lw10 = Math.sqrt(Math.pow(Math.max(0, sg.w - 60), 2) + Math.pow(Math.max(0, tot10 - sg.w - 60), 2));
+                      var cfg10 = lastCfgs && lastCfgs[kk];
+                      if (cfg10 && cfg10.uppers) {
+                        var uD10 = cfg10.upperDepth || 34;
+                        var lwUp10 = Math.sqrt(Math.pow(Math.max(0, sg.w - uD10), 2) + Math.pow(Math.max(0, tot10 - sg.w - uD10), 2));
+                        if (lwUp10 > lw10) lw10 = lwUp10;
+                      }
+                    }
                     else if (sg.treat === 'carousel') lw10 = tot10 / 2;
                     else if (sg.treat === 'rukna') lw10 = 0; // D1: rukna legs are exempt from the width ceiling, so they are never the jump target for it
                     else lw10 = 60;
@@ -8393,7 +8462,7 @@
                 // scrolling, flashing and focusing.
                 if (fb.getAttribute('data-fix-island')) { if (lastPen && !lastIsl) goToPeninsula(); else goToIsland(); return; }
                 var fld = fb.getAttribute('data-fix-field');
-                if (fld) { var fEl = $(fld); navScroll(fieldWrap(fEl)); flashEl(fieldWrap(fEl)); navFocus(fEl); return; }
+                if (fld) { var fEl = $(fld); navScroll(fieldWrap(fEl)); flashEl(fieldWrap(fEl)); navFocus(fld); return; }
                 goToSegment(fb.getAttribute('data-fix-wall'), fb.getAttribute('data-fix-type'), parseInt(fb.getAttribute('data-fix-inst'), 10) || 1, parseInt(fb.getAttribute('data-fix-idx'), 10));
                 return;
               }
@@ -10433,14 +10502,17 @@
           // it stands.
           if (isl) desc += '\n' + (isl.peninsula ? 'شبه جزيرة' : 'جزيرة') + ' ' + Math.round(isl.len) + '×' + Math.round(isl.wid) + ' سم — ' + (isl.manual ? 'موضعها ثابت: على بعد ' + Math.round(isl.x1) + ' سم من حيطة شمال و' + Math.round(isl.y1) + ' سم من حيطة فوق.' : 'موضعها تلقائي في نص الأوضة.');
           if (penE) desc += '\nشبه جزيرة ' + Math.round(penE.len) + '×' + Math.round(penE.wid) + ' سم — لازقة في حيطة ' + WNAME[penE.wall] + ' من أولها بـ ' + Math.round(penE.span ? penE.span[0] : 0) + ' سم.';
-          // P1-13 follow-up for the calculator: a worktop run
-          // («رخامة») and a door unit («وحدة ضلف») both export as
-          // the calculator's plain `lower` — it has no distinct
-          // type for either yet, so the distinction is recorded
-          // here, in the channel that survives import, until the
-          // calculator grows one. No type is invented for it.
+          // P1-13(b): a worktop run («رخامة») and a door unit
+          // («وحدة ضلف») are the SAME cabinet — a plain base
+          // cabinet with identical carcass, shelf and doors — so
+          // both export as the calculator's `lower`, which is
+          // correct for both, and the calculator keeps each one's
+          // name as-is on import (verified through its import
+          // pipeline). No distinct type exists or is needed; the
+          // note below states that fact instead of implying one
+          // is coming.
           var hasCounterKind = KEYS.some(function (k) { return layouts[k] && layouts[k].segs && layouts[k].segs.some(function (sg) { return sg.type === 'counter' || sg.type === 'doorunit'; }); });
-          if (hasCounterKind) desc += '\nملحوظة للحاسبة: مقاطع «رخامة» و«وحدة ضلف» في التصميم ده اتصدّرت بنوع lower العام — الحاسبة لسه مفيهاش نوع مميز لأيٍّ منهما، والفرق بينهم متسجل هنا لحد ما يبقى لها نوع.';
+          if (hasCounterKind) desc += '\nملحوظة للحاسبة: مقاطع «رخامة» و«وحدة ضلف» علب سفلية عادية بنفس المواصفات بالظبط (هيكل ورف وضلف)، فاتصدّرت بنوع lower الصح ليهم الاتنين، والتمييز بينهم بالاسم بس — والحاسبة بتستورد كل واحد باسمه زي ما هو.';
           var room = workWalls.length > 1
             ? { ceilingHeightCm: ceilH, gapCm: H.gap, multiWall: true }
             : { ceilingHeightCm: ceilH, gapCm: H.gap, lengthCm: Math.round(cfgs[workWalls[0]].L) };
@@ -12685,8 +12757,42 @@
         }
         function navFocus(el, after) {
           if (!el) return;
+          // P1-17(a): the focus target is re-resolved when its turn
+          // comes, never trusted from click time — opening the wall
+          // card and unfolding the item row re-renders the panel and
+          // replaces elements, so an element captured at click time
+          // can be detached (or still hidden) by the time the scroll
+          // settles, and focusing it silently did nothing — or the
+          // keystrokes meant for it landed in whatever field still
+          // held focus. Accepts an element, an id string, or a
+          // resolver function. If the SPECIFIC target is not
+          // actually rendered when its turn comes, focus is left
+          // exactly where it is — it never falls back to another,
+          // wrong field.
+          var idOf = (typeof el === 'string') ? el : (el && el.id) ? el.id : null;
+          function resolve() {
+            var t = null;
+            if (typeof el === 'function') t = el();
+            else if (idOf) t = $(idOf);
+            else t = el;
+            if (t && t.getClientRects && t.getClientRects().length > 0 && !t.disabled) return t;
+            return null;
+          }
           setTimeout(function () {
-            try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+            var t = resolve();
+            if (!t) { if (after) after(); return; }
+            try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+            if (document.activeElement !== t) {
+              // The re-render swapped the element between the
+              // resolve and the focus: one retry, freshly resolved,
+              // after a further settle.
+              setTimeout(function () {
+                var t2 = resolve();
+                if (t2) { try { t2.focus({ preventScroll: true }); } catch (e) { t2.focus(); } }
+                if (after) after();
+              }, 220);
+              return;
+            }
             if (after) after();
           }, 560);
         }
@@ -12707,26 +12813,33 @@
             var opSel = $('open' + wall);
             navScroll(fieldWrap(opSel) || card);
             flashEl(fieldWrap(opSel));
-            navFocus(opSel);
+            navFocus('open' + wall);
             return;
           }
           if (type === '__open2') {
             var op2Sel = $('open2' + wall);
             navScroll(fieldWrap(op2Sel) || card);
             flashEl(fieldWrap(op2Sel));
-            navFocus(op2Sel);
+            navFocus('open2' + wall);
             return;
           }
           if (type === '__upcorner') {
             var cuSel = $('cornerUp' + wall);
             navScroll(fieldWrap(cuSel) || card);
             flashEl(fieldWrap(cuSel));
-            navFocus(cuSel);
+            navFocus('cornerUp' + wall);
             return;
           }
           if (designMode === 'manual') { goToManualSegment(wall, idx, card); return; }
           // Automatic mode: a real item lands on its own row.
           if (ITEMS.indexOf(type) >= 0) {
+            // P1-17(a): the item's fields sit behind TWO collapsibles
+            // — the wall card (opened above) and the item row itself
+            // (folded: its body is display:none, so focusing the
+            // width field inside it silently did nothing). Unfold
+            // the row too, then focus the SPECIFIC width field,
+            // re-resolved by id after the page settles (navFocus).
+            unfoldItemRow(wall, type);
             var row = $('row' + CAP[type] + wall);
             var wEl = $('w' + CAP[type] + wall);
             var dupOn = inst === 2 && $('dup' + CAP[type] + wall) && $('dup' + CAP[type] + wall).checked;
@@ -12734,7 +12847,7 @@
             if (row && row.style.display !== 'none') {
               navScroll(row);
               flashEl(row);
-              navFocus(wEl);
+              navFocus(wEl ? wEl.id : null);
               return;
             }
           }
@@ -12742,14 +12855,14 @@
             var corSel = $('corner' + wall);
             navScroll(fieldWrap(corSel) || card);
             flashEl(fieldWrap(corSel));
-            navFocus(corSel);
+            navFocus('corner' + wall);
             return;
           }
           if (type === 'pantry') {
             var stoSel = $('stoDepth' + wall);
             navScroll(fieldWrap(stoSel) || card);
             flashEl(fieldWrap(stoSel));
-            navFocus(stoSel);
+            navFocus('stoDepth' + wall);
             return;
           }
           // Flexible segments (drawers / counter / gap …) have no item
@@ -12782,10 +12895,13 @@
           }
           navScroll(rowEl || box);
           flashEl(rowEl || box);
-          navFocus(ta, function () {
+          navFocus('mt' + wall, function () {
             // Select the very token of the clicked item in the line,
             // so the eye lands on its text, not just its wall.
-            if (domIdx < 0) return;
+            // (Re-resolve the textarea: the panel may have
+            // re-rendered since the click — P1-17(a).)
+            ta = $('mt' + wall) || ta;
+            if (domIdx < 0 || !ta) return;
             try {
               var toks = String(ta.value).split(/[،,؛;\n]/), off = 0, cnt = -1;
               for (var t = 0; t < toks.length; t++) {
@@ -12807,13 +12923,13 @@
           var lenEl = $('islLen');
           navScroll(fieldWrap(lenEl));
           flashEl(fieldWrap(lenEl));
-          navFocus(lenEl);
+          navFocus('islLen');
         }
         function goToPeninsula() {
           var lenEl = $('penLen');
           navScroll(fieldWrap(lenEl));
           flashEl(fieldWrap(lenEl));
-          navFocus(lenEl);
+          navFocus('penLen');
         }
         function navTargetOf(e) {
           var t = e.target;
