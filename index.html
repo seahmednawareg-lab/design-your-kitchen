@@ -3089,7 +3089,9 @@
             // working wall's own, the treatment is honoured: the
             // corner unit is built on the WORKING wall — owned by
             // it, sized from the empty wall's own fields — so it
-            // takes real space there. If that overflows the working
+            // takes real space there. (W4-N1 narrowed this: the
+            // working wall must have made NO claim of its own — see
+            // the ghost condition below.) If that overflows the working
             // wall, the ordinary overflow warning names the wall
             // and the excess, the export locks, and syncCornerUI
             // repeats the warning at the empty wall's corner list
@@ -3099,7 +3101,19 @@
             var ghost = null;
             if (act1 !== act2) {
               var gw = act1 ? w2 : w1, hw = act1 ? w1 : w2;
-              if (strength(gw) > 0 && strength(gw) >= strength(hw)) ghost = gw;
+              // W4-N1: the orphaned choice is honoured ONLY when the
+              // working wall made no corner claim of its own. When
+              // the working wall HAS chosen a treatment (strength > 0)
+              // its own choice governs its ends, and no corner is
+              // built at a joint whose other wall carries no kitchen:
+              // a cornerAll preset writes the same treatment on all
+              // four lists, so honouring the empty walls' lists too
+              // built a SECOND corner on the working wall (preset 18:
+              // a diagonal at both ends of حيطة تحت and another on
+              // حيطة يمين — 340/350 cm on 310 cm walls, R12 ✗, export
+              // dead). The physical corner belongs to ONE wall only
+              // (R7): one joint, one owner, the owner's treatment.
+              if (strength(gw) > 0 && strength(hw) === 0) ghost = gw;
               else return;
             }
             var s1 = strength(w1), s2 = strength(w2), owner = null;
@@ -7541,6 +7555,13 @@
             if (w > maxLeafW) maxLeafW = w;
             if (h > maxLeafH) maxLeafH = h;
           }
+          // D1: a leaf whose WIDTH is exempt from the 60 cm
+          // single-leaf ceiling (a rukna leg — a single leaf by
+          // design that cannot be split) still counts its height
+          // toward the height maxima; only its width stays out.
+          function leafH(h) {
+            if (h > maxLeafH) maxLeafH = h;
+          }
           KEYS.forEach(function (k) {
             layouts[k].segs.forEach(function (sg) {
               if (FLEX_TYPES[sg.type] && sg.type !== 'trash' && sg.w > 90) r10.push('مقطع ' + (LABEL[sg.type] || sg.type) + ' على حيطة ' + WNAME[k] + ' عرضه ' + Math.round(sg.w) + ' سم — رف بلا دعم أطول من ٩٠ بيحتاج قائم وسط');
@@ -7565,9 +7586,15 @@
                   leaf1(totC / 2, H.base - 4);
                   if (upC) leaf(totC, H.upper);
                 } else if (trC === 'rukna') {
-                  var rl2C = totC - sg.w + 60;
-                  leaf1(sg.w, H.base - 4); leaf1(rl2C, H.base - 4);
-                  if (upC) { leaf1(sg.w, H.upper); leaf1(rl2C, H.upper); }
+                  // D1: the rukna's leg doors are EXEMPT from the
+                  // 60 cm single-leaf width ceiling — each leg is a
+                  // single leaf by design and cannot be split into
+                  // two (the Dec-1 build passed these same 85/90 cm
+                  // legs: «أعرض ضلفة 60»). Only their heights feed
+                  // the maxima. Genuinely wide doors elsewhere are
+                  // still caught by the ceiling below.
+                  leafH(H.base - 4);
+                  if (upC) leafH(H.upper);
                 } else leaf(60, H.base - 4);
               }
               else if (sg.type === 'appl' || sg.type === 'oven' || sg.type === 'micro' || sg.type === 'pantry') leaf(sg.w, 100);
@@ -8269,7 +8296,7 @@
                     if (sg.treat === 'blind') lw10 = sg.w - Math.min(60, sg.w);
                     else if (sg.treat === 'diagonal') lw10 = Math.sqrt(Math.pow(Math.max(0, sg.w - 60), 2) + Math.pow(Math.max(0, tot10 - sg.w - 60), 2));
                     else if (sg.treat === 'carousel') lw10 = tot10 / 2;
-                    else if (sg.treat === 'rukna') lw10 = Math.max(sg.w, tot10 - sg.w + 60);
+                    else if (sg.treat === 'rukna') lw10 = 0; // D1: rukna legs are exempt from the width ceiling, so they are never the jump target for it
                     else lw10 = 60;
                   }
                   else if (sg.type === 'counter' || sg.type === 'doorunit' || sg.type === 'narrow' || sg.type === 'sink' || sg.type === 'appl' || sg.type === 'oven' || sg.type === 'micro' || sg.type === 'pantry') lw10 = sg.w / Math.max(1, Math.ceil(sg.w / 60 - 1e-9));
@@ -10191,10 +10218,27 @@
                   // still dedupes by wall.
                   var rTot = sg.calcW || 120, rLeg1 = sg.w, rLeg2 = rTot - sg.w + 60;
                   var rMate = { A: { low: 'D', high: 'B' }, B: { low: 'A', high: 'C' }, C: { low: 'D', high: 'B' }, D: { low: 'A', high: 'C' } }[key][sg.s < 1 ? 'low' : 'high'];
-                  cabinets.push(exportCab('ركنة ' + Math.round(rLeg1), 'ruknaCorner', rLeg1, H.base, 60, 1, 1, 0, { faceWidth1: r2cm(rLeg1), faceWidth2: 60 }));
+                  // W5-1: the two split legs export as ordinary
+                  // lower cabinets (type «lower»), NOT ruknaCorner.
+                  // The calculator re-derives a ruknaCorner's doors
+                  // from its unfolded frontage (faceWidth1 +
+                  // faceWidth2) and never trusts the stored doors,
+                  // so a leg's single 85/90 cm door came back from
+                  // import as 145/150 cm (repairedDoorSize). As
+                  // «lower» — which is what the split structurally
+                  // IS: two separate cabinets — the stored single
+                  // door imports verbatim. Everything else is
+                  // unchanged: the «ركنة 85»/«ركنة 90» names, the
+                  // width/height/depth, the one door per leg with
+                  // its handle, and faceWidth1/faceWidth2. The
+                  // upper rukna (ruknaCornerUpper, two doors)
+                  // imports verbatim already and is NOT touched,
+                  // and the visualizer's own plan / 3D / workshop
+                  // read the design, never this export type.
+                  cabinets.push(exportCab('ركنة ' + Math.round(rLeg1), 'lower', rLeg1, H.base, 60, 1, 1, 0, { faceWidth1: r2cm(rLeg1), faceWidth2: 60 }));
                   var rSavedWall = curCabWall;
                   curCabWall = rMate;
-                  cabinets.push(exportCab('ركنة ' + Math.round(rLeg2), 'ruknaCorner', rLeg2, H.base, 60, 1, 1, 0, { faceWidth1: r2cm(rLeg2), faceWidth2: 60 }));
+                  cabinets.push(exportCab('ركنة ' + Math.round(rLeg2), 'lower', rLeg2, H.base, 60, 1, 1, 0, { faceWidth1: r2cm(rLeg2), faceWidth2: 60 }));
                   curCabWall = rSavedWall;
                   if (!upDiffCE) {
                     if (cornerUpperOK(sg)) cabinets.push(ruknaCabE('ركنة علوية ' + Math.round(rLeg1), 'ruknaCornerUpper', rTot, H.upper, c.upperDepth, rLeg1, rLeg2));
@@ -11977,13 +12021,19 @@
           ['exportBtn', 'exportBtn2', 'dockExportBtn'].forEach(function (id) {
             var b = $(id);
             if (!b) return;
-            // P2-4 (supersedes P1-17b): the export buttons are NEVER
-            // disabled and carry no title — pressing one while a wall
-            // overflows runs doExport(), which prints the explanation
-            // right beside the pressed button, exactly like the
-            // zero-cabinet case. No silent locked button anywhere.
-            b.disabled = false;
-            b.classList.remove('exp-locked');
+            // N1/D2 (restores the F1 mechanism, superseding P2-4):
+            // while a wall overflows, all three export buttons are
+            // DISABLED and carry exp-locked, so they LOOK locked —
+            // dimmed, not-allowed cursor — instead of looking live
+            // and swallowing the tap in silence; the red status line
+            // beside the buttons (set just below) names the wall and
+            // the excess in cm. A disabled button fires no click at
+            // all, so no download can start, and doExport() still
+            // re-checks this same gate before building any file.
+            // The moment the wall fits again, this sync (called from
+            // render) re-enables the buttons and the message clears.
+            b.disabled = blocked;
+            b.classList.toggle('exp-locked', blocked);
             b.removeAttribute('title');
           });
           [$('exportStatus'), $('exportStatus2'), $('dockExportStatus')].forEach(function (s) {
