@@ -10206,10 +10206,17 @@
           var doors = [], i, acc = 0, dw;
           for (i = 0; i < count; i++) {
             // P2-14: every door of one cabinet carries the SAME width
-            // (w / count, 2 decimals) — the old last-door-absorbs
-            // split printed two different values inside one unit
-            // (170 cm → 56.67 / 56.67 / 56.66).
-            dw = r2cm(w / count);
+            // (w / count) — the old last-door-absorbs split printed
+            // two different values inside one unit. W4-LOW-1: the
+            // quotient is emitted at FULL precision, with no
+            // 2-decimal rounding (170/3 exports as
+            // 56.666666666666664) — rounding it to 56.67 made the
+            // calculator's import «repair» every door of a 170 cm
+            // 3-door cabinet (repairedDoorSize), since it re-derives
+            // the exact quotient itself. This is the EXPORT value
+            // only: every displayed door number (plan, 3D, workshop
+            // table) keeps its current rounding.
+            dw = w / count;
             acc += dw;
             doors.push(makeDoor(type, i, count, dir, dw, h));
           }
@@ -12621,10 +12628,12 @@
           // condition is doExport's own (the same backup build
           // coming back empty), so the gate and the handler can
           // never disagree.
+          var emptyDesign = false;
           if (!blocked) {
             var bkGate = buildCalculatorBackup();
             if (!bkGate || !bkGate.data) {
               blocked = true;
+              emptyDesign = true;
               msg = 'مفيش علب في التصميم الحالي لسه — فعّل «مطبخ على الحيطة دي؟» على حيطة واحدة على الأقل وادخل طولها ووحداتها، وبعدين صدّر.';
             }
           }
@@ -12646,11 +12655,26 @@
             b.classList.toggle('exp-locked', blocked);
             b.removeAttribute('title');
           });
-          [$('exportStatus'), $('exportStatus2'), $('dockExportStatus')].forEach(function (s) {
+          // N1: the empty-design («مفيش علب…») message renders ONLY
+          // in the dock status slot — the dock bar is fixed, so it
+          // costs no document height, while the same line in the two
+          // in-flow slots grew the blank form by ~87 px each. The
+          // in-flow slots are cleared for the empty-design state, so
+          // the message appears exactly once in the page. Every
+          // other blocked state (the over-full stop message above
+          // all) keeps rendering in all three slots exactly as
+          // before.
+          [$('exportStatus'), $('exportStatus2')].forEach(function (s) {
             if (!s) return;
-            if (blocked) { s.textContent = msg; s.classList.add('err'); }
+            if (blocked && !emptyDesign) { s.textContent = msg; s.classList.add('err'); }
+            else if (emptyDesign) { s.textContent = ''; s.classList.remove('err'); }
             else if (exportBlockShown && s.textContent === exportBlockShown) { s.textContent = ''; s.classList.remove('err'); }
           });
+          var dockSt = $('dockExportStatus');
+          if (dockSt) {
+            if (blocked) { dockSt.textContent = msg; dockSt.classList.add('err'); }
+            else if (exportBlockShown && dockSt.textContent === exportBlockShown) { dockSt.textContent = ''; dockSt.classList.remove('err'); }
+          }
           exportBlockShown = msg;
         }
 
@@ -12674,6 +12698,21 @@
           // away where nobody can see it.
           var sts = [$('exportStatus'), $('exportStatus2'), $('dockExportStatus')];
           function say(msg) { sts.forEach(function (s) { if (s) s.textContent = msg; }); }
+          // S-nostack fail-fast, FIRST thing in the handler: with
+          // zero cabinets there is nothing valid to download, so
+          // show the «مفيش علب…» line and return immediately —
+          // before the overflow gate, before any blob or download
+          // work, and before the export JSON is serialised for the
+          // file. The condition is the gate's own (the same backup
+          // build coming back empty), so handler and gate can never
+          // disagree; the build result is reused below, so the
+          // success path still builds it exactly once.
+          var r = buildCalculatorBackup();
+          if (!r || !r.data || !r.count) {
+            sts.forEach(function (s) { if (s) s.classList.remove('err'); });
+            say('مفيش علب في التصميم الحالي لسه — فعّل «مطبخ على الحيطة دي؟» على حيطة واحدة على الأقل وادخل طولها ووحداتها، وبعدين صدّر.');
+            return;
+          }
           var ovs = wallOverflows();
           if (ovs.length) {
             syncExportGate();
@@ -12682,11 +12721,6 @@
             return;
           }
           sts.forEach(function (s) { if (s) s.classList.remove('err'); });
-          var r = buildCalculatorBackup();
-          if (!r || !r.data) {
-            say('مفيش علب في التصميم الحالي لسه — فعّل «مطبخ على الحيطة دي؟» على حيطة واحدة على الأقل وادخل طولها ووحداتها، وبعدين صدّر.');
-            return;
-          }
           var blob = new Blob([JSON.stringify(r.data, null, 2)], { type: 'application/json' });
           var url = URL.createObjectURL(blob);
           var a = document.createElement('a');
