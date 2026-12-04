@@ -11111,6 +11111,7 @@
             var open = openWallKeys.indexOf(k) >= 0;
             var body = $('wallBody' + k), btn = $('wallSummary' + k), card = $('wallCard' + k);
             if (body) body.hidden = !open;
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (card) card.classList.toggle('collapsed', !open);
           });
         }
@@ -11152,12 +11153,13 @@
           var go = function () { card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
           if (window.requestAnimationFrame) requestAnimationFrame(go); else go();
         }
-        // W7-N2: the wall summary line is a «go to», not a toggle —
-        // tapping it opens the wall's card if it is folded and
-        // scrolls to the length field at the top of the card (no
-        // focus steal, so the keyboard never pops up). The known
-        // trade-off: the card can no longer be folded back from
-        // the summary line itself.
+        // W7-N2: tapping the wall summary line on a FOLDED card is
+        // a «go to» — it opens the wall's card and scrolls to the
+        // length field at the top of the card (no focus steal, so
+        // the keyboard never pops up). Tapping it on an OPEN card
+        // folds that card shut again (see the click handler in
+        // buildWallCollapse); the cards stay independent — folding
+        // or opening one never folds another that is open.
         function goToWall(key) {
           ensureWallOpen(key);
           var lenEl = $('len' + key);
@@ -11513,6 +11515,8 @@
             btn.type = 'button';
             btn.className = 'wall-summary';
             btn.id = 'wallSummary' + key;
+            btn.setAttribute('aria-expanded', 'false');
+            btn.setAttribute('aria-controls', 'wallBody' + key);
             btn.innerHTML = '<span class="ws-chev" aria-hidden="true">↓</span>'
               + '<span class="ws-name">حيطة ' + WNAME[key] + '</span>'
               + '<span class="ws-meta" id="wallMeta' + key + '"></span>'
@@ -11587,7 +11591,15 @@
               if (lenWarnEl9) lenFld9.parentNode.insertBefore(mvp, lenWarnEl9.nextSibling);
               else lenFld9.parentNode.insertBefore(mvp, lenFld9.nextSibling);
             }
-            btn.addEventListener('click', function () { goToWall(key); });
+            btn.addEventListener('click', function () {
+              // Fold toggle: an already-open card folds shut (this
+              // card only — the others stay as they are); a folded
+              // card keeps the exact go-to behaviour (open + scroll).
+              if (openWallKeys.indexOf(key) >= 0) {
+                openWallKeys = openWallKeys.filter(function (k) { return k !== key; });
+                applyOpenWalls();
+              } else goToWall(key);
+            });
             tagWallFields(key, body);
           });
           wallCollapseBuilt = true;
