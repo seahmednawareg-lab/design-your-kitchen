@@ -514,7 +514,7 @@
       .chk-okfold summary .cnt { color: var(--ink-soft); font-weight: 600; }
       .chk-okfold.infofold summary .ic { color: var(--ink-soft); }
       .chk-okfold .chk-list { margin-bottom: 8px; }
-      .export-box { margin-top: 18px; border-top: 1.5px solid var(--line); padding-top: 14px; }
+      .export-box { margin-top: 18px; border-top: 1.5px solid var(--line); padding-top: 14px; scroll-margin-bottom: 80px; }
       .export-box h3 { margin: 0 0 4px; font-size: 1.08rem; }
       .export-box .hint2 { margin: 0 0 10px; color: var(--ink-soft); font-size: .9rem; }
       .export-btn {
@@ -2883,7 +2883,23 @@
             });
             spans = out;
           });
-          return spans.filter(function (sp) { return sp[1] - sp[0] > 0.5; });
+          spans = spans.filter(function (sp) { return sp[1] - sp[0] > 0.5; });
+          // W4-N2: carving can leave a sliver under 30 cm (a run
+          // ending 10 cm before a window exported a 10 cm upper
+          // and a 10 cm storage flap over a stretch whose base is
+          // a full-size cabinet). The base level never builds such
+          // a piece: a flex remainder under 30 is absorbed by the
+          // cabinet beside it, or left EMPTY when nothing beside
+          // it can take it. A carved piece has nothing beside it
+          // that can take it either — its in-segment neighbours
+          // sit across a window — so a carved piece under 30 cm
+          // is dropped here too and the stretch stays empty at
+          // the upper levels exactly as at the base. A piece that
+          // is still the segment's WHOLE span (no window actually
+          // cut it) is a real cabinet and stays, however narrow.
+          var wholeSpan = spans.length === 1 && Math.abs(spans[0][0] - a) < 0.01 && Math.abs(spans[0][1] - b) < 0.01;
+          if (wholeSpan) return spans;
+          return spans.filter(function (sp) { return sp[1] - sp[0] >= 30 - 0.01; });
         }
         // How much of [a, b] the wall's windows cover, in cm (0 when
         // uppers over windows are allowed). Corner cabinets cannot
@@ -3622,6 +3638,15 @@
             var outF = [];
             for (i = 0; i < list.length; i++) {
               var sgF = list[i];
+              // A pinned unit the pinned layout deliberately drew
+              // past the wall end (pastEnd — see the chain-collision
+              // pass in the pinned branch) keeps its full width and
+              // is drawn overhanging the end, outside the room
+              // outline: clipping it here would squeeze it back
+              // over the chain it was moved to clear. It still
+              // counts in «over» above, so the warning, R12 and the
+              // export lock all stand exactly as before.
+              if (sgF.pastEnd) { outF.push(sgF); continue; }
               if (sgF.s >= c.L - 0.01) continue;
               if (sgF.s + sgF.w > c.L) sgF.w = c.L - sgF.s;
               outF.push(sgF);
@@ -3779,9 +3804,16 @@
             blOpens.forEach(function (op) { blockers.push([op.pos, op.pos + op.w]); blockerWhy.push(OPEN_WHY[op.type] || 'الفتحة'); });
             var moves = [];
             var placedP = [];
-            pinned.slice().sort(function (a, b) { return pinTargetS(a) - pinTargetS(b); }).forEach(function (p) {
+            // The blockers that exist before any pinned item is
+            // placed (corner trims / reservations + openings): the
+            // chain pack below re-checks every pinned item against
+            // exactly these, plus the items packed before it.
+            var fixedBlockers = blockers.slice(), fixedWhy = blockerWhy.slice();
+            var pinnedOrder = pinned.slice().sort(function (a, b) { return pinTargetS(a) - pinTargetS(b); });
+            pinnedOrder.forEach(function (p) {
               var ts = pinTargetS(p);
               var s = Math.min(Math.max(0, ts), Math.max(0, c.L - p.w));
+              var sWritten = s;
               var whyMove = (s !== ts) ? 'طرف الحيطة' : null;
               var guard = 0;
               while (guard++ < 12) {
@@ -3794,6 +3826,22 @@
                 else if (hit[0] - p.w >= -0.01) { s = Math.max(0, hit[0] - p.w); whyMove = hitWhy; }
                 else break;
               }
+              // Blind corner +65: on an over-full wall the shift
+              // loop can bounce between two blockers until its
+              // guard runs out and stop INSIDE a neighbour (a
+              // fridge written at 260 ended at 210 — drawn over
+              // the whole 65 cm appliance cabinet). A shift may
+              // never land an item inside its neighbour: when the
+              // loop's final spot still overlaps a blocker, the
+              // item keeps its written (wall-clamped) position
+              // instead and the run simply overhangs the wall —
+              // the overflow warning and the export lock already
+              // communicate the stop.
+              var stillHit = false;
+              for (bi = 0; bi < blockers.length; bi++) {
+                if (s < blockers[bi][1] - 0.01 && s + p.w > blockers[bi][0] + 0.01) { stillHit = true; break; }
+              }
+              if (stillHit) { s = sWritten; whyMove = (s !== ts) ? 'طرف الحيطة' : null; }
               var act = Math.round(distFromSide(p, s));
               if (Math.abs(act - p.dist) > 0.5) {
                 var why = whyMove || 'طرف الحيطة';
@@ -3808,6 +3856,162 @@
               blockers.push([s, s + p.w]);
               blockerWhy.push(defName(p.type, p.inst || 1));
             });
+            // One place records a chain shift (the pack below and
+            // the chain-vs-pinned pass further down both use it):
+            // the item's move record is created or corrected to its
+            // final spot — render() shows it in the item's own
+            // mv<Type><Wall> slot under its distance field — and an
+            // item the packed chain carries PAST the wall end is
+            // flagged pastEnd (finishAuto then draws it whole,
+            // overhanging the end outside the room outline) with a
+            // note stating by how much it sits past the end. The
+            // totals behind R12's over-count and the export lock
+            // are untouched: the segment keeps its real width and
+            // still counts in the wall's overflow.
+            function recordChainShift(p) {
+              var pin = null;
+              pinned.forEach(function (q) { if (q.type === p.type && (q.inst || 1) === (p.inst || 1)) pin = q; });
+              var past = Math.round(Math.max(p.s + p.w - c.L, -p.s, 0));
+              if (pin) {
+                var act = Math.round(distFromSide(pin, p.s));
+                var why = past > 0
+                  ? 'التوزيع اللي على الحيطة واصل لآخرها، فاترسمت طالعة ' + past + ' سم برّه طرف الحيطة'
+                  : 'إعادة ترتيب التوزيع على الحيطة';
+                var rec = null;
+                moves.forEach(function (m) { if (m.type === p.type && (m.inst || 1) === (p.inst || 1)) rec = m; });
+                if (rec) { rec.actual = act; if (past > 0) rec.why = why; }
+                else moves.push({ type: p.type, inst: p.inst || 1, typed: Math.round(pin.dist), actual: act, mode: pin.mode, why: why });
+              }
+              if (past > 0) {
+                p.pastEnd = true;
+                notes.push(instName(p.type, p.inst) + ' على حيطة ' + name + ': التوزيع اللي على الحيطة واصل لآخرها، فاترسمت لازقة في آخر التوزيع على طول وطالعة ' + past + ' سم برّه طرف الحيطة (طول الحيطة ' + Math.round(c.L) + ' سم) — كبّر الحيطة أو صغّر حاجة من اللي عليها عشان ترجع جوّا الحيطة.');
+              }
+            }
+            // Blind corner overhang, round 3 — pack the pinned
+            // chain in order, with re-checks. The placement loop
+            // above is single-pass: it clamps each item at the wall
+            // end and, when its shift bounces between two blockers,
+            // keeps the clamped written spot — so on an over-full
+            // wall the end item stayed clamped INSIDE its neighbour
+            // (fridge drawn over the appliance cabinet), and an
+            // item placed early was never re-checked after later
+            // items shifted into it (on the mirrored wall the stove
+            // ended inside both the fridge and the appliance
+            // cabinet). Here every still-overlapping group is
+            // packed again in the chain's own order, from the
+            // group's start, with re-checks — and when the packed
+            // chain exceeds the wall the excess is carried past
+            // the end item instead of clamping it (blind 0–120,
+            // stove 120–210, appliance cabinet 210–275, fridge
+            // 275–350 on a 335 cm wall: the fridge drawn whole,
+            // 15 cm past the wall end, announced in its own
+            // mvFridge slot by recordChainShift). A wall whose
+            // pinned items overlap nothing keeps every position
+            // exactly as placed — deliberate gaps between pinned
+            // units are the user's own spacing, never re-packed.
+            // Round 4 narrowing (W4-4wall regression): the pack —
+            // the carry — fires ONLY when the obstacle is a blind
+            // corner segment OWNED BY THIS WALL at the wall's START:
+            // ownLo === 'blind', the [0, resLo) reservation from the
+            // corner select naming this wall's own corner (cornerC =
+            // blind on C, cornerD = blind on A), and the pinned
+            // chain was written into it — a written target overlaps
+            // it. Round 3 fired on ANY overlap —
+            // including the neighbouring wall's corner-square
+            // footprint at the wall's END (in W4 the B run puts a
+            // hard 60 cm segment at C's end, 360–420, and the pack
+            // carried the fridge written 345–420 to 420–495,
+            // entirely outside the room) and even on a plain
+            // over-long chain with no corner at all. In every other
+            // case the round-2 clamp stands: the pack does not run,
+            // pinned items keep the positions the placement loop
+            // above gave them, the trailing footprint stays a dashed
+            // overlay (no corner segment, no workshop rows), and no
+            // move note is minted here — R12/R20 judge the written
+            // layout exactly as they did in round 2.
+            (function () {
+              function overlaps(a0, a1, b0, b1) { return a0 < b1 - 0.01 && a1 > b0 + 0.01; }
+              function findP(pin) {
+                var r = null;
+                placedP.forEach(function (q) { if (q.type === pin.type && (q.inst || 1) === (pin.inst || 1)) r = q; });
+                return r;
+              }
+              // The round-4 gate (see the narrowing note above):
+              // carryOK is true only for a leading wall-owned blind
+              // that the pinned chain was WRITTEN into — judged on
+              // the items' written targets (pinTargetS), not on the
+              // positions the placement loop above left them at:
+              // that loop has already shifted the first items clear
+              // of the blind, so on post-loop positions the blind
+              // would look untouched even when the written chain
+              // runs straight through it (LFULL-blind-same).
+              // Otherwise the while loop below never runs and the
+              // blockers are rebuilt from the placement loop's own
+              // positions (round 2).
+              var carryOK = ownLo === 'blind' && resLo > 0.01 && pinned.some(function (p) {
+                var ts = pinTargetS(p);
+                return overlaps(ts, ts + p.w, 0, resLo);
+              });
+              var pass = 0;
+              while (carryOK && pass++ < 8) {
+                // The first item (lowest on the wall) that still
+                // overlaps a fixed blocker or another pinned item
+                // seeds a group; the group is everything connected
+                // to it through item-to-item overlaps.
+                var seed = null;
+                var sorted = placedP.slice().sort(function (a, b) { return a.s - b.s; });
+                for (var si = 0; si < sorted.length && !seed; si++) {
+                  var cand = sorted[si];
+                  var hitAny = fixedBlockers.some(function (o) { return overlaps(cand.s, cand.s + cand.w, o[0], o[1]); })
+                    || placedP.some(function (q) { return q !== cand && overlaps(cand.s, cand.s + cand.w, q.s, q.s + q.w); });
+                  if (hitAny) seed = cand;
+                }
+                if (!seed) break;
+                var group = [seed], gStart = seed.s, grew = true;
+                while (grew) {
+                  grew = false;
+                  placedP.forEach(function (q) {
+                    if (group.indexOf(q) >= 0) return;
+                    if (group.some(function (m) { return overlaps(q.s, q.s + q.w, m.s, m.s + m.w); })) {
+                      group.push(q);
+                      if (q.s < gStart) gStart = q.s;
+                      grew = true;
+                    }
+                  });
+                }
+                fixedBlockers.forEach(function (o) {
+                  if (group.some(function (m) { return overlaps(m.s, m.s + m.w, o[0], o[1]); }) && o[0] < gStart) gStart = o[0];
+                });
+                // Pack the group in chain order from its start:
+                // each item takes the first spot at or after the
+                // previous item's end that clears every fixed
+                // blocker — its current spot counts for nothing,
+                // so an item the old loop stranded mid-chain (the
+                // appliance cabinet left past the stove it should
+                // precede) falls back into the chain's order.
+                var cursor = gStart;
+                pinnedOrder.forEach(function (pin) {
+                  var p = findP(pin);
+                  if (!p || group.indexOf(p) < 0) return;
+                  var ns = cursor, moved = true, g = 0;
+                  while (moved && g++ < 32) {
+                    moved = false;
+                    fixedBlockers.forEach(function (o) { if (overlaps(ns, ns + p.w, o[0], o[1])) { ns = o[1]; moved = true; } });
+                  }
+                  if (Math.abs(ns - p.s) > 0.01) { p.s = ns; recordChainShift(p); }
+                  cursor = Math.max(cursor, p.s + p.w);
+                });
+                // The re-packed group may now reach an item that
+                // stood outside it — the next pass seeds on that
+                // overlap and re-packs the merged group.
+              }
+              // The blockers follow the packed positions, so the
+              // free gaps (and everything placed from them) see the
+              // chain exactly as it will be drawn.
+              blockers = fixedBlockers.slice();
+              blockerWhy = fixedWhy.slice();
+              placedP.forEach(function (p) { blockers.push([p.s, p.s + p.w]); blockerWhy.push(defName(p.type, p.inst || 1)); });
+            })();
             // Free gaps = the wall minus door and pinned items.
             blockers.sort(function (a, b) { return a[0] - b[0]; });
             var gaps = [], gcur = 0, gi;
@@ -3870,6 +4074,41 @@
               if (at + u.w < ib - 0.01) rest.push([at + u.w, ib]);
               free.splice.apply(free, [pick, 1].concat(rest));
             });
+            // Over-full wall, chain vs pinned (round 2): when the
+            // wall's contents exceed its length, the unpinned chain
+            // packs from its end of the wall (blind corner 0–120,
+            // stove 120–210, appliance cabinet 210–275 on a 335 cm
+            // wall) and the biggest-gap fallback can land its last
+            // unit ON a pinned unit (the fridge pinned at 260) —
+            // the drawing then showed the two cabinets inside each
+            // other by the excess (15 cm). The chain keeps its
+            // packed order and widths exactly as placed; the PINNED
+            // unit is the one that gives: it is redrawn starting
+            // where the chain ends, overhanging the wall end by
+            // the excess (fridge 275–350, 15 cm past the end,
+            // visibly outside the room outline), and a note states
+            // by how much it sits past the end. Nothing is resized
+            // or recounted: the totals behind R12's over-count and
+            // the export lock are untouched.
+            placedP.forEach(function (p) {
+              var shiftTo = null, qi;
+              for (qi = 0; qi < placedU.length; qi++) {
+                var u2 = placedU[qi];
+                if (u2.s < p.s + p.w - 0.01 && u2.s + u2.w > p.s + 0.01) {
+                  var cand = (u2.s + u2.w / 2 <= p.s + p.w / 2) ? u2.s + u2.w : u2.s - p.w;
+                  if (shiftTo === null || Math.abs(cand - p.s) > Math.abs(shiftTo - p.s)) shiftTo = cand;
+                }
+              }
+              if (shiftTo === null || Math.abs(shiftTo - p.s) <= 0.01) return;
+              p.s = shiftTo;
+              // The shift is recorded like every chain shift
+              // (round 3): pastEnd + the past-the-end note when it
+              // crosses the wall end, and the item's move record —
+              // its own mv<Type><Wall> slot — corrected to the
+              // final spot, so the note lives on the item's field,
+              // not only in the notes box.
+              recordChainShift(p);
+            });
             var segsP = [];
             blOpens.forEach(function (op) { segsP.push({ type: 'door', s: op.pos, w: op.w, openType: op.type, hinge: op.hinge, oi: op === open2 ? 2 : 1 }); });
             placedP.concat(placedU).forEach(function (sg) { segsP.push(sg); });
@@ -3885,7 +4124,7 @@
             var outP = [], curP = 0;
             segsP.forEach(function (sg) {
               if (sg.s > curP + 0.01) outP.push({ type: 'empty', s: curP, w: sg.s - curP });
-              if (sg.s + sg.w > curP + 0.01) { outP.push({ type: sg.type, s: sg.s, w: sg.w, openType: sg.openType, inst: sg.inst || 1 }); curP = Math.max(curP, sg.s + sg.w); }
+              if (sg.s + sg.w > curP + 0.01) { var oSeg = { type: sg.type, s: sg.s, w: sg.w, openType: sg.openType, inst: sg.inst || 1 }; if (sg.pastEnd) oSeg.pastEnd = true; outP.push(oSeg); curP = Math.max(curP, sg.s + sg.w); }
             });
             if (curP < c.L - 0.01) outP.push({ type: 'empty', s: curP, w: c.L - curP });
             var filledP = fillCornerZones(outP);
@@ -5000,7 +5239,15 @@
             if (upperTop - upperBot >= 30) sp.forEach(function (d) {
               var dw = d[1] - d[0];
               if (dw < 24) return;
-              h += fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((upperBot + upperTop) / 2 + 12)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + fmtW(dw) + '</text></g>';
+              var rackNum = fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((upperBot + upperTop) / 2 + 12)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + fmtW(dw) + '</text></g>';
+              // Collision flags (30/35 family): a 30 cm door's
+              // number on this face grazes the centred name below
+              // it; shifting just the «30» up-left on screen clears
+              // it in every case carrying it. The «35»s stay put —
+              // shifting them too would push them into the storage
+              // row's numbers above.
+              if (fmtW(dw) === '30') rackNum = '<g transform="translate(-6 -16)">' + rackNum + '</g>';
+              h += rackNum;
             });
             // P1-4: the name sits ~42 units below the door numbers
             // (was ~18), so the slanted number boxes clear the
@@ -5102,7 +5349,13 @@
               // row's flap number rides directly above them, and
               // the two slanted boxes used to touch; storageDetail
               // raises its own number 5 the other way.
-              h += fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 6)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
+              var upNum = fgroup(wall, d[0], d[1], v) + '<text x="' + (dw / 2).toFixed(1) + '" y="' + (-((z0 + z1) / 2 - 6)) + '" text-anchor="middle" font-size="11" font-weight="600" fill="rgba(46,42,33,.55)">' + fmtW(dw) + '</text></g>';
+              // Collision flags (30/35 family): the «30» door
+              // number gets the same up-left screen nudge as the
+              // dish rack's — «35»s and every other width stay
+              // exactly where they are.
+              if (fmtW(dw) === '30') upNum = '<g transform="translate(-6 -16)">' + upNum + '</g>';
+              h += upNum;
             });
             return h;
           }
@@ -6474,8 +6727,27 @@
               ihY += poly([P(penY.x1, penY.y1, 90), P(penY.x2, penY.y1, 90), P(penY.x2, penY.y2, 90), P(penY.x1, penY.y2, 90)], '#e8dfc8');
               var icxY = (penY.x1 + penY.x2) / 2, icyY = (penY.y1 + penY.y2) / 2;
               boxes.push({ key: flip ? (W - icxY) + (Dp - icyY) : icxY + icyY, seq: seq++, html: ihY });
-              var tPosY = P(fxY, icyY, 54);
-              lateTags.push('<text x="' + tPosY[0].toFixed(1) + '" y="' + tPosY[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + 'شبه جزيرة ' + Math.round(penY.len) + '×' + Math.round(penY.wid) + '</text>');
+              // Collision flags (peninsula family): the full tag
+              // («شبه جزيرة 180×98») is 47–50px wide on a 64–79px
+              // face — no placement of it on this face stays clear.
+              // Round 3: the shortened tag «شبه جزيرة» leaves the
+              // face line altogether — every slide along the face
+              // (the round-1 corner spot, the round-2 root-end
+              // slide) is a fixed function of the peninsula's
+              // length and lands on something at every length (a
+              // cabinet width number, a wall tag, a dimension).
+              // It sits instead on the countertop's TOP surface,
+              // near the ROOT edge — a tenth of the jut out from
+              // its wall, centred across the width: at countertop
+              // height that band passes over the run's own tag
+              // band and under the uppers' band, clear of the face
+              // numbers below and of every wall tag, at every
+              // length, on every wall, in either view (the top
+              // face's centre was measured too: it drifts into
+              // the far corner's tag cluster whenever the
+              // peninsula stands at a back wall's far end).
+              var tPosY = P((penY.x1 + penY.x2) / 2, penY.y2 >= Dp - 0.01 ? penY.y2 - (penY.y2 - penY.y1) * 0.10 : penY.y1 + (penY.y2 - penY.y1) * 0.10, 90);
+              lateTags.push('<text x="' + tPosY[0].toFixed(1) + '" y="' + tPosY[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + 'شبه جزيرة' + '</text>');
               return;
             }
             var isl = isl0;
@@ -6553,8 +6825,38 @@
             var icx = (isl.x1 + isl.x2) / 2, icy = (isl.y1 + isl.y2) / 2;
             var ikey = flip ? (W - icx) + (Dp - icy) : icx + icy;
             boxes.push({ key: ikey, seq: seq++, html: ih2 });
-            var tPos = P(icx, by, 45);
-            lateTags.push('<text x="' + tPos[0].toFixed(1) + '" y="' + tPos[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + (isl.tagTxt || ((isl.peninsula ? 'شبه جزيرة ' : 'جزيرة ') + Math.round(isl.len) + '×' + Math.round(isl.wid))) + '</text>');
+            // Collision flags (peninsula family): like the y-axis
+            // peninsula above, a peninsula's full tag cannot stay
+            // clear on its face. Round 3: the shortened tag «شبه
+            // جزيرة» leaves the face line altogether — the
+            // round-1 corner spot and the round-2 root-end slide
+            // are both fixed functions of the peninsula's length
+            // along that same face line, and at every length the
+            // slide lands on something (a cabinet width number at
+            // 130/140/160, the root corner's «حوض 90» at 150, a
+            // dimension at 170/180). The tag sits instead on the
+            // countertop's TOP surface, near the ROOT edge — a
+            // tenth of the jut out from its wall, centred across
+            // the width — the band at countertop height that
+            // passes over the run's own tag band and under the
+            // uppers' band, clear of the face numbers and of
+            // every wall tag at every length, on every wall, in
+            // either view. A true island keeps its full centred
+            // tag exactly as before.
+            var tPos, islTagTxt;
+            if (isl.peninsula) {
+              var tagX = icx, tagY = icy;
+              if (isl.wall === 'D' || (isl.attached && isl.attached.indexOf('D') >= 0)) tagX = isl.x1 + (isl.x2 - isl.x1) * 0.10;
+              else if (isl.wall === 'B') tagX = isl.x2 - (isl.x2 - isl.x1) * 0.10;
+              else if (isl.attached && isl.attached.indexOf('C') >= 0) tagY = isl.y1 + (isl.y2 - isl.y1) * 0.10;
+              else if (isl.attached && isl.attached.indexOf('A') >= 0) tagY = isl.y2 - (isl.y2 - isl.y1) * 0.10;
+              tPos = P(tagX, tagY, 90);
+              islTagTxt = 'شبه جزيرة';
+            } else {
+              tPos = P(icx, by, 45);
+              islTagTxt = isl.tagTxt || ('جزيرة ' + Math.round(isl.len) + '×' + Math.round(isl.wid));
+            }
+            lateTags.push('<text x="' + tPos[0].toFixed(1) + '" y="' + tPos[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + islTagTxt + '</text>');
           });
           boxes.sort(function (a, b) { return (a.key - b.key) || (a.seq - b.seq); });
           boxes.forEach(function (b) { parts.push(b.html); });
@@ -7742,6 +8044,23 @@
               if (adjA.length) r12err.push('مقطع رخامة ' + Math.round(sg.w) + ' سم على حيطة ' + WNAME[k] + ' جنب ' + LABEL[adjA[0].type] + ' — أقل من ٣٠ سم وبيكسر حد الهبوط جنب الجهاز (R3)، فده خطأ مش مجرد باقي ضيق');
             });
           });
+          // W4-N2 (hardening): the guarantee above rests on the
+          // layout's own bookkeeping, so R12 also scans the EMITTED
+          // cabinet list itself — the very list the export
+          // downloads — at all three levels (base, upper, storage),
+          // and names any cabinet under 30 cm in it as an error:
+          // this check can never claim ✓ while a sliver exists in
+          // the file. (Pull-outs are narrow by design — a spice or
+          // trash pull-out of 15–25 cm is a real product, not a
+          // sliver — so their two types stay exempt.)
+          var bkR12 = buildCalculatorBackup();
+          if (bkR12 && bkR12.data && bkR12.data.kitchen && bkR12.data.kitchen.cabinets) {
+            var slivers = [];
+            bkR12.data.kitchen.cabinets.forEach(function (cab) {
+              if (cab.width < 30 - 0.01 && cab.type !== 'pullOutBase' && cab.type !== 'trashPullOut') slivers.push('«' + cab.name + '» (' + Math.round(cab.width) + ' سم)');
+            });
+            if (slivers.length) r12err.push('التصدير نفسه فيه علب أقل من ٣٠ سم: ' + slivers.join('، '));
+          }
           if (r12err.length) add('R12', 'err', r12err.join('؛ ') + '.');
           else {
             var tiny = [];
@@ -8841,6 +9160,7 @@
           // or item edit shows in the collapsed line immediately.
           updateWallSummaries(cfgs, layouts);
           syncLenWarns(cfgs, layouts);
+          syncLenMoveNotes(cfgs, layouts);
           syncCornerUI(cfgs, layouts);
 
           // C7: real warnings only in the red area, each in its own
@@ -9254,16 +9574,25 @@
                 // follows the hinge the user picked for this wall (right/
                 // left as seen facing the wall); unchosen keeps the
                 // historical per-wall default end.
-                var sw = { A: 0, C: 1, D: 1, B: 0 }[wall];
+                // W4-N3: the arc is a true quarter circle hinged ON
+                // the wall line — the hinge sits on the wall itself
+                // (depth 0), exactly where R8's door sector puts it,
+                // the arc starts at the far jamb on the wall and
+                // ends one door-width into the room over the hinge.
+                // It used to be drawn hinged 60 cm inside the room,
+                // floating in empty space off the wall entirely.
+                var sw = { A: 1, C: 0, D: 1, B: 0 }[wall];
                 var defLow = (wall === 'D' || wall === 'B');
                 var hingeLow = defLow;
                 var hSide = (sg.hinge !== undefined && sg.hinge !== null) ? sg.hinge : (lay.open ? lay.open.hinge : '');
                 if (hSide === 'right') hingeLow = RIGHT_LOW[wall];
                 else if (hSide === 'left') hingeLow = !RIGHT_LOW[wall];
                 if (hingeLow !== defLow) sw = 1 - sw;
-                var hinge = pt(wall, hingeLow ? sg.s : sg.s + sg.w, 60);
-                var far = pt(wall, hingeLow ? sg.s + sg.w : sg.s, 60 + sg.w);
-                parts.push('<path d="M ' + hinge[0].toFixed(1) + ' ' + hinge[1].toFixed(1) + ' A ' + (sg.w * k).toFixed(1) + ' ' + (sg.w * k).toFixed(1) + ' 0 0 ' + sw + ' ' + far[0].toFixed(1) + ' ' + far[1].toFixed(1) + '" fill="none" stroke="#9a6b43" stroke-width="1.2" stroke-dasharray="5 4"/>');
+                var hsArc = hingeLow ? sg.s : sg.s + sg.w;
+                var fsArc = hingeLow ? sg.s + sg.w : sg.s;
+                var arcFrom = pt(wall, fsArc, 0);
+                var arcTo = pt(wall, hsArc, sg.w);
+                parts.push('<path d="M ' + arcFrom[0].toFixed(1) + ' ' + arcFrom[1].toFixed(1) + ' A ' + (sg.w * k).toFixed(1) + ' ' + (sg.w * k).toFixed(1) + ' 0 0 ' + sw + ' ' + arcTo[0].toFixed(1) + ' ' + arcTo[1].toFixed(1) + '" fill="none" stroke="#9a6b43" stroke-width="1.2" stroke-dasharray="5 4"/>');
                 return;
               }
               if (sg.type === 'pantry') {
@@ -10782,7 +11111,6 @@
             var open = openWallKeys.indexOf(k) >= 0;
             var body = $('wallBody' + k), btn = $('wallSummary' + k), card = $('wallCard' + k);
             if (body) body.hidden = !open;
-            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
             if (card) card.classList.toggle('collapsed', !open);
           });
         }
@@ -10822,6 +11150,20 @@
           if (!card || !card.scrollIntoView) return;
           var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           var go = function () { card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
+          if (window.requestAnimationFrame) requestAnimationFrame(go); else go();
+        }
+        // W7-N2: the wall summary line is a «go to», not a toggle —
+        // tapping it opens the wall's card if it is folded and
+        // scrolls to the length field at the top of the card (no
+        // focus steal, so the keyboard never pops up). The known
+        // trade-off: the card can no longer be folded back from
+        // the summary line itself.
+        function goToWall(key) {
+          ensureWallOpen(key);
+          var lenEl = $('len' + key);
+          if (!lenEl || !lenEl.scrollIntoView) return;
+          var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          var go = function () { lenEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); };
           if (window.requestAnimationFrame) requestAnimationFrame(go); else go();
         }
         // Tag every direct child of a wall body as a basic (always
@@ -11001,6 +11343,167 @@
           });
           prevWallSnap = snap;
         }
+        // W7-N3: the shrink notice in the length field's own
+        // .move-note slot (mvLen{key}) — the same state-computed
+        // convention as the item move notes (mvStoveC and family).
+        // Shortening a wall can silently delete flexible units
+        // (the workshop fell 12 → 8 with no word at the field):
+        // when a length decrease removes flexible units, the note
+        // names the shrink itself, how many flexible units went
+        // and their width, a fridge the shorter run had to narrow,
+        // and how many cabinets are left; it clears by itself the
+        // moment the length is widened back.
+        var prevLenMoveSnap = null;
+        // W7-N3 (round 2): the note's state per wall, kept across
+        // renders while the wall stays shortened. The first shrink
+        // that removes flexible units opens the state (the length
+        // it shrank FROM, the fridge width at that moment); every
+        // FURTHER shrink adds its own removed units to the same
+        // state and the note is rebuilt from it with the CURRENT
+        // length and CURRENT remaining count — the old code only
+        // wrote the note at the first deletion and then froze, so
+        // a second shrink (300 → 140, cabinets 8 → 4) changed the
+        // design with the note still quoting the first shrink.
+        // Widening the wall back clears the note and the state.
+        // W7-N3 (round 3): the state no longer accumulates only
+        // the FLEXIBLE units' widths. It freezes the wall's WHOLE
+        // unit list at the length it first shrank from — every
+        // base segment by name + width, the upper over it and the
+        // bridge over a fridge / freezer (the workshop table's
+        // own derived units) — and the note is rebuilt on every
+        // render as the TOTAL diff between that original list and
+        // the current one: every unit that is gone is named, and
+        // a unit that is still there at a smaller width is named
+        // as narrowed, not deleted. Round 2's list tracked flex
+        // widths only, so at 140 the note still said «فاتشالت 2
+        // علب مرنة» while the second shrink (300 → 140) had also
+        // deleted the stove, its upper, the fridge and its bridge
+        // and narrowed the dishwasher 60 → 50 — none of which the
+        // narrative mentioned.
+        var lenMoveState = {};
+        // The wall's unit list for the shrink note: base segments
+        // by their real label + width, plus the derived units the
+        // workshop table builds over them — an upper of the same
+        // width over every upper-carrying segment, and the bridge
+        // over a fridge / freezer whenever the ceiling leaves it
+        // its market height.
+        function lenNoteUnits(c, lay) {
+          var units = [];
+          if (!c || !c.set || !c.kitchen || !lay || !lay.segs) return units;
+          var ceilL = (function () { var r = rawNum($('inCeil')); return r === null ? 280 : r; })();
+          var hoodL = ($('inHood') && $('inHood').value) || 'flat';
+          lay.segs.forEach(function (sg, ix) {
+            if (!(sg.w > 0.5) || sg.type === 'empty' || sg.type === 'door' || sg.type === 'gap') return;
+            units.push(segLabel(sg, lay.counterType) + ' ' + Math.round(sg.w));
+            if (sg.type === 'fridge' || sg.type === 'freezer') {
+              if (bridgeHeight(applianceH(c, sg.type, sg.inst || 1), ceilL) > 0) units.push((sg.type === 'freezer' ? 'كوبري فوق الفريزر ' : 'كوبري فوق التلاجة ') + Math.round(sg.w));
+              return;
+            }
+            if (!c.uppers || sg.spiceGap) return;
+            if (sg.type === 'corner') {
+              units.push((sg.treat === 'carousel' ? 'ركنة دوّارة علوية ' : sg.treat === 'rukna' ? 'ركنة علوية ' : sg.treat === 'blind' ? 'ركنة عمياء علوية ' : sg.treat === 'diagonal' ? 'ركنة قطرية علوية ' : 'علوي ') + Math.round(sg.treat === 'carousel' ? (sg.calcW || sg.w) : sg.w));
+              return;
+            }
+            if (sg.type === 'appl' || sg.type === 'pantry' || sg.type === 'oven' || sg.type === 'micro') return;
+            if (sg.type === 'stove' && hoodL === 'pyramidal' && !hoodUpperOn()) return;
+            var uw = sg.w;
+            if (sg.type === 'stove') {
+              // The stove's upper spans the stove plus a spice
+              // pull-out beside it as one cabinet (stoveUpperSpan).
+              var nbA = lay.segs[ix - 1], nbB = lay.segs[ix + 1];
+              if (nbA && nbA.spiceGap) uw += nbA.w;
+              if (nbB && nbB.spiceGap) uw += nbB.w;
+            }
+            units.push('علوي ' + Math.round(uw));
+          });
+          return units;
+        }
+        // Total diff between the original unit list and the
+        // current one: units gone (grouped, with a count when the
+        // same unit went more than once) and units narrowed — a
+        // removed entry and an added entry sharing a name pair up
+        // as one narrowing (the dishwasher 60 → 50), never as a
+        // deletion plus an unexplained new unit.
+        function lenNoteDiff(fromUnits, toUnits) {
+          var counts = {};
+          toUnits.forEach(function (u) { counts[u] = (counts[u] || 0) + 1; });
+          var removed = [];
+          fromUnits.forEach(function (u) { if (counts[u] > 0) counts[u]--; else removed.push(u); });
+          var addedByName = {};
+          Object.keys(counts).forEach(function (u) {
+            var nm = u.replace(/\s*\d+$/, ''), wm = u.match(/(\d+)$/);
+            if (!wm) return;
+            (addedByName[nm] = addedByName[nm] || []).push(+wm[1]);
+          });
+          var narrowed = [], gone = [];
+          removed.forEach(function (u) {
+            var nm = u.replace(/\s*\d+$/, ''), wm = u.match(/(\d+)$/);
+            var lst = wm ? addedByName[nm] : null, paired = false;
+            if (lst && wm) {
+              lst.sort(function (a, b) { return a - b; });
+              for (var i = 0; i < lst.length; i++) {
+                if (lst[i] < +wm[1]) { narrowed.push({ name: nm, from: +wm[1], to: lst[i] }); lst.splice(i, 1); paired = true; break; }
+              }
+            }
+            if (!paired) gone.push(u);
+          });
+          var grouped = [], seenG = {};
+          gone.forEach(function (u) {
+            if (seenG[u]) { grouped[seenG[u] - 1].n++; return; }
+            seenG[u] = grouped.length + 1;
+            grouped.push({ txt: u, n: 1 });
+          });
+          return {
+            removed: grouped.map(function (g) { return g.txt + (g.n > 1 ? ' ×' + g.n : ''); }),
+            narrowed: narrowed
+          };
+        }
+        function syncLenMoveNotes(cfgs, layouts) {
+          var snap = {};
+          KEYS.forEach(function (key) {
+            var c = cfgs[key], lay = layouts[key];
+            var total = 0;
+            if (c && c.set && c.kitchen && lay && lay.segs) {
+              lay.segs.forEach(function (sg) {
+                if (sg.w > 0.5 && sg.type !== 'empty' && sg.type !== 'door' && sg.type !== 'gap') total++;
+              });
+            }
+            snap[key] = { L: c && c.set ? c.L : null, units: lenNoteUnits(c, lay), total: total };
+            var el = $('mvLen' + key);
+            if (!el) return;
+            var prev = prevLenMoveSnap && prevLenMoveSnap[key];
+            var st = lenMoveState[key] || null;
+            if (!st && prev && prev.L !== null && snap[key].L !== null && snap[key].L < prev.L - 0.01) {
+              var d0 = lenNoteDiff(prev.units, snap[key].units);
+              if (d0.removed.length || d0.narrowed.length) st = lenMoveState[key] = { fromL: prev.L, orig: prev.units.slice() };
+            }
+            if (st) {
+              if (snap[key].L === null || snap[key].L >= st.fromL - 0.01) {
+                // Widened back to (or past) the length it shrank
+                // from: the note and the state clear together.
+                delete lenMoveState[key];
+                el.hidden = true; el.textContent = '';
+              } else {
+                var d = lenNoteDiff(st.orig, snap[key].units);
+                if (d.removed.length || d.narrowed.length) {
+                  var msg = '⚠ الحيطة قصّرت من ' + Math.round(st.fromL) + ' لـ ' + Math.round(snap[key].L) + ' سم';
+                  if (d.removed.length) msg += ' فاتشال من التوزيع: ' + d.removed.join('، ');
+                  d.narrowed.forEach(function (n) { msg += ' — و' + n.name + ': العرض نقص من ' + n.from + ' لـ ' + n.to + ' سم'; });
+                  // The remaining count here is the BASE run only —
+                  // the workshop table counts the upper and the top
+                  // storage rows over the same run as well, so its
+                  // total is bigger; the old text quoted this base
+                  // count as «في جدول الورشة» and contradicted the
+                  // table's own total on the same screen.
+                  msg += '. الباقي ' + snap[key].total + ' علب سفلية في الرن (من غير العلوي والتخزين العلوي — جدول الورشة بيعدّهم فوق دول كمان).';
+                  el.hidden = false;
+                  el.textContent = msg;
+                } else { el.hidden = true; el.textContent = ''; }
+              }
+            }
+          });
+          prevLenMoveSnap = snap;
+        }
         function buildWallCollapse() {
           if (wallCollapseBuilt) return;
           KEYS.forEach(function (key) {
@@ -11010,9 +11513,7 @@
             btn.type = 'button';
             btn.className = 'wall-summary';
             btn.id = 'wallSummary' + key;
-            btn.setAttribute('aria-expanded', 'false');
-            btn.setAttribute('aria-controls', 'wallBody' + key);
-            btn.innerHTML = '<span class="ws-chev" aria-hidden="true">‹</span>'
+            btn.innerHTML = '<span class="ws-chev" aria-hidden="true">↓</span>'
               + '<span class="ws-name">حيطة ' + WNAME[key] + '</span>'
               + '<span class="ws-meta" id="wallMeta' + key + '"></span>'
               + '<span class="ws-count" id="wallCount' + key + '"></span>';
@@ -11076,7 +11577,17 @@
               lwp.className = 'unit-warn'; lwp.id = 'lenWarn' + key; lwp.hidden = true;
               lenFld9.parentNode.insertBefore(lwp, lenFld9.nextSibling);
             }
-            btn.addEventListener('click', function () { toggleWall(key); });
+            // W7-N3: the shrink notice's own .move-note slot, in
+            // the length field's container right under the P2-6
+            // warning — syncLenMoveNotes fills it on every render.
+            var lenWarnEl9 = $('lenWarn' + key);
+            if (lenFld9 && !$('mvLen' + key)) {
+              var mvp = document.createElement('p');
+              mvp.className = 'move-note'; mvp.id = 'mvLen' + key; mvp.hidden = true;
+              if (lenWarnEl9) lenFld9.parentNode.insertBefore(mvp, lenWarnEl9.nextSibling);
+              else lenFld9.parentNode.insertBefore(mvp, lenFld9.nextSibling);
+            }
+            btn.addEventListener('click', function () { goToWall(key); });
             tagWallFields(key, body);
           });
           wallCollapseBuilt = true;
@@ -11588,7 +12099,7 @@
             D: { items: ['fridge', 'appl'], storage: true, open: { type: 'entry', w: 80, dist: 130, dir: 'right' } } } },
           { w: 240, d: 200, widths: { sink: 80, stove: 60, fridge: 60 }, walls: {
             A: { items: ['sink', 'stove', 'fridge'] },
-            B: { open: { type: 'entry', w: 80, dist: 60, dir: 'right' } } } },
+            B: { open: { type: 'entry', w: 80, dist: 120, dir: 'right' } } } },
           { w: 380, d: 360, widths: { sink: 90, dish: 60, stove: 90, fridge: 70, appl: 60 }, walls: {
             A: { items: ['sink', 'dish'], open: { type: 'window', w: 120, dist: 100, dir: 'right' } },
             B: { items: ['stove', 'fridge', 'appl'] },
@@ -12090,6 +12601,21 @@
           var ovs = wallOverflows();
           var blocked = ovs.length > 0;
           var msg = blocked ? exportBlockMsg(ovs) : '';
+          // S-nostack: a design with no cabinets at all locks the
+          // export exactly like an over-full wall does — all three
+          // buttons disabled + exp-locked, with doExport's own
+          // «مفيش علب…» line beside them — instead of staying live
+          // and only explaining themselves after a press. The
+          // condition is doExport's own (the same backup build
+          // coming back empty), so the gate and the handler can
+          // never disagree.
+          if (!blocked) {
+            var bkGate = buildCalculatorBackup();
+            if (!bkGate || !bkGate.data) {
+              blocked = true;
+              msg = 'مفيش علب في التصميم الحالي لسه — فعّل «مطبخ على الحيطة دي؟» على حيطة واحدة على الأقل وادخل طولها ووحداتها، وبعدين صدّر.';
+            }
+          }
           ['exportBtn', 'exportBtn2', 'dockExportBtn'].forEach(function (id) {
             var b = $(id);
             if (!b) return;
@@ -13442,20 +13968,18 @@
         var dockBar = $('dockBar');
         if (dockBar) {
           // P2-4: ONE fixed appearance rule — the bar is on whenever
-          // the plan has been scrolled past (its bottom edge above
-          // the viewport), whether the user is reading the checks at
-          // the top or editing the form below; the old rule (form
-          // intersecting + plan not intersecting) moved the threshold
-          // with the page's content (1,800px empty vs 5,400px loaded)
-          // and hid «المخطط ↑» exactly while reading the results.
+          // the plan has been scrolled past, whether the user is
+          // reading the checks at the top or editing the form
+          // below. (W7-N4 below replaced the plan-figure anchor
+          // with a fixed one-viewport threshold.)
           var syncDock = function () {
-            // The anchor is the plan FIGURE (#planBox), not the whole
-            // plan card: the checks and the workshop live inside the
-            // same card BELOW the figure, and «المخطط ↑» must already
-            // be there while the user reads those results.
-            var pc = document.getElementById('planBox') || document.querySelector('.plan-card');
-            var past = false;
-            if (pc) { var r = pc.getBoundingClientRect(); past = r.bottom < 0; }
+            // W7-N4: the threshold is FIXED — one viewport of
+            // scroll — not the plan figure's bottom edge: that
+            // anchor moved with the page's content (863px on an
+            // empty design, 3,702px on a full one), so the bar
+            // appeared at a different scroll depth on every
+            // design. Same mechanics and buttons as before.
+            var past = window.scrollY > window.innerHeight;
             var show = appEntered && past;
             dockBar.hidden = !show;
             document.body.classList.toggle('dock-on', show);
