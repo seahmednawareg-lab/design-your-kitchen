@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جرّب نتيجة الـ AI — الفيجوالايزر</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f6f4ef; color: #222; }
+  h1 { font-size: 20px; margin: 4px 0 4px; }
+  p { font-size: 14px; line-height: 1.6; color: #555; margin: 6px 0; }
+  textarea { width: 100%; min-height: 220px; box-sizing: border-box; font-family: monospace; font-size: 12px; direction: ltr; padding: 10px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+  .row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  button { flex: 1; min-width: 140px; padding: 12px 8px; font-size: 15px; border-radius: 8px; border: 0; cursor: pointer; }
+  .primary { background: #2e6b34; color: #fff; }
+  .ghost { background: #fff; color: #2e6b34; border: 1px solid #2e6b34; }
+  .warn-btn { background: #8a6d00; color: #fff; }
+  #out { font-size: 14px; line-height: 1.7; white-space: pre-wrap; background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 12px; min-height: 60px; }
+  .ok { color: #2e6b34; } .err { color: #b00020; } .wrn { color: #8a6d00; }
+  .small { font-size: 12px; color: #888; }
+</style>
+</head>
+<body>
+<h1>جرّب نتيجة الـ AI</h1>
+<p>الصق JSON التصميم اللي رجّعه الـ AI هنا. الصفحة هتتحقق منه (الحقول المعروفة، القيم المسموحة، ملاءمة الحيطان، ميزانية الارتفاع)، وبعدها تفتحه في الفيجوالايزر — المخطط والـ 3D ولوحة الفحص.</p>
+<p class="small">ملحوظة: الفتح في الفيجوالايزر بيحفظ تصميمك الحالي على جنب الأول، وتقدر ترجع له بزرار «ارجع لتصميمي».</p>
+<textarea id="ta" placeholder='{"app": "smwm-kitchen-design", "version": 1, ...}'></textarea>
+<div class="row">
+  <button class="ghost" id="btnSample">جرّب مثال</button>
+  <button class="ghost" id="btnCheck">تحقق بس</button>
+  <button class="primary" id="btnOpen">تحقق وافتح في الفيجوالايزر</button>
+</div>
+<div class="row">
+  <button class="warn-btn" id="btnBack">ارجع لتصميمي المحفوظ</button>
+</div>
+<div id="out">مستني JSON…</div>
+<script>
+const KNOWN = new Set(["lenA","sinkA","stoveA","fridgeA","freezerA","washerA","dishA","applA","ovenA","microA","wSinkA","pmSinkA","pdSinkA","dupSinkA","w2SinkA","pm2SinkA","pd2SinkA","fltSinkA","wStoveA","pmStoveA","pdStoveA","dupStoveA","w2StoveA","pm2StoveA","pd2StoveA","wFridgeA","hFridgeA","depFridgeA","pmFridgeA","pdFridgeA","dupFridgeA","w2FridgeA","h2FridgeA","dep2FridgeA","pm2FridgeA","pd2FridgeA","frTypeA","wFreezerA","hFreezerA","depFreezerA","pmFreezerA","pdFreezerA","dupFreezerA","w2FreezerA","h2FreezerA","dep2FreezerA","pm2FreezerA","pd2FreezerA","wWasherA","pmWasherA","pdWasherA","dupWasherA","w2WasherA","pm2WasherA","pd2WasherA","wDishA","pmDishA","pdDishA","dupDishA","w2DishA","pm2DishA","pd2DishA","wApplA","pmApplA","pdApplA","dupApplA","w2ApplA","pm2ApplA","pd2ApplA","wOvenA","pmOvenA","pdOvenA","dupOvenA","w2OvenA","pm2OvenA","pd2OvenA","wMicroA","pmMicroA","pdMicroA","dupMicroA","w2MicroA","pm2MicroA","pd2MicroA","mtA","stoDepthA","stoLinkA","pantryA","pantryWA","uppDepthA","baseDepthA","gapAboveA","winUpA","cornerA","cornerSizeA","cornerUpA","cornerUpSizeA","openA","openWA","openDistA","openDirA","hingeA","open2A","open2WA","open2DistA","open2DirA","hinge2A","lenB","sinkB","stoveB","fridgeB","freezerB","washerB","dishB","applB","ovenB","microB","wSinkB","pmSinkB","pdSinkB","dupSinkB","w2SinkB","pm2SinkB","pd2SinkB","fltSinkB","wStoveB","pmStoveB","pdStoveB","dupStoveB","w2StoveB","pm2StoveB","pd2StoveB","wFridgeB","hFridgeB","depFridgeB","pmFridgeB","pdFridgeB","dupFridgeB","w2FridgeB","h2FridgeB","dep2FridgeB","pm2FridgeB","pd2FridgeB","frTypeB","wFreezerB","hFreezerB","depFreezerB","pmFreezerB","pdFreezerB","dupFreezerB","w2FreezerB","h2FreezerB","dep2FreezerB","pm2FreezerB","pd2FreezerB","wWasherB","pmWasherB","pdWasherB","dupWasherB","w2WasherB","pm2WasherB","pd2WasherB","wDishB","pmDishB","pdDishB","dupDishB","w2DishB","pm2DishB","pd2DishB","wApplB","pmApplB","pdApplB","dupApplB","w2ApplB","pm2ApplB","pd2ApplB","wOvenB","pmOvenB","pdOvenB","dupOvenB","w2OvenB","pm2OvenB","pd2OvenB","wMicroB","pmMicroB","pdMicroB","dupMicroB","w2MicroB","pm2MicroB","pd2MicroB","mtB","stoDepthB","stoLinkB","pantryB","pantryWB","uppDepthB","baseDepthB","gapAboveB","winUpB","cornerB","cornerSizeB","cornerUpB","cornerUpSizeB","openB","openWB","openDistB","openDirB","hingeB","open2B","open2WB","open2DistB","open2DirB","hinge2B","lenC","sinkC","stoveC","fridgeC","freezerC","washerC","dishC","applC","ovenC","microC","wSinkC","pmSinkC","pdSinkC","dupSinkC","w2SinkC","pm2SinkC","pd2SinkC","fltSinkC","wStoveC","pmStoveC","pdStoveC","dupStoveC","w2StoveC","pm2StoveC","pd2StoveC","wFridgeC","hFridgeC","depFridgeC","pmFridgeC","pdFridgeC","dupFridgeC","w2FridgeC","h2FridgeC","dep2FridgeC","pm2FridgeC","pd2FridgeC","frTypeC","wFreezerC","hFreezerC","depFreezerC","pmFreezerC","pdFreezerC","dupFreezerC","w2FreezerC","h2FreezerC","dep2FreezerC","pm2FreezerC","pd2FreezerC","wWasherC","pmWasherC","pdWasherC","dupWasherC","w2WasherC","pm2WasherC","pd2WasherC","wDishC","pmDishC","pdDishC","dupDishC","w2DishC","pm2DishC","pd2DishC","wApplC","pmApplC","pdApplC","dupApplC","w2ApplC","pm2ApplC","pd2ApplC","wOvenC","pmOvenC","pdOvenC","dupOvenC","w2OvenC","pm2OvenC","pd2OvenC","wMicroC","pmMicroC","pdMicroC","dupMicroC","w2MicroC","pm2MicroC","pd2MicroC","mtC","stoDepthC","stoLinkC","pantryC","pantryWC","uppDepthC","baseDepthC","gapAboveC","winUpC","cornerC","cornerSizeC","cornerUpC","cornerUpSizeC","openC","openWC","openDistC","openDirC","hingeC","open2C","open2WC","open2DistC","open2DirC","hinge2C","lenD","sinkD","stoveD","fridgeD","freezerD","washerD","dishD","applD","ovenD","microD","wSinkD","pmSinkD","pdSinkD","dupSinkD","w2SinkD","pm2SinkD","pd2SinkD","fltSinkD","wStoveD","pmStoveD","pdStoveD","dupStoveD","w2StoveD","pm2StoveD","pd2StoveD","wFridgeD","hFridgeD","depFridgeD","pmFridgeD","pdFridgeD","dupFridgeD","w2FridgeD","h2FridgeD","dep2FridgeD","pm2FridgeD","pd2FridgeD","frTypeD","wFreezerD","hFreezerD","depFreezerD","pmFreezerD","pdFreezerD","dupFreezerD","w2FreezerD","h2FreezerD","dep2FreezerD","pm2FreezerD","pd2FreezerD","wWasherD","pmWasherD","pdWasherD","dupWasherD","w2WasherD","pm2WasherD","pd2WasherD","wDishD","pmDishD","pdDishD","dupDishD","w2DishD","pm2DishD","pd2DishD","wApplD","pmApplD","pdApplD","dupApplD","w2ApplD","pm2ApplD","pd2ApplD","wOvenD","pmOvenD","pdOvenD","dupOvenD","w2OvenD","pm2OvenD","pd2OvenD","wMicroD","pmMicroD","pdMicroD","dupMicroD","w2MicroD","pm2MicroD","pd2MicroD","mtD","stoDepthD","stoLinkD","pantryD","pantryWD","uppDepthD","baseDepthD","gapAboveD","winUpD","cornerD","cornerSizeD","cornerUpD","cornerUpSizeD","openD","openWD","openDistD","openDirD","hingeD","open2D","open2WD","open2DistD","open2DirD","hinge2D","inCeil","inHood","inStoveFuel","inHoodUpper","inPrio","inBaseH","inGapH","inUpperH","inRowH","inUpperDepth","inBaseDepth","inStoDepth","inGapAbove","inColorMain","inColor2On","inColor2","islOn","islLen","islWid","islMode","islX","islY","penOn","penWall","penAt","penLen","penWid","penDist","kitchenA","storageA","uppersA","kitchenB","storageB","uppersB","kitchenC","storageC","uppersC","kitchenD","storageD","uppersD"]);
+const ENUMS = [
+  [/^corner[ABCD]$/, ['none','blind','diagonal','carousel','rukna']],
+  [/^cornerUp[ABCD]$/, ['same','none','blind','diagonal','carousel','rukna','openshelf']],
+  [/^open[ABCD]$/, ['none','passage','door','entry','balcony','window']],
+  [/^open2[ABCD]$/, ['none','passage','door','entry','balcony','window']],
+  [/^openDir[ABCD]$/, ['','right','left']],
+  [/^open2Dir[ABCD]$/, ['','right','left']],
+  [/^hinge[ABCD]$/, ['','right','left']],
+  [/^hinge2[ABCD]$/, ['','right','left']],
+  [/^pm[A-Z][a-z]+[ABCD]$/, ['auto','right','left']],
+  [/^pm2[A-Z][a-z]+[ABCD]$/, ['auto','right','left']],
+  [/^frType[ABCD]$/, ['normal','sbs']],
+  [/^inPrio$/, ['normal','lots']],
+  [/^inHood$/, ['flat','pyramidal','none']],
+  [/^inStoveFuel$/, ['gas','electric']],
+  [/^penWall$/, ['A','B','C','D']],
+  [/^penAt$/, ['runEnd','start','custom']],
+  [/^islMode$/, ['auto','manual']]
+];
+const KINDS = ['Sink','Stove','Fridge','Freezer','Washer','Dish','Appl','Oven','Micro'];
+const CORNER_RES = { blind: 120, diagonal: 95, carousel: 120 };
+const BACKUP_KEY = 'smwm-design-ai-test-backup';
+const AUTO_KEY = 'smwm-design-autosave-v1';
+
+function parse() {
+  const raw = document.getElementById('ta').value.trim();
+  if (!raw) return { errors: ['الصق JSON الأول.'], d: null };
+  let d;
+  try { d = JSON.parse(raw); } catch (e) { return { errors: ['JSON مش سليم: ' + e.message], d: null }; }
+  return { errors: [], d };
+}
+
+function validate(d) {
+  const errors = [], warns = [];
+  if (d.app !== 'smwm-kitchen-design') errors.push('app لازم تبقى "smwm-kitchen-design" (لقيت: ' + d.app + ').');
+  if (d.version !== 1) errors.push('version لازم تبقى 1.');
+  if (d.mode && d.mode !== 'auto') warns.push('mode = "' + d.mode + '" — القايمة اليدوية مش للـ AI؛ هيتفتح كـ auto.');
+  if (!Array.isArray(d.fields)) { errors.push('fields لازم تبقى مصفوفة [{id, k, v}].'); return { errors, warns }; }
+  const vals = {};
+  d.fields.forEach(f => {
+    if (!f || typeof f.id !== 'string') { errors.push('حقل بلا id.'); return; }
+    if (!KNOWN.has(f.id)) { warns.push('id مش معروف وهيتجاهل: ' + f.id); return; }
+    if (f.k !== 'v' && f.k !== 'c') errors.push(f.id + ': k لازم تبقى "v" أو "c".');
+    vals[f.id] = f.v;
+    for (const [re, allowed] of ENUMS) {
+      if (re.test(f.id) && !allowed.includes(f.v)) {
+        errors.push(f.id + ' = "' + f.v + '" مش مسموحة (المسموح: ' + allowed.join(', ') + ').');
+      }
+    }
+  });
+  const radios = d.radios || {};
+  for (const [k, v] of Object.entries(radios)) {
+    if (!KNOWN.has(k)) { warns.push('radio مش معروف: ' + k); continue; }
+    if (!['yes','no'].includes(v)) errors.push(k + ' = "' + v + '" — لازم yes أو no.');
+  }
+  const num = id => { const n = parseFloat(vals[id]); return isNaN(n) ? null : n; };
+  // wall fit (approximation: pinned widths + corner reservation)
+  for (const W of ['A','B','C','D']) {
+    if (radios['kitchen' + W] !== 'yes') continue;
+    const len = num('len' + W);
+    if (len === null) { errors.push('len' + W + ' ناقص.'); continue; }
+    let used = 0, items = 0;
+    for (const K of KINDS) {
+      if (vals[K.toLowerCase() + W] === true || vals[K.toLowerCase() + W] === 'true') {
+        const w = num('w' + K + W);
+        if (w === null) { errors.push('w' + K + W + ' ناقص والعنصر متعلّم.'); continue; }
+        used += w; items++;
+        if (vals['dup' + K + W] === true) { const w2 = num('w2' + K + W); if (w2 !== null) used += w2; }
+      }
+    }
+    const c = vals['corner' + W];
+    if (c && CORNER_RES[c]) used += CORNER_RES[c];
+    if (items === 0) warns.push('حيطة ' + W + ' عليها مطبخ بس مفيهاش أي عنصر — هتطلع صفر علب والتصدير هيتقفل.');
+    if (used > len) errors.push('حيطة ' + W + ': المثبّتات + الركنة = ' + used + ' سم على حيطة ' + len + ' سم (زيادة ' + (used - len) + ' — R12 هيمنع التصدير).');
+  }
+  // heights budget: storage absorbs first, so only the non-absorbable part is a hard error
+  const ceil = num('inCeil'), base = num('inBaseH'), gap = num('inGapH'),
+        up = num('inUpperH'), row = num('inRowH'), cor = num('inGapAbove');
+  if ([ceil, base, gap, up, row, cor].every(n => n !== null)) {
+    const fixed = base + gap + up + cor;
+    if (fixed > ceil) errors.push('الجزء الثابت من الارتفاع ' + fixed + ' سم أكبر من السقف ' + ceil + ' سم (R11 — مفيش حاجة تمتص).');
+    else if (fixed + row > ceil) warns.push('ميزانية الارتفاع ' + (fixed + row) + ' سم أكبر من السقف ' + ceil + ' سم — صف التخزين هيصغّر لـ ' + (ceil - fixed) + ' سم (بيمتص الأول).');
+  }
+  return { errors, warns };
+}
+
+function report(res) {
+  const out = document.getElementById('out');
+  const lines = [];
+  if (res.errors.length) lines.push('❌ أخطاء (' + res.errors.length + '):\n' + res.errors.map(e => '• ' + e).join('\n'));
+  if (res.warns.length) lines.push('⚠️ تنبيهات (' + res.warns.length + '):\n' + res.warns.map(w => '• ' + w).join('\n'));
+  if (!res.errors.length && !res.warns.length) lines.push('✅ تمام — الـ JSON سليم ومتوافق مع الفيجوالايزر.');
+  if (!res.errors.length && res.warns.length) lines.push('✅ مفيش أخطاء مانعة — بس راجع التنبيهات قبل ما تفتح.');
+  out.textContent = lines.join('\n\n');
+  out.className = res.errors.length ? 'err' : (res.warns.length ? 'wrn' : 'ok');
+  return res.errors.length === 0;
+}
+
+const SAMPLE = {"app":"smwm-kitchen-design","version":1,"savedAt":"2026-12-05T02:59:02.702Z","mode":"auto","rowInsisted":false,"manualLists":{"A":null,"B":null,"C":null,"D":null},"segOverrides":{},"segPanelOpen":false,"activePreset":1,"radios":{"kitchenA":"yes","storageA":"no","uppersA":"yes","kitchenB":"yes","storageB":"no","uppersB":"yes","kitchenC":"no","storageC":"no","uppersC":"yes","kitchenD":"no","storageD":"no","uppersD":"yes"},"fields":[{"id":"lenA","k":"v","v":"300"},{"id":"sinkA","k":"c","v":true},{"id":"stoveA","k":"c","v":false},{"id":"fridgeA","k":"c","v":false},{"id":"freezerA","k":"c","v":false},{"id":"washerA","k":"c","v":false},{"id":"dishA","k":"c","v":true},{"id":"applA","k":"c","v":false},{"id":"ovenA","k":"c","v":false},{"id":"microA","k":"c","v":false},{"id":"wSinkA","k":"v","v":"90"},{"id":"pmSinkA","k":"v","v":"auto"},{"id":"pdSinkA","k":"v","v":""},{"id":"dupSinkA","k":"c","v":false},{"id":"w2SinkA","k":"v","v":""},{"id":"pm2SinkA","k":"v","v":"auto"},{"id":"pd2SinkA","k":"v","v":""},{"id":"fltSinkA","k":"c","v":false},{"id":"wStoveA","k":"v","v":""},{"id":"pmStoveA","k":"v","v":"auto"},{"id":"pdStoveA","k":"v","v":""},{"id":"dupStoveA","k":"c","v":false},{"id":"w2StoveA","k":"v","v":""},{"id":"pm2StoveA","k":"v","v":"auto"},{"id":"pd2StoveA","k":"v","v":""},{"id":"wFridgeA","k":"v","v":""},{"id":"hFridgeA","k":"v","v":"190"},{"id":"depFridgeA","k":"v","v":"65"},{"id":"pmFridgeA","k":"v","v":"auto"},{"id":"pdFridgeA","k":"v","v":""},{"id":"dupFridgeA","k":"c","v":false},{"id":"w2FridgeA","k":"v","v":""},{"id":"h2FridgeA","k":"v","v":"190"},{"id":"dep2FridgeA","k":"v","v":"65"},{"id":"pm2FridgeA","k":"v","v":"auto"},{"id":"pd2FridgeA","k":"v","v":""},{"id":"frTypeA","k":"v","v":"normal"},{"id":"wFreezerA","k":"v","v":""},{"id":"hFreezerA","k":"v","v":"190"},{"id":"depFreezerA","k":"v","v":"60"},{"id":"pmFreezerA","k":"v","v":"auto"},{"id":"pdFreezerA","k":"v","v":""},{"id":"dupFreezerA","k":"c","v":false},{"id":"w2FreezerA","k":"v","v":""},{"id":"h2FreezerA","k":"v","v":"190"},{"id":"dep2FreezerA","k":"v","v":"60"},{"id":"pm2FreezerA","k":"v","v":"auto"},{"id":"pd2FreezerA","k":"v","v":""},{"id":"wWasherA","k":"v","v":""},{"id":"pmWasherA","k":"v","v":"auto"},{"id":"pdWasherA","k":"v","v":""},{"id":"dupWasherA","k":"c","v":false},{"id":"w2WasherA","k":"v","v":""},{"id":"pm2WasherA","k":"v","v":"auto"},{"id":"pd2WasherA","k":"v","v":""},{"id":"wDishA","k":"v","v":"60"},{"id":"pmDishA","k":"v","v":"auto"},{"id":"pdDishA","k":"v","v":""},{"id":"dupDishA","k":"c","v":false},{"id":"w2DishA","k":"v","v":""},{"id":"pm2DishA","k":"v","v":"auto"},{"id":"pd2DishA","k":"v","v":""},{"id":"wApplA","k":"v","v":""},{"id":"pmApplA","k":"v","v":"auto"},{"id":"pdApplA","k":"v","v":""},{"id":"dupApplA","k":"c","v":false},{"id":"w2ApplA","k":"v","v":""},{"id":"pm2ApplA","k":"v","v":"auto"},{"id":"pd2ApplA","k":"v","v":""},{"id":"wOvenA","k":"v","v":""},{"id":"pmOvenA","k":"v","v":"auto"},{"id":"pdOvenA","k":"v","v":""},{"id":"dupOvenA","k":"c","v":false},{"id":"w2OvenA","k":"v","v":""},{"id":"pm2OvenA","k":"v","v":"auto"},{"id":"pd2OvenA","k":"v","v":""},{"id":"wMicroA","k":"v","v":""},{"id":"pmMicroA","k":"v","v":"auto"},{"id":"pdMicroA","k":"v","v":""},{"id":"dupMicroA","k":"c","v":false},{"id":"w2MicroA","k":"v","v":""},{"id":"pm2MicroA","k":"v","v":"auto"},{"id":"pd2MicroA","k":"v","v":""},{"id":"mtA","k":"v","v":""},{"id":"stoDepthA","k":"v","v":""},{"id":"stoLinkA","k":"c","v":false},{"id":"pantryA","k":"c","v":false},{"id":"pantryWA","k":"v","v":""},{"id":"uppDepthA","k":"v","v":""},{"id":"baseDepthA","k":"v","v":""},{"id":"gapAboveA","k":"v","v":""},{"id":"winUpA","k":"c","v":false},{"id":"cornerA","k":"v","v":"none"},{"id":"cornerSizeA","k":"v","v":""},{"id":"cornerUpA","k":"v","v":"same"},{"id":"cornerUpSizeA","k":"v","v":""},{"id":"openA","k":"v","v":"none"},{"id":"openWA","k":"v","v":""},{"id":"openDistA","k":"v","v":""},{"id":"openDirA","k":"v","v":""},{"id":"hingeA","k":"v","v":""},{"id":"open2A","k":"v","v":"none"},{"id":"open2WA","k":"v","v":""},{"id":"open2DistA","k":"v","v":""},{"id":"open2DirA","k":"v","v":""},{"id":"hinge2A","k":"v","v":""},{"id":"lenB","k":"v","v":"300"},{"id":"sinkB","k":"c","v":false},{"id":"stoveB","k":"c","v":true},{"id":"fridgeB","k":"c","v":true},{"id":"freezerB","k":"c","v":false},{"id":"washerB","k":"c","v":false},{"id":"dishB","k":"c","v":false},{"id":"applB","k":"c","v":false},{"id":"ovenB","k":"c","v":false},{"id":"microB","k":"c","v":false},{"id":"wSinkB","k":"v","v":""},{"id":"pmSinkB","k":"v","v":"auto"},{"id":"pdSinkB","k":"v","v":""},{"id":"dupSinkB","k":"c","v":false},{"id":"w2SinkB","k":"v","v":""},{"id":"pm2SinkB","k":"v","v":"auto"},{"id":"pd2SinkB","k":"v","v":""},{"id":"fltSinkB","k":"c","v":false},{"id":"wStoveB","k":"v","v":"90"},{"id":"pmStoveB","k":"v","v":"auto"},{"id":"pdStoveB","k":"v","v":""},{"id":"dupStoveB","k":"c","v":false},{"id":"w2StoveB","k":"v","v":""},{"id":"pm2StoveB","k":"v","v":"auto"},{"id":"pd2StoveB","k":"v","v":""},{"id":"wFridgeB","k":"v","v":"70"},{"id":"hFridgeB","k":"v","v":"190"},{"id":"depFridgeB","k":"v","v":"65"},{"id":"pmFridgeB","k":"v","v":"auto"},{"id":"pdFridgeB","k":"v","v":""},{"id":"dupFridgeB","k":"c","v":false},{"id":"w2FridgeB","k":"v","v":""},{"id":"h2FridgeB","k":"v","v":"190"},{"id":"dep2FridgeB","k":"v","v":"65"},{"id":"pm2FridgeB","k":"v","v":"auto"},{"id":"pd2FridgeB","k":"v","v":""},{"id":"frTypeB","k":"v","v":"normal"},{"id":"wFreezerB","k":"v","v":""},{"id":"hFreezerB","k":"v","v":"190"},{"id":"depFreezerB","k":"v","v":"60"},{"id":"pmFreezerB","k":"v","v":"auto"},{"id":"pdFreezerB","k":"v","v":""},{"id":"dupFreezerB","k":"c","v":false},{"id":"w2FreezerB","k":"v","v":""},{"id":"h2FreezerB","k":"v","v":"190"},{"id":"dep2FreezerB","k":"v","v":"60"},{"id":"pm2FreezerB","k":"v","v":"auto"},{"id":"pd2FreezerB","k":"v","v":""},{"id":"wWasherB","k":"v","v":""},{"id":"pmWasherB","k":"v","v":"auto"},{"id":"pdWasherB","k":"v","v":""},{"id":"dupWasherB","k":"c","v":false},{"id":"w2WasherB","k":"v","v":""},{"id":"pm2WasherB","k":"v","v":"auto"},{"id":"pd2WasherB","k":"v","v":""},{"id":"wDishB","k":"v","v":""},{"id":"pmDishB","k":"v","v":"auto"},{"id":"pdDishB","k":"v","v":""},{"id":"dupDishB","k":"c","v":false},{"id":"w2DishB","k":"v","v":""},{"id":"pm2DishB","k":"v","v":"auto"},{"id":"pd2DishB","k":"v","v":""},{"id":"wApplB","k":"v","v":""},{"id":"pmApplB","k":"v","v":"auto"},{"id":"pdApplB","k":"v","v":""},{"id":"dupApplB","k":"c","v":false},{"id":"w2ApplB","k":"v","v":""},{"id":"pm2ApplB","k":"v","v":"auto"},{"id":"pd2ApplB","k":"v","v":""},{"id":"wOvenB","k":"v","v":""},{"id":"pmOvenB","k":"v","v":"auto"},{"id":"pdOvenB","k":"v","v":""},{"id":"dupOvenB","k":"c","v":false},{"id":"w2OvenB","k":"v","v":""},{"id":"pm2OvenB","k":"v","v":"auto"},{"id":"pd2OvenB","k":"v","v":""},{"id":"wMicroB","k":"v","v":""},{"id":"pmMicroB","k":"v","v":"auto"},{"id":"pdMicroB","k":"v","v":""},{"id":"dupMicroB","k":"c","v":false},{"id":"w2MicroB","k":"v","v":""},{"id":"pm2MicroB","k":"v","v":"auto"},{"id":"pd2MicroB","k":"v","v":""},{"id":"mtB","k":"v","v":""},{"id":"stoDepthB","k":"v","v":""},{"id":"stoLinkB","k":"c","v":false},{"id":"pantryB","k":"c","v":false},{"id":"pantryWB","k":"v","v":""},{"id":"uppDepthB","k":"v","v":""},{"id":"baseDepthB","k":"v","v":""},{"id":"gapAboveB","k":"v","v":""},{"id":"winUpB","k":"c","v":false},{"id":"cornerB","k":"v","v":"none"},{"id":"cornerSizeB","k":"v","v":""},{"id":"cornerUpB","k":"v","v":"same"},{"id":"cornerUpSizeB","k":"v","v":""},{"id":"openB","k":"v","v":"none"},{"id":"openWB","k":"v","v":""},{"id":"openDistB","k":"v","v":""},{"id":"openDirB","k":"v","v":""},{"id":"hingeB","k":"v","v":""},{"id":"open2B","k":"v","v":"none"},{"id":"open2WB","k":"v","v":""},{"id":"open2DistB","k":"v","v":""},{"id":"open2DirB","k":"v","v":""},{"id":"hinge2B","k":"v","v":""},{"id":"lenC","k":"v","v":"300"},{"id":"sinkC","k":"c","v":false},{"id":"stoveC","k":"c","v":false},{"id":"fridgeC","k":"c","v":false},{"id":"freezerC","k":"c","v":false},{"id":"washerC","k":"c","v":false},{"id":"dishC","k":"c","v":false},{"id":"applC","k":"c","v":false},{"id":"ovenC","k":"c","v":false},{"id":"microC","k":"c","v":false},{"id":"wSinkC","k":"v","v":""},{"id":"pmSinkC","k":"v","v":"auto"},{"id":"pdSinkC","k":"v","v":""},{"id":"dupSinkC","k":"c","v":false},{"id":"w2SinkC","k":"v","v":""},{"id":"pm2SinkC","k":"v","v":"auto"},{"id":"pd2SinkC","k":"v","v":""},{"id":"fltSinkC","k":"c","v":false},{"id":"wStoveC","k":"v","v":""},{"id":"pmStoveC","k":"v","v":"auto"},{"id":"pdStoveC","k":"v","v":""},{"id":"dupStoveC","k":"c","v":false},{"id":"w2StoveC","k":"v","v":""},{"id":"pm2StoveC","k":"v","v":"auto"},{"id":"pd2StoveC","k":"v","v":""},{"id":"wFridgeC","k":"v","v":""},{"id":"hFridgeC","k":"v","v":"190"},{"id":"depFridgeC","k":"v","v":"65"},{"id":"pmFridgeC","k":"v","v":"auto"},{"id":"pdFridgeC","k":"v","v":""},{"id":"dupFridgeC","k":"c","v":false},{"id":"w2FridgeC","k":"v","v":""},{"id":"h2FridgeC","k":"v","v":"190"},{"id":"dep2FridgeC","k":"v","v":"65"},{"id":"pm2FridgeC","k":"v","v":"auto"},{"id":"pd2FridgeC","k":"v","v":""},{"id":"frTypeC","k":"v","v":"normal"},{"id":"wFreezerC","k":"v","v":""},{"id":"hFreezerC","k":"v","v":"190"},{"id":"depFreezerC","k":"v","v":"60"},{"id":"pmFreezerC","k":"v","v":"auto"},{"id":"pdFreezerC","k":"v","v":""},{"id":"dupFreezerC","k":"c","v":false},{"id":"w2FreezerC","k":"v","v":""},{"id":"h2FreezerC","k":"v","v":"190"},{"id":"dep2FreezerC","k":"v","v":"60"},{"id":"pm2FreezerC","k":"v","v":"auto"},{"id":"pd2FreezerC","k":"v","v":""},{"id":"wWasherC","k":"v","v":""},{"id":"pmWasherC","k":"v","v":"auto"},{"id":"pdWasherC","k":"v","v":""},{"id":"dupWasherC","k":"c","v":false},{"id":"w2WasherC","k":"v","v":""},{"id":"pm2WasherC","k":"v","v":"auto"},{"id":"pd2WasherC","k":"v","v":""},{"id":"wDishC","k":"v","v":""},{"id":"pmDishC","k":"v","v":"auto"},{"id":"pdDishC","k":"v","v":""},{"id":"dupDishC","k":"c","v":false},{"id":"w2DishC","k":"v","v":""},{"id":"pm2DishC","k":"v","v":"auto"},{"id":"pd2DishC","k":"v","v":""},{"id":"wApplC","k":"v","v":""},{"id":"pmApplC","k":"v","v":"auto"},{"id":"pdApplC","k":"v","v":""},{"id":"dupApplC","k":"c","v":false},{"id":"w2ApplC","k":"v","v":""},{"id":"pm2ApplC","k":"v","v":"auto"},{"id":"pd2ApplC","k":"v","v":""},{"id":"wOvenC","k":"v","v":""},{"id":"pmOvenC","k":"v","v":"auto"},{"id":"pdOvenC","k":"v","v":""},{"id":"dupOvenC","k":"c","v":false},{"id":"w2OvenC","k":"v","v":""},{"id":"pm2OvenC","k":"v","v":"auto"},{"id":"pd2OvenC","k":"v","v":""},{"id":"wMicroC","k":"v","v":""},{"id":"pmMicroC","k":"v","v":"auto"},{"id":"pdMicroC","k":"v","v":""},{"id":"dupMicroC","k":"c","v":false},{"id":"w2MicroC","k":"v","v":""},{"id":"pm2MicroC","k":"v","v":"auto"},{"id":"pd2MicroC","k":"v","v":""},{"id":"mtC","k":"v","v":""},{"id":"stoDepthC","k":"v","v":""},{"id":"stoLinkC","k":"c","v":false},{"id":"pantryC","k":"c","v":false},{"id":"pantryWC","k":"v","v":""},{"id":"uppDepthC","k":"v","v":""},{"id":"baseDepthC","k":"v","v":""},{"id":"gapAboveC","k":"v","v":""},{"id":"winUpC","k":"c","v":false},{"id":"cornerC","k":"v","v":"none"},{"id":"cornerSizeC","k":"v","v":""},{"id":"cornerUpC","k":"v","v":"same"},{"id":"cornerUpSizeC","k":"v","v":""},{"id":"openC","k":"v","v":"none"},{"id":"openWC","k":"v","v":""},{"id":"openDistC","k":"v","v":""},{"id":"openDirC","k":"v","v":""},{"id":"hingeC","k":"v","v":""},{"id":"open2C","k":"v","v":"none"},{"id":"open2WC","k":"v","v":""},{"id":"open2DistC","k":"v","v":""},{"id":"open2DirC","k":"v","v":""},{"id":"hinge2C","k":"v","v":""},{"id":"lenD","k":"v","v":"300"},{"id":"sinkD","k":"c","v":false},{"id":"stoveD","k":"c","v":false},{"id":"fridgeD","k":"c","v":false},{"id":"freezerD","k":"c","v":false},{"id":"washerD","k":"c","v":false},{"id":"dishD","k":"c","v":false},{"id":"applD","k":"c","v":false},{"id":"ovenD","k":"c","v":false},{"id":"microD","k":"c","v":false},{"id":"wSinkD","k":"v","v":""},{"id":"pmSinkD","k":"v","v":"auto"},{"id":"pdSinkD","k":"v","v":""},{"id":"dupSinkD","k":"c","v":false},{"id":"w2SinkD","k":"v","v":""},{"id":"pm2SinkD","k":"v","v":"auto"},{"id":"pd2SinkD","k":"v","v":""},{"id":"fltSinkD","k":"c","v":false},{"id":"wStoveD","k":"v","v":""},{"id":"pmStoveD","k":"v","v":"auto"},{"id":"pdStoveD","k":"v","v":""},{"id":"dupStoveD","k":"c","v":false},{"id":"w2StoveD","k":"v","v":""},{"id":"pm2StoveD","k":"v","v":"auto"},{"id":"pd2StoveD","k":"v","v":""},{"id":"wFridgeD","k":"v","v":""},{"id":"hFridgeD","k":"v","v":"190"},{"id":"depFridgeD","k":"v","v":"65"},{"id":"pmFridgeD","k":"v","v":"auto"},{"id":"pdFridgeD","k":"v","v":""},{"id":"dupFridgeD","k":"c","v":false},{"id":"w2FridgeD","k":"v","v":""},{"id":"h2FridgeD","k":"v","v":"190"},{"id":"dep2FridgeD","k":"v","v":"65"},{"id":"pm2FridgeD","k":"v","v":"auto"},{"id":"pd2FridgeD","k":"v","v":""},{"id":"frTypeD","k":"v","v":"normal"},{"id":"wFreezerD","k":"v","v":""},{"id":"hFreezerD","k":"v","v":"190"},{"id":"depFreezerD","k":"v","v":"60"},{"id":"pmFreezerD","k":"v","v":"auto"},{"id":"pdFreezerD","k":"v","v":""},{"id":"dupFreezerD","k":"c","v":false},{"id":"w2FreezerD","k":"v","v":""},{"id":"h2FreezerD","k":"v","v":"190"},{"id":"dep2FreezerD","k":"v","v":"60"},{"id":"pm2FreezerD","k":"v","v":"auto"},{"id":"pd2FreezerD","k":"v","v":""},{"id":"wWasherD","k":"v","v":""},{"id":"pmWasherD","k":"v","v":"auto"},{"id":"pdWasherD","k":"v","v":""},{"id":"dupWasherD","k":"c","v":false},{"id":"w2WasherD","k":"v","v":""},{"id":"pm2WasherD","k":"v","v":"auto"},{"id":"pd2WasherD","k":"v","v":""},{"id":"wDishD","k":"v","v":""},{"id":"pmDishD","k":"v","v":"auto"},{"id":"pdDishD","k":"v","v":""},{"id":"dupDishD","k":"c","v":false},{"id":"w2DishD","k":"v","v":""},{"id":"pm2DishD","k":"v","v":"auto"},{"id":"pd2DishD","k":"v","v":""},{"id":"wApplD","k":"v","v":""},{"id":"pmApplD","k":"v","v":"auto"},{"id":"pdApplD","k":"v","v":""},{"id":"dupApplD","k":"c","v":false},{"id":"w2ApplD","k":"v","v":""},{"id":"pm2ApplD","k":"v","v":"auto"},{"id":"pd2ApplD","k":"v","v":""},{"id":"wOvenD","k":"v","v":""},{"id":"pmOvenD","k":"v","v":"auto"},{"id":"pdOvenD","k":"v","v":""},{"id":"dupOvenD","k":"c","v":false},{"id":"w2OvenD","k":"v","v":""},{"id":"pm2OvenD","k":"v","v":"auto"},{"id":"pd2OvenD","k":"v","v":""},{"id":"wMicroD","k":"v","v":""},{"id":"pmMicroD","k":"v","v":"auto"},{"id":"pdMicroD","k":"v","v":""},{"id":"dupMicroD","k":"c","v":false},{"id":"w2MicroD","k":"v","v":""},{"id":"pm2MicroD","k":"v","v":"auto"},{"id":"pd2MicroD","k":"v","v":""},{"id":"mtD","k":"v","v":""},{"id":"stoDepthD","k":"v","v":""},{"id":"stoLinkD","k":"c","v":false},{"id":"pantryD","k":"c","v":false},{"id":"pantryWD","k":"v","v":""},{"id":"uppDepthD","k":"v","v":""},{"id":"baseDepthD","k":"v","v":""},{"id":"gapAboveD","k":"v","v":""},{"id":"winUpD","k":"c","v":false},{"id":"cornerD","k":"v","v":"none"},{"id":"cornerSizeD","k":"v","v":""},{"id":"cornerUpD","k":"v","v":"same"},{"id":"cornerUpSizeD","k":"v","v":""},{"id":"openD","k":"v","v":"entry"},{"id":"openWD","k":"v","v":"80"},{"id":"openDistD","k":"v","v":"110"},{"id":"openDirD","k":"v","v":"right"},{"id":"hingeD","k":"v","v":""},{"id":"open2D","k":"v","v":"none"},{"id":"open2WD","k":"v","v":""},{"id":"open2DistD","k":"v","v":""},{"id":"open2DirD","k":"v","v":""},{"id":"hinge2D","k":"v","v":""},{"id":"inCeil","k":"v","v":"280"},{"id":"inHood","k":"v","v":"flat"},{"id":"inStoveFuel","k":"v","v":"gas"},{"id":"inHoodUpper","k":"c","v":false},{"id":"inPrio","k":"v","v":"normal"},{"id":"inBaseH","k":"v","v":"90"},{"id":"inGapH","k":"v","v":"60"},{"id":"inUpperH","k":"v","v":"70"},{"id":"inRowH","k":"v","v":"55"},{"id":"inUpperDepth","k":"v","v":"34"},{"id":"inBaseDepth","k":"v","v":"60"},{"id":"inStoDepth","k":"v","v":"60"},{"id":"inGapAbove","k":"v","v":"15"},{"id":"inColorMain","k":"v","v":"#7d8b6a"},{"id":"inColor2On","k":"c","v":false},{"id":"inColor2","k":"v","v":"#f3ead2"},{"id":"islOn","k":"c","v":false},{"id":"islLen","k":"v","v":""},{"id":"islWid","k":"v","v":""},{"id":"islMode","k":"v","v":"auto"},{"id":"islX","k":"v","v":""},{"id":"islY","k":"v","v":""},{"id":"penOn","k":"c","v":false},{"id":"penWall","k":"v","v":"A"},{"id":"penAt","k":"v","v":"runEnd"},{"id":"penLen","k":"v","v":""},{"id":"penWid","k":"v","v":""},{"id":"penDist","k":"v","v":""}]};
+
+document.getElementById('btnSample').onclick = () => {
+  document.getElementById('ta').value = JSON.stringify(SAMPLE, null, 1);
+  document.getElementById('out').textContent = 'مثال جاهز — ده تصميم L حقيقي (300×300). دوس «تحقق وافتح» عشان تشوفه في الفيجوالايزر.';
+  document.getElementById('out').className = '';
+};
+document.getElementById('btnCheck').onclick = () => {
+  const { errors, d } = parse();
+  if (!d) { document.getElementById('out').textContent = '❌ ' + errors.join('\n'); document.getElementById('out').className = 'err'; return; }
+  report(validate(d));
+};
+document.getElementById('btnOpen').onclick = () => {
+  const { errors, d } = parse();
+  if (!d) { document.getElementById('out').textContent = '❌ ' + errors.join('\n'); document.getElementById('out').className = 'err'; return; }
+  if (!report(validate(d))) return;
+  try {
+    const cur = localStorage.getItem(AUTO_KEY);
+    if (cur) localStorage.setItem(BACKUP_KEY, cur);
+    localStorage.setItem(AUTO_KEY, JSON.stringify(d));
+  } catch (e) {
+    document.getElementById('out').textContent = '❌ مش قادر أحفظ التصميم في المتصفح: ' + e.message;
+    document.getElementById('out').className = 'err';
+    return;
+  }
+  location.href = './index.html';
+};
+document.getElementById('btnBack').onclick = () => {
+  const bak = localStorage.getItem(BACKUP_KEY);
+  if (!bak) { document.getElementById('out').textContent = 'مفيش تصميم محفوظ على جنب.'; return; }
+  localStorage.setItem(AUTO_KEY, bak);
+  location.href = './index.html';
+};
+</script>
+</body>
+</html>
