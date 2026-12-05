@@ -830,8 +830,2644 @@
         .steps { grid-template-columns: 1fr; }
       }
     </style>
-  </head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style id="mkhttStyle">
+#mkhtt{
+    --bg:#eceff1; --card:#ffffff; --ink:#1c2b33; --ink2:#54656e; --line:#d3dade;
+    --teal:#0e6b62; --teal-soft:#e2f0ed; --amber:#c77400; --amber-soft:#fdf0dc;
+    --paper:#fbfaf6; --grid:#d9dee2; --grid-m:#b9c4cc; --wall:#22343e;
+    --danger:#b3372c; --danger-soft:#fbe9e6; --shadow:0 1px 3px rgba(20,40,50,.10),0 6px 18px rgba(20,40,50,.06);
+    --radius:14px;
+  }
+@media (prefers-color-scheme: dark){#mkhtt{
+      --bg:#10161a; --card:#1a232a; --ink:#e8eef1; --ink2:#a7b6be; --line:#33424c;
+      --teal:#3db3a4; --teal-soft:#173330; --amber:#f0a63c; --amber-soft:#3a2c12;
+      --paper:#151d22; --grid:#2b3942; --grid-m:#3d4f5b; --wall:#cfe0e8;
+      --danger:#e07a6d; --danger-soft:#3a201c; --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
+    }}
+#mkhtt, #mkhtt *{box-sizing:border-box}
+#mkhtt #vizLinkBtn, #mkhtt #vizLinkOut{display:none !important}
+#mkhtt{-webkit-text-size-adjust:100%}
+#mkhtt{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55}
+#mkhtt h1, #mkhtt h2, #mkhtt h3{font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0}
+#mkhtt button, #mkhtt [role="button"], #mkhtt select, #mkhtt summary, #mkhtt input:not([type="checkbox"]){min-height:2.25rem}
+#mkhtt .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 40px}
+#mkhtt /* ---------- header ---------- */
+  .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:4px 2px 14px}
+#mkhtt .top h1{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.25}
+#mkhtt .top .sub{color:var(--ink2);margin:4px 0 0;max-width:56ch}
+#mkhtt .steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#mkhtt .steps li{font-size:12.5px;font-weight:600;padding:7px 12px;border:1px solid var(--line);
+    border-radius:999px;background:var(--card);color:var(--ink2)}
+#mkhtt .steps li.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){#mkhtt .steps li.on{color:#0c2422}}
+#mkhtt .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:16px}
+#mkhtt .card h2{font-size:17px;font-weight:800}
+#mkhtt .card .hint{color:var(--ink2);font-size:13px;margin:4px 0 0}
+#mkhtt /* ---------- walls ---------- */
+  .walls{margin-bottom:14px}
+#mkhtt .walls-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+#mkhtt .area-badge{font-weight:700;background:var(--teal-soft);color:var(--teal);
+    padding:5px 12px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+#mkhtt .wall-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media (max-width:640px){#mkhtt .wall-grid{grid-template-columns:1fr 1fr}}
+#mkhtt .wall-field{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+#mkhtt .wall-field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+#mkhtt .wall-field label .dir{color:var(--teal)}
+#mkhtt .wall-field input{width:100%;font:inherit;font-size:18px;font-weight:700;text-align:center;
+    padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#mkhtt .wall-field input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+#mkhtt .wall-field .parsed{display:block;text-align:center;color:var(--ink2);font-size:12.5px;margin-top:5px;min-height:1.2em}
+#mkhtt .wall-field .parsed.bad{color:var(--danger);font-weight:600}
+#mkhtt /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+@media (max-width:900px){#mkhtt .layout{grid-template-columns:1fr}}
+#mkhtt /* ---------- plan ---------- */
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#mkhtt .toolbar .sp{flex:1}
+#mkhtt .tbtn{font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);border-radius:9px;padding:6px 13px}
+#mkhtt .tbtn:hover{border-color:var(--teal);color:var(--teal)}
+#mkhtt .tbtn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){#mkhtt .tbtn.primary{color:#0c2422}}
+#mkhtt .snap{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600;
+    border:1px solid var(--line);border-radius:9px;padding:4px 10px 4px 12px;cursor:pointer;min-height:2.25rem}
+#mkhtt .snap input{width:20px;height:20px;accent-color:var(--teal)}
+#mkhtt .svg-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+#mkhtt svg#plan{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#mkhtt svg#plan .item{cursor:grab}
+#mkhtt svg#plan .item:active{cursor:grabbing}
+#mkhtt .readout{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13.5px;
+    background:var(--teal-soft);border-radius:9px;padding:8px 12px;color:var(--ink)}
+#mkhtt .readout b{color:var(--teal)}
+#mkhtt .readout .pos{font-variant-numeric:tabular-nums}
+#mkhtt /* ---------- editor ---------- */
+  .editor{margin-top:12px;border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px}
+#mkhtt .editor.active{border-style:solid;border-color:var(--amber);background:var(--amber-soft)}
+#mkhtt .editor h3{font-size:15px;font-weight:800;margin-bottom:2px}
+#mkhtt .editor .ehint{color:var(--ink2);font-size:13px;margin:0}
+#mkhtt .ed-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;align-items:end}
+#mkhtt .ed-field{display:flex;flex-direction:column;gap:4px}
+#mkhtt .ed-field label{font-size:12.5px;font-weight:700;color:var(--ink2)}
+#mkhtt .stepper{display:flex;align-items:stretch}
+#mkhtt .stepper button{width:38px;font-size:18px;font-weight:800;cursor:pointer;border:1px solid var(--line);
+    background:var(--card);color:var(--ink)}
+#mkhtt .stepper button:first-child{border-radius:0 8px 8px 0}
+#mkhtt .stepper button:last-child{border-radius:8px 0 0 8px}
+#mkhtt .stepper input{width:64px;text-align:center;font:inherit;font-weight:700;border:1px solid var(--line);
+    border-right:none;border-left:none;background:var(--card);color:var(--ink);padding:4px 2px}
+#mkhtt .ed-field select{font:inherit;font-weight:600;padding:5px 8px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);color:var(--ink)}
+#mkhtt .ed-actions{display:flex;gap:8px;flex-wrap:wrap}
+#mkhtt .abtn{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border-radius:9px;padding:6px 14px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#mkhtt .abtn.danger{color:var(--danger);border-color:var(--danger)}
+#mkhtt .abtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){#mkhtt .abtn.on{color:#0c2422}}
+#mkhtt /* ---------- summary ---------- */
+  .summary{margin-top:14px}
+#mkhtt .summary h3{font-size:15px;font-weight:800;margin-bottom:6px}
+#mkhtt .summary ul{margin:0;padding:0 18px 0 0}
+#mkhtt .summary li{margin:3px 0;font-size:13.5px}
+#mkhtt .summary li b{font-variant-numeric:tabular-nums}
+#mkhtt /* ---------- components sidebar ---------- */
+  .side h2{margin-bottom:2px}
+#mkhtt .group-title{font-size:13px;font-weight:800;color:var(--teal);margin:16px 0 6px;
+    letter-spacing:.01em}
+#mkhtt .comp{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);
+    border-radius:10px;margin-bottom:7px;cursor:pointer;min-height:52px;background:var(--card)}
+#mkhtt .comp:hover{border-color:var(--teal)}
+#mkhtt .comp.sel{border-color:var(--amber);background:var(--amber-soft)}
+#mkhtt .comp input{width:22px;height:22px;flex:none;accent-color:var(--teal);cursor:pointer}
+#mkhtt .comp .nm{font-weight:700;font-size:14.5px;line-height:1.3}
+#mkhtt .comp .sz{display:block;font-weight:400;font-size:12.5px;color:var(--ink2)}
+#mkhtt .comp .go{margin-inline-start:auto;font-size:12px;font-weight:700;color:var(--teal);white-space:nowrap}
+#mkhtt .comp .add{flex:none;width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:var(--card);color:var(--teal);font-size:20px;font-weight:800;cursor:pointer;line-height:1;padding:0}
+#mkhtt .comp .add:hover{border-color:var(--teal);background:var(--teal-soft)}
+#mkhtt .ed-field input[type="text"]{font:inherit;font-weight:600;padding:6px 9px;border:1px solid var(--line);
+    border-radius:8px;background:var(--card);color:var(--ink);width:170px}
+#mkhtt .tip{margin-top:16px;background:var(--teal-soft);border-radius:10px;padding:12px 14px;font-size:13.5px}
+#mkhtt .tip b{display:block;margin-bottom:3px}
+#mkhtt .tip p{margin:0;color:var(--ink)}
+#mkhtt /* ---------- نموذج الحوائط (المرحلة ٢) ---------- */
+  .wallmodel{margin-top:14px}
+#mkhtt .wm-controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#mkhtt .wm-field{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-width:210px;flex:1}
+#mkhtt .wm-field label{display:block;font-weight:700;font-size:13.5px;margin-bottom:6px}
+#mkhtt .wm-field label .dir{color:var(--teal)}
+#mkhtt .wm-field .row{display:flex;align-items:center;gap:8px}
+#mkhtt .wm-field input{width:110px;font:inherit;font-size:18px;font-weight:700;text-align:center;
+    padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#mkhtt .wm-field input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+#mkhtt .wm-field .unit{font-weight:700;color:var(--ink2)}
+#mkhtt .wm-field .parsed{display:block;color:var(--ink2);font-size:12.5px;margin-top:5px;min-height:1.2em}
+#mkhtt .elev-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:760px){#mkhtt .elev-grid{grid-template-columns:1fr}}
+#mkhtt .elev{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+#mkhtt .elev h3{font-size:14.5px;font-weight:800;margin:0 0 2px}
+#mkhtt .elev .eh{color:var(--ink2);font-size:12.5px;margin:0 0 8px}
+#mkhtt .elev svg{display:block;width:100%;height:auto}
+#mkhtt .iso-box{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+#mkhtt .iso-box h3{font-size:14.5px;font-weight:800;margin:0 0 2px}
+#mkhtt .iso-box .eh{color:var(--ink2);font-size:12.5px;margin:0 0 8px}
+#mkhtt .iso-box svg{display:block;width:100%;height:auto;max-height:430px}
+#mkhtt .confirm{margin-top:14px;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px}
+#mkhtt .confirm.done{border-color:var(--teal);background:var(--teal-soft)}
+#mkhtt .confirm h3{font-size:15.5px;font-weight:800;margin:0 0 4px}
+#mkhtt .confirm .chint{color:var(--ink2);font-size:13px;margin:0 0 10px}
+#mkhtt .confirm ul{margin:0;padding:0 18px 0 0}
+#mkhtt .confirm li{margin:4px 0;font-size:13.5px}
+#mkhtt .confirm li b{font-variant-numeric:tabular-nums}
+#mkhtt .confirm .wall-line{font-weight:700;margin-top:10px}
+#mkhtt .confirm .sub-line{color:var(--ink2);font-size:13px}
+#mkhtt .confirm-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#mkhtt .confirm-btn{font:inherit;font-size:14.5px;font-weight:800;cursor:pointer;border-radius:9px;
+    padding:9px 20px;border:1px solid var(--teal);background:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){#mkhtt .confirm-btn{color:#0c2422}}
+#mkhtt .confirm-btn[disabled]{opacity:.65;cursor:default}
+#mkhtt .confirm-status{font-weight:700;font-size:13.5px}
+#mkhtt .confirm-status.ok{color:var(--teal)}
+#mkhtt .confirm-status.wait{color:var(--amber)}
+#mkhtt .wm-gate{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px;
+    border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px}
+#mkhtt .wm-gate.stale{border-style:solid;border-color:var(--amber);background:var(--amber-soft)}
+#mkhtt .wm-gate-msg{margin:0;font-size:13.5px;font-weight:600;flex:1;min-width:220px}
+#mkhtt /* ---------- أسئلة قبل الـ AI ---------- */
+  .aiq{margin-top:14px}
+#mkhtt .aiq-q{margin-top:16px}
+#mkhtt .aiq-q h3{font-size:15px;font-weight:800;margin:0 0 8px}
+#mkhtt .aiq-sub{font-size:13.5px;font-weight:700;color:var(--ink2);margin:12px 0 6px}
+#mkhtt .aiq-opts{display:flex;flex-wrap:wrap;gap:8px}
+#mkhtt .opt-btn{font:inherit;font-size:14px;font-weight:700;cursor:pointer;border-radius:9px;
+    padding:9px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:2.75rem}
+#mkhtt .opt-btn:hover{border-color:var(--teal)}
+#mkhtt .opt-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+@media (prefers-color-scheme: dark){#mkhtt .opt-btn.on{color:#0c2422}}
+#mkhtt .aiq-note{margin:10px 0 0;font-size:13.5px;background:var(--amber-soft);border-radius:9px;padding:10px 12px}
+#mkhtt .aiq-ready{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;
+    display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#mkhtt .aiq-ready.ok{border-color:var(--teal);background:var(--teal-soft)}
+#mkhtt .aiq-ready-badge{font-weight:800;font-size:15px}
+#mkhtt .aiq-ready.ok .aiq-ready-badge{color:var(--teal)}
+#mkhtt .aiq-ready-sum{margin:0;font-size:13.5px;color:var(--ink2);flex:1;min-width:220px}
+#mkhtt .aiq-prompt{margin-top:14px}
+#mkhtt .aiq-prompt-hint{color:var(--ink2);font-size:13px;margin:8px 0 0}
+#mkhtt .aiq-prompt textarea{width:100%;margin-top:12px;font:inherit;font-size:13px;line-height:1.8;
+    padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);
+    color:var(--ink);resize:vertical;min-height:280px}
+#mkhtt .aiq-prompt textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+#mkhtt .aiq-prompt-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#mkhtt .plan-warn{margin-top:12px;border:1.5px solid var(--danger);border-radius:10px;
+    padding:12px 14px;background:var(--danger-soft)}
+#mkhtt .plan-warn-title{margin:0;font-weight:800;color:var(--danger);font-size:14.5px}
+#mkhtt .plan-warn ul{margin:8px 0;padding:0 18px 0 0}
+#mkhtt .plan-warn li{margin:4px 0;font-size:13.5px}
+#mkhtt .plan-warn-foot{margin:8px 0 0;font-weight:700;font-size:13.5px}
+#mkhtt .viz-actions{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+#mkhtt .viz-link-line{margin:10px 0 0;font-size:13.5px}
+#mkhtt .viz-link-line a{color:var(--teal);font-weight:600;word-break:break-all}
+#mkhtt .foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:18px}
+@media print{#mkhtt .toolbar, #mkhtt .side, #mkhtt .editor .ed-actions, #mkhtt .foot, #mkhtt .wm-gate{display:none!important}
+#mkhtt{background:#fff}
+#mkhtt .card{box-shadow:none}}
+/* merge additions (planner «صمّم لي» block + cancelled-link hiding) */
+#mkhtt .aiq-design{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+#mkhtt .aiq-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+#mkhtt .aiq-key label{font-weight:700;font-size:13.5px}
+#mkhtt .aiq-key input{flex:1;min-width:200px;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+#mkhtt .viz-actions, #mkhtt #vizLinkOut{display:none!important}
+@media (max-width:640px){#mkhtt .area-badge{white-space:normal;text-align:center}}
+
+</style>
+<style id="mergeStyle">
+
+#viewPlanner[hidden], #viewDetails[hidden], #mkResult[hidden]{display:none!important}
+.mk-backbar{max-width:1240px;margin:0 auto;padding:10px 14px 0}
+.mk-back-btn{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;padding:7px 14px}
+#mkResult{max-width:1240px;margin:14px auto 30px}
+#mkResult .mk-iso-grid{margin-top:10px}
+#mkToDetailsBtn{margin-top:14px}
+
+</style>
+</head>
   <body>
+<div id="viewPlanner">
+<div id="mkhtt">
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <h1>مخطط المطبخ — مرحلة الحوائط والمكونات</h1>
+      <p class="sub">المستطيل جاهز قدامك بكل مكوناته. ظبّط مقاسات الحوائط الأربع، وبعدين حرّك كل حاجة مكانها على المخطط نفسه — شدّ وحط، من غير ما تنزل وتطلع في فورم طويل. وبعدين انزل للمرحلة ٢ تحت: المخطط بيتحوّل بضغطة زر لنموذج حوائط حقيقي بسماكة وارتفاع، الفتحات فيه فراغات حقيقية في الحيطة، والأجهزة داخلة فيه بمقاساتها وأماكنها بالظبط، وتراجعه وتأكّده قبل أي تصميم.</p>
+    </div>
+    <ol class="steps">
+      <li class="on">١ · مقاسات الحوائط</li>
+      <li class="on">٢ · الفتحات والسباكة</li>
+      <li class="on">٣ · الأجهزة على المخطط</li>
+      <li class="on">٤ · نموذج الحوائط والتأكيد</li>
+      <li>٥ · صمّم لي</li>
+    </ol>
+  </header>
+
+  <!-- ======= الخطوة ١: الحوائط ======= -->
+  <section class="card walls" aria-labelledby="walls-h">
+    <div class="walls-head">
+      <div>
+        <h2 id="walls-h">أولاً: مقاسات الحوائط الأربع</h2>
+        <p class="hint">اكتب الرقم بأي وحدة وهنفهمك: <b>3.4</b> يعني ٣٫٤ متر، و<b>340</b> يعني ٣٤٠ سم. لو حيطة أطول من اللي قصادها، الشكل هيبان فيه الشطرة الحقيقية بتاعة الأوضة. والمقاسات دي بتتقاس <b>من جوّه الحيطة</b> — من وش الحيطة لوش الحيطة اللي قصادها، يعني المسافة الصافية اللي جوّه الأوضة فعلًا، مش من برّه.</p>
+      </div>
+      <span class="area-badge" id="areaBadge">المساحة: —</span>
+    </div>
+    <div class="wall-grid">
+      <div class="wall-field">
+        <label for="w-top">الحيطة اللي فوق <span class="dir">(شمال المخطط)</span></label>
+        <input id="w-top" data-wall="top" inputmode="decimal" value="3.4" aria-describedby="p-top" />
+        <span class="parsed" id="p-top"></span>
+      </div>
+      <div class="wall-field">
+        <label for="w-bottom">الحيطة اللي تحت <span class="dir">(جنب المخطط)</span></label>
+        <input id="w-bottom" data-wall="bottom" inputmode="decimal" value="3.4" aria-describedby="p-bottom" />
+        <span class="parsed" id="p-bottom"></span>
+      </div>
+      <div class="wall-field">
+        <label for="w-right">الحيطة اليمين</label>
+        <input id="w-right" data-wall="right" inputmode="decimal" value="300" aria-describedby="p-right" />
+        <span class="parsed" id="p-right"></span>
+      </div>
+      <div class="wall-field">
+        <label for="w-left">الحيطة الشمال</label>
+        <input id="w-left" data-wall="left" inputmode="decimal" value="300" aria-describedby="p-left" />
+        <span class="parsed" id="p-left"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- ======= المخطط ======= -->
+    <section class="card plan-card" aria-labelledby="plan-h">
+      <h2 id="plan-h">المخطط — شدّ أي حاجة وحطها مكانها</h2>
+      <p class="hint">الجريد متقسم كل مربع ١٠ سم، والخط الأتخن كل متر. الباب والشباك وباب البلكونة مرسومين في الحيطة وبيتشدوا بإيدك على كل الحيطان — اسحب الفتحة ولف بيها حوالين أي زاوية وهتنتقل لوحدها للحيطة اللي تقرّب منها، من غير ما تختار الحيطة من قايمة. ونقط السباكة والغاز لازقة في الحيطان وبتتشد بنفس الطريقة بالظبط. السباكة مابتقفش في نص الأوضة أبدًا — والبوتاجاز والحوض على الأرض قدام الحيطة، فعادي يبقوا فوق بعض زي المطابخ الحقيقية. ومفيش أي عنصر بيخرج بره حدود الأوضة مهما كانت الشطرات: العناصر الأرضية محبوسة جوه الشكل الرباعي نفسه، ولو صغّرت حيطة هتلاقي اللي بقى بره اتزحلق ودخل جوّه لوحده. والقطعة اللي تقرّب من حيطة مايلة بتاخد ميلها وتلزق فيها لوحدها — ولو وقفت في زاوية، من محررها تحت تختار تتساوى على أنهي حيطة من الاتنين. وسماكة الحيطة مرسومة برّه الشكل — اللي جوّه هو الصافي اللي قسته من وش الحيطة لوش اللي قصادها، والسماكة مابتاكلش منه حاجة.</p>
+
+      <div class="toolbar">
+        <button class="tbtn" id="zoomOut" type="button" aria-label="تصغير">− تصغير</button>
+        <button class="tbtn" id="zoomFit" type="button">ملاءمة الشاشة</button>
+        <button class="tbtn" id="zoomIn" type="button" aria-label="تكبير">+ تكبير</button>
+        <span class="sp"></span>
+        <label class="snap"><input type="checkbox" id="snapToggle" checked /> الالتصاق بالجريد (١٠ سم)</label>
+        <button class="tbtn" id="resetBtn" type="button">رجّع الأساس</button>
+        <button class="tbtn primary" id="pngBtn" type="button">تنزيل المخطط صورة</button>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="plan" role="img" aria-label="مخطط المطبخ من فوق، بالحوائط والفتحات والأجهزة"></svg>
+      </div>
+
+      <div class="readout" aria-live="polite">
+        <span>📍 المؤشر: <b class="pos" id="cursorPos">—</b></span>
+        <span id="selPosWrap">المحدد: <b class="pos" id="selPos">مفيش حاجة محددة — دوس على أي عنصر في المخطط</b></span>
+      </div>
+
+      <div class="editor" id="editor">
+        <h3 id="edTitle">تعديل العنصر</h3>
+        <p class="ehint" id="edHint">دوس على أي عنصر في المخطط (باب، شباك، تلاجة…) وهتقدر تغيّر مقاسه ومكانه من هنا، أو تشدّه بإيدك على طول.</p>
+        <div class="ed-grid" id="edGrid" hidden>
+          <div class="ed-field" id="fName">
+            <label for="inName">اسم العنصر (اختياري)</label>
+            <input id="inName" type="text" placeholder="مثال: فريزر" />
+          </div>
+          <div class="ed-field" id="fWidth">
+            <label id="lblWidth" for="inWidth">العرض (سم)</label>
+            <div class="stepper">
+              <button type="button" data-step="width,10" aria-label="زود العرض">+</button>
+              <input id="inWidth" inputmode="numeric" />
+              <button type="button" data-step="width,-10" aria-label="قلل العرض">−</button>
+            </div>
+          </div>
+          <div class="ed-field" id="fDepth">
+            <label for="inDepth">العمق (سم)</label>
+            <div class="stepper">
+              <button type="button" data-step="depth,10" aria-label="زود العمق">+</button>
+              <input id="inDepth" inputmode="numeric" />
+              <button type="button" data-step="depth,-10" aria-label="قلل العمق">−</button>
+            </div>
+          </div>
+          <div class="ed-field" id="fWall">
+            <label for="inWall">على حيطة</label>
+            <select id="inWall">
+              <option value="top">اللي فوق</option>
+              <option value="bottom">اللي تحت</option>
+              <option value="right">اليمين</option>
+              <option value="left">الشمال</option>
+            </select>
+          </div>
+          <div class="ed-field" id="fOffset">
+            <label id="lblOffset" for="inOffset">بعده من الزاوية (سم)</label>
+            <div class="stepper">
+              <button type="button" data-step="offset,10" aria-label="زود البعد">+</button>
+              <input id="inOffset" inputmode="numeric" />
+              <button type="button" data-step="offset,-10" aria-label="قلل البعد">−</button>
+            </div>
+          </div>
+          <div class="ed-field" id="fOHeight">
+            <label id="lblOHeight" for="inOHeight">ارتفاع الفتحة (سم)</label>
+            <div class="stepper">
+              <button type="button" data-step="oheight,10" aria-label="زود الارتفاع">+</button>
+              <input id="inOHeight" inputmode="numeric" />
+              <button type="button" data-step="oheight,-10" aria-label="قلل الارتفاع">−</button>
+            </div>
+          </div>
+          <div class="ed-field" id="fSill">
+            <label for="inSill">ارتفاع الجلسة عن الأرض (سم)</label>
+            <div class="stepper">
+              <button type="button" data-step="sill,10" aria-label="زود الجلسة">+</button>
+              <input id="inSill" inputmode="numeric" />
+              <button type="button" data-step="sill,-10" aria-label="قلل الجلسة">−</button>
+            </div>
+          </div>
+          <div class="ed-field" id="fAlign">
+            <label>التسوية على الحيطة — لو القطعة في زاوية، اختار حيطة واحدة تتساوى عليها</label>
+            <div class="ed-actions" id="alignBtns"></div>
+          </div>
+          <div class="ed-actions">
+            <button class="abtn" id="dupBtn" type="button">+ نسخة تانية</button>
+            <button class="abtn" id="rotateBtn" type="button">لفّ ٩٠°</button>
+            <button class="abtn danger" id="removeBtn" type="button">شيل من المخطط</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <h3>ملخص المقاسات والأماكن</h3>
+        <ul id="summaryList"></ul>
+      </div>
+    </section>
+
+    <!-- ======= المكونات ======= -->
+    <aside class="card side" aria-labelledby="comp-h">
+      <h2 id="comp-h">ثانياً: حط الباقي على المخطط</h2>
+      <p class="hint">كل حاجة بمقاسها الأساسي الجاهز. علّم على اللي عندك وهينزل على المخطط على طول — وبعدين شدّه لمكانه وظبّط مقاسه بإيدك. وعايز نسخة تانية من أي حاجة — سباكة تانية، تلاجة تانية…؟ دوس <b>+</b> اللي جنبها، كرر على قد ما تحتاج.</p>
+      <div id="compList"></div>
+      <div class="tip">
+        <b>إزاي تحرّك؟</b>
+        <p>شدّ أي عنصر بصابعك أو بالماوس وهو هيلزق على الجريد كل ١٠ سم. العنصر المحدد تقدر تكبّر وتصغّر مقاسه من الزاوية اللي تحت، أو من خانات التعديل تحت المخطط. الباب والشباك وباب البلكونة ونقطة السباكة ونقطة الغاز — اسحب أي واحدة فيهم بإيدك على أي حيطة ولف بيها حوالين الزوايا، هتتنقل لوحدها للحيطة الأقرب ليها وهي لازقة في الحيطة دايمًا. وأي عنصر محدد تقدر تعمل منه نسخة تانية من زرار «+ نسخة تانية» تحت المخطط.</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ======= المرحلة ٢: نموذج الحوائط ======= -->
+  <section class="card wallmodel" aria-labelledby="wm-h">
+    <h2 id="wm-h">المرحلة ٢: نموذج الحوائط</h2>
+    <p class="hint">هنا المخطط اللي فوق بيتحوّل <b>بضغطة زر</b> لنموذج حوائط حقيقي: كل حيطة ليها <b>سماكة وارتفاع</b>، والمقاسات اللي دخلتها بتفضل هي <b>الصافي من جوّه الحيطة</b> — السماكة بتتبني لبرّه ومابتتخصمش من مساحة الأوضة. والباب والشباك وباب البلكونة بقوا <b>فراغات حقيقية في الحيطة</b> — الحيطة متقسمة لقطع صلبة حوالين كل فتحة، مش رسمة على الحيطة وخلاص. ونقط السباكة والغاز بقت نقط على الحيطة بارتفاعها عن الأرض. <b>والأجهزة اللي حطيتها على المخطط بتتنقل للنموذج بمقاساتها وأماكنها بالظبط</b> — باينة كبصمات على أرضية المنظر، وكشريط تحت كل واجهة للأجهزة اللي لازقة في الحيطة دي، ومكتوبة حيطة حيطة في شاشة التأكيد، عشان التصميم اللي بعد كده يتبني عليها زي ما هي. النموذج بيتبني بس لما تدوس الزرار — كده المخطط يفضل خفيف وانت بتشتغل، ولو عدّلت حاجة بعد البناء هنقولك إن النموذج محتاج تحديث. راجع كل حيطة في الواجهات، وبعدين أكّد النموذج — وأي تعديل بعد التأكيد هيرجع يطلب تأكيد من جديد.</p>
+
+    <div class="wm-controls">
+      <div class="wm-field">
+        <label for="inWallHeight">ارتفاع الحيطة <span class="dir">(من الأرض للسقف)</span></label>
+        <div class="row">
+          <input id="inWallHeight" inputmode="numeric" value="300" />
+          <span class="unit">سم</span>
+        </div>
+        <span class="parsed" id="p-wallHeight">الافتراضي ٣٠٠ سم زي أغلب المطابخ — غيّره لو سقفك مختلف.</span>
+      </div>
+      <div class="wm-field">
+        <label for="inWallThick">سماكة الحيطة</label>
+        <div class="row">
+          <input id="inWallThick" inputmode="numeric" value="15" />
+          <span class="unit">سم</span>
+        </div>
+        <span class="parsed" id="p-wallThick">المقاسات بتتقاس من جوّه الحيطة، فالسماكة بتتبني لبرّه ومابتاكلش حاجة من مساحة الأوضة ولا من أماكن الأجهزة — بتفرق في شكل النموذج والبنا، مش في الصافي اللي جوّه.</span>
+      </div>
+    </div>
+
+    <div class="wm-gate" id="wmGate">
+      <p class="wm-gate-msg" id="wmGateMsg">النموذج لسه ما اتبناش — دوس الزرار وهيتبني من المخطط الحالي.</p>
+      <button class="confirm-btn" id="buildModelBtn" type="button">ابنِ نموذج الحوائط</button>
+    </div>
+
+    <div id="wmBody" hidden>
+    <div class="iso-box">
+      <h3>منظر النموذج — الحوائط واقفة بارتفاعها والفتحات مفتوحة فيها</h3>
+      <p class="eh">نفس أرقام المخطط بالظبط: الحوائط بالسماكة والارتفاع اللي فوق، والسماكة طالعة لبرّه فالمساحة الصافية جوّه زي ما هي، وكل فتحة فراغ مفتوح في الحيطة من جلسة لارتفاعها — وبصمات الأجهزة مرسومة على الأرضية بمقاساتها وأماكنها وميلها زي المخطط بالظبط.</p>
+      <svg id="isoView" role="img" aria-label="منظر أيزومتري لنموذج حوائط المطبخ بالفتحات والأجهزة"></svg>
+    </div>
+
+    <div class="elev-grid" id="elevGrid"></div>
+
+    <div class="confirm" id="confirmBox">
+      <h3>شاشة التأكيد — راجع الحوائط حيطة حيطة قبل أي تصميم</h3>
+      <p class="chint">دي الأرقام اللي هيتبني عليها تصميم الدواليب والتصدير بعد كده — بما فيها الأجهزة بمقاساتها وأماكنها زي ما حطيتها على المخطط بالظبط. لو أي رقم مش مظبوط، ارجع عدّله من المخطط أو من خانات الحوائط فوق، وبعدين حدّث النموذج وأكّد.</p>
+      <ul id="confirmList"></ul>
+      <div class="confirm-foot">
+        <button class="confirm-btn" id="confirmBtn" type="button">أكّد نموذج الحوائط</button>
+        <span class="confirm-status wait" id="confirmStatus">لسه محتاج مراجعة وتأكيد</span>
+      </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ======= أسئلة قبل الـ AI ======= -->
+  <section class="card aiq" id="aiqSection" hidden aria-labelledby="aiq-h">
+    <h2 id="aiq-h">أسئلة قبل الـ AI</h2>
+    <p class="hint">نموذج الحوائط اتأكد. قبل ما نبعت للـ AI، جاوب على السؤالين دول عشان التصميم يطلع على قدّك — لا أكبر من احتياجك ولا مخالف للي رسمته. دي أسئلة تحضيرية بس، ولسه مفيش حاجة بتتبعت.</p>
+
+    <div class="aiq-q">
+      <h3>السؤال الأول: عايز التصميم زي ما هي بالظبط، ولا الـ AI يظبطها؟</h3>
+      <div class="aiq-opts" role="group" aria-label="طريقة التصميم">
+        <button type="button" class="opt-btn" data-aiq="mode" data-val="asis" aria-pressed="true">زي ما هي بالظبط</button>
+        <button type="button" class="opt-btn" data-aiq="mode" data-val="adjust" aria-pressed="false">الـ AI يظبطها حسب القواعد الهندسية</button>
+      </div>
+      <p class="aiq-note">لو اخترت إن الـ AI يظبطها: مكان <b>الصرف والغاز ثابت ومبيتتحركش</b>، وهما مش لازم يبقوا في سنتر البوتاجاز أو الحوض — والـ AI ممكن يحرّك البوتاجاز كام سم لو ده أفضل للتصميم.</p>
+    </div>
+
+    <div class="aiq-q">
+      <h3>السؤال الثاني: كام حيطة عليها مطبخ؟ وفي علب تخزين علوية؟</h3>
+      <p class="aiq-sub">عدد الحوائط اللي عليها المطبخ:</p>
+      <div class="aiq-opts" role="group" aria-label="عدد حوائط المطبخ">
+        <button type="button" class="opt-btn" data-aiq="walls" data-val="1" aria-pressed="false">حيطة واحدة</button>
+        <button type="button" class="opt-btn" data-aiq="walls" data-val="2" aria-pressed="true">حيطتين</button>
+        <button type="button" class="opt-btn" data-aiq="walls" data-val="3" aria-pressed="false">٣ حوائط</button>
+      </div>
+      <p class="aiq-sub">في علب تخزين علوية؟</p>
+      <div class="aiq-opts" role="group" aria-label="علب تخزين علوية">
+        <button type="button" class="opt-btn" data-aiq="upper" data-val="yes" aria-pressed="true">نعم</button>
+        <button type="button" class="opt-btn" data-aiq="upper" data-val="no" aria-pressed="false">لا</button>
+      </div>
+    </div>
+
+    <div class="aiq-ready" id="aiqReady">
+      <span class="aiq-ready-badge" id="aiqReadyBadge">✓ جاهز للبعت للـ AI</span>
+      <p class="aiq-ready-sum" id="aiqReadySum"></p>
+    </div>
+
+    <div class="aiq-prompt" id="aiqPrompt" hidden>
+      <button type="button" class="confirm-btn" id="genPromptBtn">طلّع البرومبت</button>
+      <p class="aiq-prompt-hint">البرومبت بيتولّد من بيانات المخطط الحالي زي ما هي دلوقتي — انسخه وخده معاك.</p>
+      <div class="aiq-design">
+        <button type="button" class="confirm-btn" id="mkDesignBtn">صمّم لي</button>
+        <p class="aiq-prompt-hint">أو دوس «صمّم لي» والتصميم يتعمل على طول من نفس البيانات دي — النتيجة هتظهر تحت بالمنظرين، وبعدها تقدر تكمل تعديل بنفسك من «اذهب للتفاصيل».</p>
+        <div class="aiq-key">
+          <label for="mkKey">مفتاح Gemini API</label>
+          <input type="password" id="mkKey" autocomplete="off" spellcheck="false" placeholder="الصق المفتاح هنا" dir="ltr" />
+          <span class="confirm-status" id="mkKeyNote" aria-live="polite"></span>
+        </div>
+        <p class="confirm-status" id="mkDesignStatus" role="status" aria-live="polite"></p>
+      </div>
+      <div class="plan-warn" id="planWarn" role="alert" hidden>
+        <p class="plan-warn-title">لازم تصلّح الرسم الأول — البرومبت مش هيتولّد غير لما المشاكل دي تتحل:</p>
+        <ul id="planWarnList"></ul>
+        <p class="plan-warn-foot">صلّح الرسم وبعدين اطلب البرومبت</p>
+      </div>
+      <div id="promptOut" hidden>
+        <textarea id="promptText" readonly aria-label="نص البرومبت الجاهز للنسخ"></textarea>
+        <div class="aiq-prompt-actions">
+          <button type="button" class="opt-btn" id="copyPromptBtn">انسخ البرومبت</button>
+          <span class="confirm-status ok" id="copyStatus" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="aiq-prompt-actions viz-actions">
+        <button type="button" class="opt-btn" id="vizLinkBtn">انسخ لينك الفيجوالايزر</button>
+        <span class="confirm-status ok" id="vizLinkStatus" aria-live="polite"></span>
+      </div>
+      <p class="viz-link-line" id="vizLinkOut" hidden>اللينك جاهز — دوس عليه يفتح الفيجوالايزر ويملى الفورم من بيانات المخطط دي على طول، من غير ما تدخل المخطط مرتين: <a id="vizLinkAnchor" target="_blank" rel="noopener" dir="ltr"></a></p>
+    </div>
+  </section>
+
+  <p class="foot">المرحلة ١: مخطط الخط بالمقاسات والفتحات والسباكة وأماكن الأجهزة — والمرحلة ٢: نموذج الحوائط بالسماكة والارتفاع والفتحات الحقيقية مع شاشة التأكيد. تصميم الدواليب نفسه هيتبني على النموذج المؤكد ده في المرحلة الجاية.</p>
+</div>
+</div>
+<script>
+(function(){
+"use strict";
+var NS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById('plan');
+
+function el(tag, attrs, parent){
+  var n = document.createElementNS(NS, tag);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(parent, x, y, str, attrs){
+  var t = el('text', attrs || {}, parent);
+  t.setAttribute('x', x); t.setAttribute('y', y);
+  t.textContent = str;
+  return t;
+}
+var cssCache = {};
+function cssVar(name){
+  /* كاش: getComputedStyle في كل رسم كان بيجبر المتصفح يعيد حساب الستايل
+     عشرات المرات في الحركة الواحدة — الألوان بتتغير بس مع وضع الليل/النهار */
+  if (cssCache[name] != null) return cssCache[name];
+  var v = getComputedStyle(document.getElementById('mkhtt') || document.documentElement).getPropertyValue(name).trim();
+  cssCache[name] = v;
+  return v;
+}
+try {
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function(){
+    cssCache = {};
+    render();
+  });
+} catch (e) { /* متصفح قديم: الكاش يفضل شغال من غير تحديث تلقائي */ }
+
+/* ================= البيانات ================= */
+var CATALOG = [
+  {id:'door',     group:'الفتحات — بتتشد على كل الحيطان', name:'باب رئيسي',      kind:'opening', w:90,  wall:'bottom', offset:30, oh:210, sill:0},
+  {id:'balcony',  group:'الفتحات — بتتشد على كل الحيطان', name:'باب بلكونة',    kind:'opening', w:140, wall:'left',   offset:70, oh:220, sill:0},
+  {id:'window',   group:'الفتحات — بتتشد على كل الحيطان', name:'شباك',          kind:'opening', w:120, wall:'top',    offset:200, oh:120, sill:110},
+  {id:'plumbing', group:'السباكة والغاز — نقط لازقة في الحيطة', name:'سباكة (صرف ومياه)', kind:'wallpoint', wall:'top', offset:170, ph:55},
+  {id:'gas',      group:'السباكة والغاز — نقط لازقة في الحيطة', name:'نقطة غاز', kind:'wallpoint', wall:'top', offset:280, ph:65},
+  {id:'stove',    group:'الأجهزة — شدّها وحطها', name:'بوتاجاز',       kind:'floor', w:60, d:60, dx:250, dy:0},
+  {id:'sink',     group:'الأجهزة — شدّها وحطها', name:'حوض',           kind:'floor', w:90, d:60, dx:150, dy:0},
+  {id:'fridge',   group:'الأجهزة — شدّها وحطها', name:'ثلاجة',         kind:'floor', w:75, d:75, dx:40,  dy:0},
+  {id:'dishwasher',group:'الأجهزة — شدّها وحطها', name:'غسالة أطباق',  kind:'floor', w:60, d:60, dx:90,  dy:0},
+  {id:'washer',   group:'الأجهزة — شدّها وحطها', name:'غسالة ملابس',   kind:'floor', w:60, d:60, dx:0,   dy:220},
+  {id:'oven',     group:'الأجهزة — شدّها وحطها', name:'فرن بلت إن',    kind:'floor', w:60, d:60, dx:250, dy:60},
+  {id:'freezer',  group:'الأجهزة — شدّها وحطها', name:'ديب فريزر',     kind:'floor', w:70, d:70, dx:270, dy:220},
+  {id:'island',   group:'وحدات حرة', name:'جزيرة / بار',   kind:'floor', w:120, d:60, dx:110, dy:130},
+  {id:'table',    group:'وحدات حرة', name:'ترابيزة أكل',   kind:'floor', w:120, d:80, dx:110, dy:120},
+  {id:'cabinet',  group:'وحدات حرة', name:'وحدة تخزين',    kind:'floor', w:80,  d:35, dx:130, dy:255}
+];
+var DEFAULT_ON = {door:1, balcony:1, window:1, plumbing:1, gas:1, stove:1, sink:1, fridge:1};
+var FILLS = {
+  stove:'#46545e', sink:'#8fc0b8', fridge:'#b3c5d1', dishwasher:'#ccd6dd', washer:'#ccd6dd',
+  oven:'#5f707a', freezer:'#b3c5d1', island:'#dec08d', table:'#dec08d', cabinet:'#d3bd97'
+};
+var LABEL_DARK = {stove:'#fff', oven:'#fff'};
+
+var uidSeq = 1;
+function makeInst(c){
+  return {
+    uid: uidSeq++, base: c.id, name: '',
+    wall: c.wall || 'top', offset: c.offset || 0, w: c.w || 60,
+    oh: c.oh || 210, sill: c.sill || 0, ph: c.ph || 55,
+    x: c.dx || 0, y: c.dy || 0, d: c.d || 60, rot: 0, alignWall: null
+  };
+}
+var state;
+function freshState(){
+  uidSeq = 1;
+  var list = [];
+  CATALOG.forEach(function(c){ if (DEFAULT_ON[c.id]) list.push(makeInst(c)); });
+  return {
+    walls: {top:340, bottom:340, right:300, left:300},
+    wallHeight: 300, wallThick: 15, confirmedFp: null, builtFp: null,
+    aiMode: 'asis', aiWalls: 2, aiUpper: true,
+    list: list, selected: null, snap: true, zoom: 1
+  };
+}
+state = freshState();
+
+function cat(id){ for (var i=0;i<CATALOG.length;i++) if (CATALOG[i].id===id) return CATALOG[i]; return null; }
+function inst(uid){
+  if (uid == null) return null;
+  for (var i=0;i<state.list.length;i++) if (state.list[i].uid===uid) return state.list[i];
+  return null;
+}
+function instsOf(base){
+  return state.list.filter(function(it){ return it.base === base; });
+}
+function dispName(it){
+  if (it.name) return it.name;
+  var c = cat(it.base), same = instsOf(it.base);
+  if (same.length <= 1) return c.name;
+  return c.name + ' ' + (same.indexOf(it) + 1);
+}
+function addInstance(baseId){
+  var c = cat(baseId); if (!c) return null;
+  var it = makeInst(c);
+  var same = instsOf(baseId);
+  if (same.length){
+    var last = same[same.length - 1];
+    it.wall = last.wall; it.offset = last.offset + 40;
+    it.w = last.w; it.d = last.d;
+    it.oh = last.oh; it.sill = last.sill; it.ph = last.ph;
+    it.x = last.x + 30; it.y = last.y + 30;
+  }
+  state.list.push(it);
+  state.selected = it.uid;
+  return it;
+}
+function removeInstance(uid){
+  state.list = state.list.filter(function(it){ return it.uid !== uid; });
+  if (state.selected === uid) state.selected = null;
+}
+function W(){ return Math.max(state.walls.top, state.walls.bottom); }
+function H(){ return Math.max(state.walls.left, state.walls.right); }
+function corners(){
+  var w = state.walls;
+  return { TL:{x:0,y:0}, TR:{x:w.top,y:0}, BR:{x:w.bottom,y:w.right}, BL:{x:0,y:w.left} };
+}
+function wallGeom(wall){
+  var c = corners(), a, b;
+  if (wall==='top'){ a=c.TL; b=c.TR; }
+  else if (wall==='bottom'){ a=c.BL; b=c.BR; }
+  else if (wall==='right'){ a=c.TR; b=c.BR; }
+  else { a=c.TL; b=c.BL; }
+  var dx=b.x-a.x, dy=b.y-a.y, len=Math.sqrt(dx*dx+dy*dy);
+  return {a:a, b:b, dx:dx/len, dy:dy/len, len:len, ang:Math.atan2(dy,dx)*180/Math.PI,
+          declared: state.walls[wall]};
+}
+function inwardSign(wall){ return (wall==='left' || wall==='bottom') ? -1 : 1; }
+function nearestWallPoint(p){
+  var walls = ['top','right','bottom','left'], best = null;
+  walls.forEach(function(w){
+    var geo = wallGeom(w);
+    var t = (p.x - geo.a.x) * geo.dx + (p.y - geo.a.y) * geo.dy;
+    t = clamp(t, 0, geo.len);
+    var cx = geo.a.x + geo.dx * t, cy = geo.a.y + geo.dy * t;
+    var d2 = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
+    if (!best || d2 < best.d2) best = {wall: w, t: t, len: geo.len, d2: d2};
+  });
+  return best;
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function snap(v){ return state.snap ? Math.round(v/10)*10 : Math.round(v); }
+function fmt(n){ return Math.round(n) + ''; }
+
+/* ============ الاحتواء جوه الشكل الرباعي ============
+   مفيش عنصر أرضي يخرج بره حدود الأوضة مهما كانت الشطرات:
+   الاختبار على الشكل الرباعي الحقيقي (TL,TR,BR,BL) مش على المستطيل المحيط. */
+function quadPoly(){
+  var c = corners();
+  return [c.TL, c.TR, c.BR, c.BL];
+}
+/* وش الحيطة اللي برّه: المقاسات بتتقاس من جوّه، فالسماكة بتتبني لبرّه —
+   الشكل ده هو حدود الأوضة من برّه بعد إضافة سماكة الحيطة على كل جنب */
+function outerQuad(t){
+  var p = quadPoly();
+  var cx = (p[0].x + p[1].x + p[2].x + p[3].x) / 4;
+  var cy = (p[0].y + p[1].y + p[2].y + p[3].y) / 4;
+  var lines = [], i, a, b, dx, dy, len, nx, ny;
+  for (i = 0; i < 4; i++){
+    a = p[i]; b = p[(i + 1) % 4];
+    dx = b.x - a.x; dy = b.y - a.y; len = Math.sqrt(dx * dx + dy * dy) || 1;
+    nx = dy / len; ny = -dx / len;
+    if ((cx - a.x) * nx + (cy - a.y) * ny > 0){ nx = -nx; ny = -ny; }
+    lines.push({px: a.x + nx * t, py: a.y + ny * t, dx: dx / len, dy: dy / len});
+  }
+  var out = [];
+  for (i = 0; i < 4; i++){
+    var l1 = lines[(i + 3) % 4], l2 = lines[i];
+    var den = l1.dx * l2.dy - l1.dy * l2.dx;
+    if (Math.abs(den) < 1e-9){ out.push({x: l2.px, y: l2.py}); continue; }
+    var s = ((l2.px - l1.px) * l2.dy - (l2.py - l1.py) * l2.dx) / den;
+    out.push({x: l1.px + l1.dx * s, y: l1.py + l1.dy * s});
+  }
+  return out;
+}
+function pointInQuad(x, y){
+  var p = quadPoly(), i, a, b;
+  /* نقطة على الحد نفسه تعتبر جوّه */
+  for (i = 0; i < 4; i++){
+    a = p[i]; b = p[(i + 1) % 4];
+    var ex = b.x - a.x, ey = b.y - a.y;
+    var len = Math.sqrt(ex * ex + ey * ey) || 1;
+    var cross = (x - a.x) * ey - (y - a.y) * ex;
+    if (Math.abs(cross) / len < 0.75){
+      var t = ((x - a.x) * ex + (y - a.y) * ey) / len;
+      if (t >= -0.75 && t <= len + 0.75) return true;
+    }
+  }
+  var inside = false;
+  for (i = 0; i < 4; i++){
+    a = p[i]; b = p[(i + 3) % 4];
+    if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+function rectInQuad(x, y, w, d){
+  var pts = [[x, y], [x + w, y], [x + w, y + d], [x, y + d],
+             [x + w / 2, y], [x + w / 2, y + d], [x, y + d / 2], [x + w, y + d / 2]];
+  for (var i = 0; i < pts.length; i++) if (!pointInQuad(pts[i][0], pts[i][1])) return false;
+  return true;
+}
+/* ============ دوران القطع وميل الحيطان ============
+   كل قطعة أرضية ليها زاوية (rot) حوالين مركزها. الاحتواء بيتحسب على
+   المستطيل المدوّر الحقيقي، والقطعة اللي تقرّب من حيطة بتاخد ميلها. */
+function rotRad(it){ return (it.rot || 0) * Math.PI / 180; }
+function itemCenter(it){ return {x: it.x + it.w / 2, y: it.y + it.d / 2}; }
+function setCenter(it, p){ it.x = p.x - it.w / 2; it.y = p.y - it.d / 2; }
+function cornersAt(cx, cy, w, d, rotDeg){
+  var r = rotDeg * Math.PI / 180, cos = Math.cos(r), sin = Math.sin(r);
+  var loc = [[-w/2, -d/2], [w/2, -d/2], [w/2, d/2], [-w/2, d/2]], out = [], i;
+  for (i = 0; i < 4; i++)
+    out.push({x: cx + loc[i][0] * cos - loc[i][1] * sin, y: cy + loc[i][0] * sin + loc[i][1] * cos});
+  return out;
+}
+function rectInQuadRot(cx, cy, w, d, rotDeg){
+  var cs = cornersAt(cx, cy, w, d, rotDeg), pts = [], i;
+  for (i = 0; i < 4; i++){
+    var n = cs[(i + 1) % 4];
+    pts.push(cs[i]);
+    pts.push({x: (cs[i].x + n.x) / 2, y: (cs[i].y + n.y) / 2});
+  }
+  pts.push({x: cx, y: cy});
+  for (i = 0; i < pts.length; i++) if (!pointInQuad(pts[i].x, pts[i].y)) return false;
+  return true;
+}
+function itemInQuad(it){
+  var c = itemCenter(it);
+  return rectInQuadRot(c.x, c.y, it.w, it.d, it.rot || 0);
+}
+function halfExtents(it){
+  var r = rotRad(it), cos = Math.abs(Math.cos(r)), sin = Math.abs(Math.sin(r));
+  return {hx: (it.w * cos + it.d * sin) / 2, hy: (it.w * sin + it.d * cos) / 2};
+}
+function clampCenter(it, cx, cy){
+  var e = halfExtents(it);
+  return {x: clamp(cx, e.hx, Math.max(e.hx, W() - e.hx)),
+          y: clamp(cy, e.hy, Math.max(e.hy, H() - e.hy))};
+}
+/* حرّك العنصر لأقرب مكان صالح كله جوّه الشكل — ولو مقاسه نفسه مش لاقي مكان، صغّره لحد ما يلاقي */
+function fitFloorItem(it){
+  var rot = it.rot || 0;
+  var c0 = itemCenter(it), p0 = clampCenter(it, c0.x, c0.y);
+  if (rectInQuadRot(p0.x, p0.y, it.w, it.d, rot)){ setCenter(it, p0); return; }
+  var steps = [10, 5], s, st, gx, gy;
+  for (s = 0; s < steps.length; s++){
+    st = steps[s];
+    var e = halfExtents(it), best = null, bd = Infinity;
+    for (gy = e.hy; gy <= H() - e.hy + 0.001; gy += st)
+      for (gx = e.hx; gx <= W() - e.hx + 0.001; gx += st){
+        if (!rectInQuadRot(gx, gy, it.w, it.d, rot)) continue;
+        var dd = (gx - p0.x) * (gx - p0.x) + (gy - p0.y) * (gy - p0.y);
+        if (dd < bd){ bd = dd; best = {x: gx, y: gy}; }
+      }
+    if (best){ setCenter(it, best); return; }
+  }
+  while (it.w > 30 || it.d > 25){
+    it.w = Math.max(30, it.w - 10);
+    it.d = Math.max(25, it.d - 10);
+    var p1 = clampCenter(it, c0.x, c0.y);
+    if (rectInQuadRot(p1.x, p1.y, it.w, it.d, rot)){ setCenter(it, p1); return; }
+    var e2 = halfExtents(it), f = null, fd = Infinity, fx, fy;
+    for (fy = e2.hy; fy <= H() - e2.hy + 0.001; fy += 10)
+      for (fx = e2.hx; fx <= W() - e2.hx + 0.001; fx += 10){
+        if (!rectInQuadRot(fx, fy, it.w, it.d, rot)) continue;
+        var d2 = (fx - p1.x) * (fx - p1.x) + (fy - p1.y) * (fy - p1.y);
+        if (d2 < fd){ fd = d2; f = {x: fx, y: fy}; }
+      }
+    if (f){ setCenter(it, f); return; }
+  }
+  setCenter(it, clampCenter(it, c0.x, c0.y));
+}
+/* أثناء السحب: العنصر يزحف على طول الحيطة المايلة بدل ما يخرج براها */
+function constrainMove(it, ncx, ncy){
+  var rot = it.rot || 0;
+  var p = clampCenter(it, ncx, ncy);
+  if (rectInQuadRot(p.x, p.y, it.w, it.d, rot)) return p;
+  var c0 = itemCenter(it), k, fx, fy;
+  for (k = 9; k >= 1; k--){
+    fx = c0.x + (p.x - c0.x) * k / 10; fy = c0.y + (p.y - c0.y) * k / 10;
+    if (rectInQuadRot(fx, fy, it.w, it.d, rot)) return {x: fx, y: fy};
+  }
+  if (rectInQuadRot(p.x, c0.y, it.w, it.d, rot)) return {x: p.x, y: c0.y};
+  if (rectInQuadRot(c0.x, p.y, it.w, it.d, rot)) return {x: c0.x, y: p.y};
+  return c0;
+}
+/* أثناء التكبير من المقبض: الزاوية اللي ورا-شمال في إطار القطعة تفضل ثابتة، والمقاس يقف عند حد الحيطة */
+function constrainSize(it, nw, nd){
+  nw = clamp(nw, 30, 400); nd = clamp(nd, 25, 400);
+  var rot = it.rot || 0, r = rotRad(it), cos = Math.cos(r), sin = Math.sin(r);
+  var c = itemCenter(it);
+  var kx = c.x + (-it.w / 2) * cos - (-it.d / 2) * sin;
+  var ky = c.y + (-it.w / 2) * sin + (-it.d / 2) * cos;
+  function centerFor(w, d){
+    return {x: kx - ((-w / 2) * cos - (-d / 2) * sin), y: ky - ((-w / 2) * sin + (-d / 2) * cos)};
+  }
+  function attempt(w, d){
+    var cc = centerFor(w, d);
+    return rectInQuadRot(cc.x, cc.y, w, d, rot) ? {w: w, d: d, cx: cc.x, cy: cc.y} : null;
+  }
+  var res = attempt(nw, nd) || attempt(nw, it.d) || attempt(it.w, nd), k;
+  if (res) return res;
+  for (k = 9; k >= 1; k--){
+    res = attempt(it.w + (nw - it.w) * k / 10, it.d + (nd - it.d) * k / 10);
+    if (res) return res;
+  }
+  return {w: it.w, d: it.d, cx: c.x, cy: c.y};
+}
+/* زاوية التسوية على حيطة: ضهر القطعة على الحيطة ووجهها للأوضة، واخدة ميل الحيطة بالظبط */
+function flushRot(wall){
+  var ang = wallGeom(wall).ang;
+  if (wall === 'bottom' || wall === 'left') ang += 180;
+  return ((ang % 360) + 360) % 360;
+}
+function alignToWall(it, wall){
+  var geo = wallGeom(wall), rot = flushRot(wall);
+  var cc = corners();
+  var cen = {x: (cc.TL.x + cc.TR.x + cc.BR.x + cc.BL.x) / 4, y: (cc.TL.y + cc.TR.y + cc.BR.y + cc.BL.y) / 4};
+  var nx = -geo.dy, ny = geo.dx;
+  var mx = geo.a.x + geo.dx * geo.len / 2, my = geo.a.y + geo.dy * geo.len / 2;
+  if ((cen.x - mx) * nx + (cen.y - my) * ny < 0){ nx = -nx; ny = -ny; }
+  var ctr = itemCenter(it);
+  var t0 = clamp((ctr.x - geo.a.x) * geo.dx + (ctr.y - geo.a.y) * geo.dy, 0, geo.len);
+  function tryT(tt){
+    var px = geo.a.x + geo.dx * tt + nx * it.d / 2;
+    var py = geo.a.y + geo.dy * tt + ny * it.d / 2;
+    return rectInQuadRot(px, py, it.w, it.d, rot) ? {x: px, y: py} : null;
+  }
+  var res = tryT(t0), off;
+  for (off = 10; !res && off <= geo.len + 10; off += 10)
+    res = tryT(t0 + off) || tryT(t0 - off);
+  if (!res) return false;
+  it.rot = rot; it.alignWall = wall;
+  setCenter(it, res);
+  return true;
+}
+/* الشفط: القطعة اللي تقرّب من حيطة (١٦ سم أو أقل) تاخد ميلها وتلزق فيها */
+function maybeSuck(it){
+  var ctr = itemCenter(it), best = null;
+  ['top', 'right', 'bottom', 'left'].forEach(function(wall){
+    var geo = wallGeom(wall);
+    var t = (ctr.x - geo.a.x) * geo.dx + (ctr.y - geo.a.y) * geo.dy;
+    if (t < -15 || t > geo.len + 15) return;
+    var tc = clamp(t, 0, geo.len);
+    var px = geo.a.x + geo.dx * tc, py = geo.a.y + geo.dy * tc;
+    var gap = Math.sqrt((ctr.x - px) * (ctr.x - px) + (ctr.y - py) * (ctr.y - py)) - it.d / 2;
+    if (gap <= 16 && (!best || gap < best.gap)) best = {wall: wall, gap: gap};
+  });
+  if (best) alignToWall(it, best.wall);
+  else it.alignWall = null;
+}
+
+/* ================= قايمة المكونات ================= */
+var compList = document.getElementById('compList');
+(function buildList(){
+  var lastGroup = null;
+  CATALOG.forEach(function(c){
+    if (c.group !== lastGroup){
+      lastGroup = c.group;
+      var h = document.createElement('div');
+      h.className = 'group-title'; h.textContent = c.group;
+      compList.appendChild(h);
+    }
+    var lab = document.createElement('label');
+    lab.className = 'comp'; lab.id = 'comp-' + c.id;
+    var cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.id = 'cb-' + c.id;
+    cb.checked = !!DEFAULT_ON[c.id];
+    cb.setAttribute('aria-label', 'حط ' + c.name + ' على المخطط');
+    var mid = document.createElement('span');
+    var nm = document.createElement('span'); nm.className='nm'; nm.textContent = c.name;
+    var sz = document.createElement('span'); sz.className='sz'; sz.id = 'sz-' + c.id;
+    mid.appendChild(nm); mid.appendChild(sz);
+    var add = document.createElement('button');
+    add.type = 'button'; add.className = 'add'; add.textContent = '+';
+    add.title = 'ضيف نسخة تانية من ' + c.name;
+    add.setAttribute('aria-label', 'ضيف نسخة تانية من ' + c.name);
+    var go = document.createElement('span'); go.className='go'; go.textContent = 'حدّدني ←';
+    go.style.visibility = 'hidden'; go.id = 'go-' + c.id;
+    lab.appendChild(cb); lab.appendChild(mid); lab.appendChild(add); lab.appendChild(go);
+    compList.appendChild(lab);
+    add.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      addInstance(c.id);
+      render();
+    });
+    cb.addEventListener('change', function(){
+      if (cb.checked){
+        var ex = instsOf(c.id);
+        if (!ex.length) addInstance(c.id);
+        else state.selected = ex[0].uid;
+      } else {
+        state.list = state.list.filter(function(it){ return it.base !== c.id; });
+        if (state.selected != null && !inst(state.selected)) state.selected = null;
+      }
+      render();
+    });
+    lab.addEventListener('click', function(e){
+      if (e.target === cb) return;
+      if (e.target.closest && e.target.closest('.add')) return;
+      var ex2 = instsOf(c.id);
+      if (ex2.length){
+        state.selected = ex2[0].uid; render();
+        document.getElementById('plan').scrollIntoView({block:'nearest'});
+      }
+    });
+  });
+})();
+function sizeText(c){
+  var list = instsOf(c.id), base;
+  if (c.kind === 'opening') base = 'العرض الأساسي ' + c.w + ' سم';
+  else if (c.kind === 'wallpoint') base = 'نقطة على الحيطة، بتتشد على كل الحيطان';
+  else base = 'الأساسي ' + c.w + '×' + c.d + ' سم';
+  if (list.length === 1){
+    var it = list[0];
+    if (c.kind === 'floor') base += ' · دلوقتي ' + fmt(it.w) + '×' + fmt(it.d) + ' سم';
+    else if (c.kind === 'opening') base += ' · دلوقتي ' + fmt(it.w) + ' سم';
+  } else if (list.length > 1){
+    base += ' · ' + list.length + ' على المخطط';
+  }
+  return base;
+}
+
+/* ================= الرسم ================= */
+var PAD = 66;
+function render(){
+  drawPlan();
+  syncSide();
+  syncEditor();
+  syncSummary();
+  updateArea();
+  updateWmGate();
+  syncAiSection();
+}
+/* رشقات التفاعل (كتابة مقاس حرف ورا حرف، ضغطات ورا بعض) بتتجمع في رسم
+   واحد لكل فريم أنيميشن بدل رسم كامل مع كل حرف — ده كان بيخنق الصفحة */
+var renderQueued = false;
+function scheduleRender(){
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(function(){ renderQueued = false; render(); });
+}
+/* رسم المخطط نفسه بس — دي اللي بتتنادى أثناء السحب، فخفيفة على قد ما تقدر:
+   لا واجهات ولا أيزومتري ولا قوائم بتتبني مع كل حركة صباع */
+function drawPlan(){
+  var w = W(), h = H();
+  var paper = cssVar('--paper'), gridC = cssVar('--grid'), gridM = cssVar('--grid-m'),
+      wallC = cssVar('--wall'), ink = cssVar('--ink'), ink2 = cssVar('--ink2'),
+      teal = cssVar('--teal'), amber = cssVar('--amber'), card = cssVar('--card');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute('font-family', 'Tahoma, Arial, sans-serif');
+
+  var defs = el('defs', {}, svg);
+  var clip = el('clipPath', {id:'roomClip'}, defs);
+  var c = corners();
+  el('polygon', {points: c.TL.x+','+c.TL.y+' '+c.TR.x+','+c.TR.y+' '+c.BR.x+','+c.BR.y+' '+c.BL.x+','+c.BL.y}, clip);
+
+  /* شريط سماكة الحيطة مرسوم برّه الشكل: الجوّه صافي زي ما اتقاس من وش الحيطة */
+  var oq = outerQuad(state.wallThick);
+  el('polygon', {points: oq.map(function(p){ return p.x+','+p.y; }).join(' '),
+    fill: wallC, opacity: .3}, svg);
+
+  /* المساطر */
+  var rulerBg = 'rgba(127,140,148,.14)';
+  el('rect', {x:-PAD, y:-PAD, width:w+PAD*2, height:26, fill:rulerBg}, svg);
+  el('rect', {x:-PAD, y:-PAD, width:26, height:h+PAD*2, fill:rulerBg}, svg);
+  var x, y;
+  for (x=0; x<=w; x+=10){
+    var major = x % 100 === 0;
+    el('line', {x1:x, y1:-PAD+26, x2:x, y2:-PAD+26-(major?11:6), stroke:ink2, 'stroke-width':major?1.1:.7}, svg);
+    if (x % 50 === 0) { var tx = txt(svg, x, -PAD+11, fmt(x), {'text-anchor':'middle','font-size':10.5, fill:ink2}); tx.setAttribute('direction','ltr'); }
+  }
+  for (y=0; y<=h; y+=10){
+    var majorY = y % 100 === 0;
+    el('line', {x1:-PAD+26, y1:y, x2:-PAD+26-(majorY?11:6), y2:y, stroke:ink2, 'stroke-width':majorY?1.1:.7}, svg);
+    if (y % 50 === 0) { var ty = txt(svg, -PAD+11, y+3.5, fmt(y), {'text-anchor':'middle','font-size':10.5, fill:ink2}); ty.setAttribute('direction','ltr'); }
+  }
+  txt(svg, -PAD+13, -PAD+13, 'سم', {'text-anchor':'middle','font-size':10, fill:ink2, 'font-weight':'bold'});
+
+  /* أرضية + جريد */
+  el('polygon', {points: c.TL.x+','+c.TL.y+' '+c.TR.x+','+c.TR.y+' '+c.BR.x+','+c.BR.y+' '+c.BL.x+','+c.BL.y, fill:paper, stroke:'none'}, svg);
+  var g = el('g', {'clip-path':'url(#roomClip)'}, svg);
+  for (x=0; x<=w; x+=10) el('line', {x1:x, y1:-4, x2:x, y2:h+4, stroke: x%100===0?gridM:gridC, 'stroke-width': x%100===0?1.1:.55}, g);
+  for (y=0; y<=h; y+=10) el('line', {x1:-4, y1:y, x2:w+4, y2:y, stroke: y%100===0?gridM:gridC, 'stroke-width': y%100===0?1.1:.55}, g);
+
+  /* الحوائط — الخط هو وش الحيطة من جوّه، والسماكة برّاه */
+  el('polygon', {points: c.TL.x+','+c.TL.y+' '+c.TR.x+','+c.TR.y+' '+c.BR.x+','+c.BR.y+' '+c.BL.x+','+c.BL.y,
+    fill:'none', stroke:wallC, 'stroke-width':3, 'stroke-linejoin':'round'}, svg);
+
+  /* أبعاد الحوائط */
+  drawDim('top', c.TL, c.TR, 0, -1);
+  drawDim('bottom', c.BL, c.BR, 0, 1);
+  drawDim('left', c.TL, c.BL, -1, 0);
+  drawDim('right', c.TR, c.BR, 1, 0);
+  function drawDim(wall, a, b, nx, ny){
+    var mx=(a.x+b.x)/2 + nx*30, my=(a.y+b.y)/2 + ny*30;
+    var vert = (wall==='left'||wall==='right');
+    var t = txt(svg, mx, my+4, fmt(state.walls[wall]) + ' سم',
+      {'text-anchor':'middle','font-size':13,'font-weight':'bold', fill:ink});
+    if (vert) t.setAttribute('transform', 'rotate(-90 '+mx+' '+my+')');
+  }
+
+  /* العناصر الأرضية */
+  state.list.forEach(function(it){
+    var cc = cat(it.base);
+    if (cc.kind !== 'floor') return;
+    setCenter(it, clampCenter(it, it.x + it.w / 2, it.y + it.d / 2));
+    if (!itemInQuad(it)) fitFloorItem(it);
+    var ctr2 = itemCenter(it);
+    var grp = el('g', {'class':'item','data-id':it.uid,
+      transform:'translate('+ctr2.x+','+ctr2.y+') rotate('+(it.rot||0)+')'}, svg);
+    var sel = state.selected === it.uid;
+    el('rect', {x:-it.w/2, y:-it.d/2, width:it.w, height:it.d, rx:3,
+      fill: FILLS[cc.id] || '#ccd6dd', stroke: sel?amber:wallC, 'stroke-width': sel?3:1.4}, grp);
+    var labelColor = LABEL_DARK[cc.id] || ink;
+    if (cc.id === 'stove'){
+      [[-.23,-.23],[.23,-.23],[-.23,.23],[.23,.23]].forEach(function(p,i){
+        el('circle', {cx:it.w*p[0], cy:it.d*p[1], r: i%3===0?8.5:6, fill:'none', stroke:'#e8eef1','stroke-width':1.6}, grp);
+      });
+    }
+    if (cc.id === 'sink'){
+      el('rect', {x:-it.w/2+7, y:-it.d/2+7, width:it.w-14, height:it.d-14, rx:8, fill:'none', stroke:ink,'stroke-width':1.3, opacity:.55}, grp);
+      el('circle', {cx:0, cy:0, r:3.4, fill:ink, opacity:.55}, grp);
+    }
+    if (cc.id === 'fridge' || cc.id === 'freezer'){
+      el('line', {x1:-it.w/2, y1:-it.d/2+it.d*.34, x2:it.w/2, y2:-it.d/2+it.d*.34, stroke:ink,'stroke-width':1.2, opacity:.5}, grp);
+    }
+    if (cc.id === 'washer' || cc.id === 'dishwasher'){
+      el('circle', {cx:0, cy:3, r:Math.min(it.w,it.d)*.26, fill:'none', stroke:ink,'stroke-width':1.3, opacity:.5}, grp);
+    }
+    var nm = dispName(it);
+    var nameSize = Math.min(13.5, it.w / Math.max(3.2, nm.length) * 1.9);
+    txt(grp, 0, -1, nm, {'text-anchor':'middle','font-size':Math.max(9.5,nameSize),'font-weight':'bold', fill:labelColor});
+    txt(grp, 0, 13, fmt(it.w)+'×'+fmt(it.d), {'text-anchor':'middle','font-size':9.5, fill:labelColor, opacity:.85});
+    if (sel){
+      el('circle', {'class':'handle','data-id':it.uid, cx:it.w/2, cy:it.d/2, r:7.5, fill:amber, stroke:'#fff','stroke-width':2, cursor:'nwse-resize'}, grp);
+    }
+  });
+
+  /* الفتحات ونقط السباكة والغاز — كلها على الحيطة وبتتزحلق على طولها */
+  state.list.forEach(function(it){
+    var cc = cat(it.base);
+    if (cc.kind !== 'opening' && cc.kind !== 'wallpoint') return;
+    var geo = wallGeom(it.wall);
+    var s = inwardSign(it.wall);
+    var sel = state.selected === it.uid;
+    if (cc.kind === 'wallpoint'){
+      it.offset = clamp(it.offset, 14, Math.max(14, geo.len - 14));
+      var px = geo.a.x + geo.dx * it.offset, py = geo.a.y + geo.dy * it.offset;
+      var pg = el('g', {'class':'item','data-id':it.uid,
+        transform:'translate('+px+','+py+') rotate('+geo.ang+')'}, svg);
+      if (sel) el('circle', {r:16.5, fill:'none', stroke:amber,'stroke-width':2,'stroke-dasharray':'5 3'}, pg);
+      if (cc.id === 'gas'){
+        el('circle', {r:10.5, fill:card, stroke:amber,'stroke-width':2.4}, pg);
+        el('circle', {r:4.2, fill:amber}, pg);
+      } else {
+        el('circle', {r:10.5, fill:card, stroke:teal,'stroke-width':2.2}, pg);
+        el('circle', {cx:-3.6, cy:0, r:3.1, fill:'#2b7fb8'}, pg);
+        el('circle', {cx:3.6, cy:0, r:3.1, fill:'#c0452f'}, pg);
+      }
+      txt(pg, 0, s * 22 + (s>0?4:-2), dispName(it),
+        {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: cc.id==='gas' ? amber : teal});
+      return;
+    }
+    it.offset = clamp(it.offset, 0, Math.max(0, geo.len - it.w));
+    var ow = Math.min(it.w, geo.len); /* الفتحة ما تعدّيش طول حيّطتها ولا تخرج بره الزاوية */
+    var ox = geo.a.x + geo.dx * it.offset, oy = geo.a.y + geo.dy * it.offset;
+    var grp = el('g', {'class':'item','data-id':it.uid,
+      transform:'translate('+ox+','+oy+') rotate('+geo.ang+')'}, svg);
+    el('line', {x1:-2, y1:0, x2:ow+2, y2:0, stroke:paper, 'stroke-width':9}, grp);
+    if (cc.id === 'window'){
+      el('line', {x1:0, y1:-3.6, x2:ow, y2:-3.6, stroke:wallC,'stroke-width':1.8}, grp);
+      el('line', {x1:0, y1:3.6, x2:ow, y2:3.6, stroke:wallC,'stroke-width':1.8}, grp);
+      el('line', {x1:0, y1:0, x2:ow, y2:0, stroke:wallC,'stroke-width':1}, grp);
+      el('line', {x1:ow/2, y1:-3.6, x2:ow/2, y2:3.6, stroke:wallC,'stroke-width':1.2}, grp);
+    } else {
+      el('line', {x1:0, y1:0, x2:ow, y2:0, stroke: sel?amber:wallC, 'stroke-width':2.6}, grp);
+      el('line', {x1:0, y1:-4.5, x2:0, y2:4.5, stroke:wallC,'stroke-width':2.2}, grp);
+      el('line', {x1:ow, y1:-4.5, x2:ow, y2:4.5, stroke:wallC,'stroke-width':2.2}, grp);
+      if (cc.id === 'door'){
+        el('path', {d:'M0 0 L0 '+(s*ow), stroke:wallC,'stroke-width':1.6, fill:'none', opacity:.75}, grp);
+        el('path', {d:'M0 '+(s*ow)+' A '+ow+' '+ow+' 0 0 '+(s>0?0:1)+' '+ow+' 0',
+          stroke:wallC,'stroke-width':1.1, fill:'none', opacity:.5, 'stroke-dasharray':'4 3'}, grp);
+      }
+      if (cc.id === 'balcony'){
+        el('line', {x1:ow/2, y1:-4, x2:ow/2, y2:4, stroke:wallC,'stroke-width':1.4}, grp);
+      }
+    }
+    if (sel) el('rect', {x:-3, y:-9, width:ow+6, height:18, fill:'none', stroke:amber,'stroke-width':2,'stroke-dasharray':'5 3', rx:3}, grp);
+    var lx = ow/2, ly = s * 20;
+    txt(grp, lx, ly + (s>0?4:-2), dispName(it) + ' ' + fmt(ow),
+      {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: sel?amber:ink});
+  });
+
+  applyViewBox();
+}
+
+function applyViewBox(){
+  var w = W(), h = H(), z = state.zoom;
+  var bw = w + PAD*2, bh = h + PAD*2;
+  var vw = bw / z, vh = bh / z;
+  var cx = w/2, cy = h/2;
+  svg.setAttribute('viewBox', (cx - vw/2) + ' ' + (cy - vh/2) + ' ' + vw + ' ' + vh);
+}
+
+/* ================= المزامنة ================= */
+function syncSide(){
+  var selIt = inst(state.selected);
+  CATALOG.forEach(function(c){
+    var sz = document.getElementById('sz-' + c.id);
+    if (sz) sz.textContent = sizeText(c);
+    var row = document.getElementById('comp-' + c.id);
+    if (row) row.classList.toggle('sel', !!selIt && selIt.base === c.id);
+    var go = document.getElementById('go-' + c.id);
+    if (go) go.style.visibility = (selIt && selIt.base === c.id) ? 'visible' : 'hidden';
+    var cb = document.getElementById('cb-' + c.id);
+    if (cb) cb.checked = instsOf(c.id).length > 0;
+  });
+}
+function wallName(wall){
+  return {top:'الحيطة اللي فوق', bottom:'الحيطة اللي تحت', right:'الحيطة اليمين', left:'الحيطة الشمال'}[wall];
+}
+function posText(it){
+  if (!it) return '—';
+  var c = cat(it.base), nm = dispName(it);
+  if (c.kind === 'floor'){
+    var s = nm + ': على بعد ' + fmt(it.x) + ' سم من الشمال، ' + fmt(it.y) + ' سم من فوق';
+    if (it.alignWall) s += ' · لازقة في ' + wallName(it.alignWall) + ' واخدة ميلها';
+    else if (it.rot) s += ' · مايلة بزاوية ' + fmt(it.rot) + '°';
+    return s;
+  }
+  if (c.kind === 'opening'){
+    var so = nm + ': على ' + wallName(it.wall) + '، على بعد ' + fmt(it.offset) + ' سم من الزاوية · عرض ' + fmt(it.w) + ' × ارتفاع ' + fmt(it.oh) + ' سم';
+    if (it.sill) so += ' · الجلسة ' + fmt(it.sill) + ' سم عن الأرض';
+    return so;
+  }
+  if (c.kind === 'wallpoint')
+    return nm + ': على ' + wallName(it.wall) + '، على بعد ' + fmt(it.offset) + ' سم من الزاوية · ارتفاع ' + fmt(it.ph) + ' سم عن الأرض';
+  return nm + ': على ' + wallName(it.wall) + '، على بعد ' + fmt(it.offset) + ' سم من الزاوية';
+}
+function syncSummary(){
+  var ul = document.getElementById('summaryList');
+  ul.innerHTML = '';
+  var w = state.walls;
+  var li = document.createElement('li');
+  li.innerHTML = 'الحوائط: فوق <b>' + fmt(w.top) + '</b> · تحت <b>' + fmt(w.bottom) + '</b> · يمين <b>' + fmt(w.right) + '</b> · شمال <b>' + fmt(w.left) + '</b> سم';
+  ul.appendChild(li);
+  state.list.forEach(function(it){
+    var c = cat(it.base);
+    var li2 = document.createElement('li');
+    var b = document.createElement('b');
+    b.textContent = dispName(it); /* اسم العنصر نص حر من المستخدم — textContent مش innerHTML */
+    li2.appendChild(b);
+    var rest = posText(it);
+    rest = rest.substring(rest.indexOf(': ') + 2);
+    var tail = (c.kind === 'floor')
+      ? ' — ' + fmt(it.w) + '×' + fmt(it.d) + ' سم — ' + rest
+      : ' — ' + rest;
+    li2.appendChild(document.createTextNode(tail));
+    ul.appendChild(li2);
+  });
+  var sp = document.getElementById('selPos');
+  var selIt = inst(state.selected);
+  sp.textContent = selIt ? posText(selIt) : 'مفيش حاجة محددة — دوس على أي عنصر في المخطط';
+}
+function updateArea(){
+  var w = state.walls;
+  var area = ((w.top + w.bottom)/2) * ((w.left + w.right)/2) / 10000;
+  document.getElementById('areaBadge').textContent =
+    'المساحة الصافية جوّه الحوائط: ' + area.toFixed(1) + ' م² · المحيط من جوّه: ' +
+    ((w.top + w.bottom + w.left + w.right)/100).toFixed(1) + ' م';
+}
+
+/* ================= محرر العنصر ================= */
+var editor = document.getElementById('editor'), edGrid = document.getElementById('edGrid');
+function syncEditor(){
+  var it = inst(state.selected), c = it ? cat(it.base) : null;
+  var title = document.getElementById('edTitle'), hint = document.getElementById('edHint');
+  if (!c){
+    editor.classList.remove('active'); edGrid.hidden = true;
+    title.textContent = 'تعديل العنصر';
+    hint.textContent = 'دوس على أي عنصر في المخطط (باب، شباك، سباكة، تلاجة…) وهتقدر تغيّر مقاسه ومكانه من هنا، أو تشدّه بإيدك على طول.';
+    return;
+  }
+  editor.classList.add('active'); edGrid.hidden = false;
+  title.textContent = 'تعديل: ' + dispName(it);
+  document.getElementById('fDepth').style.display = c.kind === 'floor' ? '' : 'none';
+  document.getElementById('fWall').style.display = 'none';
+  document.getElementById('fOffset').style.display = (c.kind === 'opening' || c.kind === 'wallpoint') ? '' : 'none';
+  document.getElementById('fWidth').style.display = c.kind === 'wallpoint' ? 'none' : '';
+  document.getElementById('lblWidth').textContent = c.kind === 'opening' ? 'عرض الفتحة (سم)' : 'العرض (سم)';
+  document.getElementById('lblOffset').textContent = c.kind === 'wallpoint' ? 'بعد النقطة من الزاوية (سم)' : 'بعده من الزاوية (سم)';
+  document.getElementById('rotateBtn').style.display = c.kind === 'floor' ? '' : 'none';
+  hint.textContent = posText(it) + '.' + (c.kind === 'wallpoint' ? ' اسحب النقطة بإيدك على المخطط ولف بيها حوالين الزوايا وهتنتقل للحيطة اللي تقرّب منها.' : c.kind === 'opening' ? ' اسحب الفتحة بإيدك على المخطط ولف بيها حوالين الزوايا وهتنتقل للحيطة اللي تقرّب منها.' : c.kind === 'floor' ? ' قرّبها من أي حيطة وهتاخد ميلها وتلزق فيها لوحدها، ولو وقفت في زاوية اختار من «التسوية على الحيطة» تحت تتساوى على أنهي واحدة.' : '');
+  var nameIn = document.getElementById('inName');
+  if (document.activeElement !== nameIn) nameIn.value = it.name || '';
+  document.getElementById('inWidth').value = fmt(it.w);
+  if (c.kind === 'floor') document.getElementById('inDepth').value = fmt(it.d);
+  if (c.kind === 'opening' || c.kind === 'wallpoint'){
+    document.getElementById('inWall').value = it.wall;
+    document.getElementById('inOffset').value = fmt(it.offset);
+  }
+  document.getElementById('fOHeight').style.display = (c.kind === 'opening' || c.kind === 'wallpoint') ? '' : 'none';
+  document.getElementById('lblOHeight').textContent = c.kind === 'wallpoint' ? 'ارتفاع النقطة عن الأرض (سم)' : 'ارتفاع الفتحة (سم)';
+  if (c.kind === 'opening') document.getElementById('inOHeight').value = fmt(it.oh);
+  if (c.kind === 'wallpoint') document.getElementById('inOHeight').value = fmt(it.ph);
+  document.getElementById('fSill').style.display = c.base === 'window' ? '' : 'none';
+  if (c.base === 'window') document.getElementById('inSill').value = fmt(it.sill);
+  /* أزرار التسوية: الحيطان القريبة من القطعة، والحالية مميزة */
+  var fAlign = document.getElementById('fAlign');
+  fAlign.style.display = c.kind === 'floor' ? '' : 'none';
+  if (c.kind === 'floor'){
+    var box = document.getElementById('alignBtns');
+    box.innerHTML = '';
+    var ctrA = itemCenter(it);
+    ['top', 'bottom', 'right', 'left'].forEach(function(wall){
+      var geo = wallGeom(wall);
+      var t = (ctrA.x - geo.a.x) * geo.dx + (ctrA.y - geo.a.y) * geo.dy;
+      var tc = clamp(t, 0, geo.len);
+      var px = geo.a.x + geo.dx * tc, py = geo.a.y + geo.dy * tc;
+      var gap = Math.sqrt((ctrA.x - px) * (ctrA.x - px) + (ctrA.y - py) * (ctrA.y - py)) - it.d / 2;
+      if (gap > 45 && it.alignWall !== wall) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'abtn' + (it.alignWall === wall ? ' on' : '');
+      b.textContent = (it.alignWall === wall ? 'متساوية على ' : 'سوّي على ') + wallName(wall);
+      b.addEventListener('click', function(){ alignToWall(it, wall); render(); });
+      box.appendChild(b);
+    });
+    if ((it.rot || 0) % 360 !== 0){
+      var b2 = document.createElement('button');
+      b2.type = 'button'; b2.className = 'abtn';
+      b2.textContent = 'من غير ميل (أفقية)';
+      b2.addEventListener('click', function(){
+        it.rot = 0; it.alignWall = null;
+        if (!itemInQuad(it)) fitFloorItem(it);
+        render();
+      });
+      box.appendChild(b2);
+    }
+    if (!box.children.length){
+      var spn = document.createElement('span');
+      spn.className = 'ehint';
+      spn.textContent = 'قرّب القطعة من حيطة وهنعرض هنا الحيطة اللي تتساوى عليها.';
+      box.appendChild(spn);
+    }
+  }
+}
+function setDim(field, val){
+  var it = inst(state.selected); if (!it) return;
+  var c = cat(it.base);
+  val = parseFloat(val); if (isNaN(val)) return;
+  if (field === 'width') it.w = clamp(Math.round(val), c.kind==='opening'?40:30, 400);
+  if (field === 'depth') it.d = clamp(Math.round(val), 25, 400);
+  if (field === 'offset') it.offset = clamp(Math.round(val), 0, 2000);
+  if (field === 'oheight'){
+    if (c.kind === 'wallpoint') it.ph = clamp(Math.round(val), 0, 220);
+    else it.oh = clamp(Math.round(val), 40, state.wallHeight);
+  }
+  if (field === 'sill') it.sill = clamp(Math.round(val), 0, 220);
+  if ((field === 'width' || field === 'depth') && c.kind === 'floor'){
+    var okA = it.alignWall ? alignToWall(it, it.alignWall) : false;
+    if (!okA && !itemInQuad(it)) fitFloorItem(it);
+  }
+  render();
+}
+document.getElementById('inName').addEventListener('change', function(){
+  var it = inst(state.selected); if (!it) return;
+  it.name = this.value.trim();
+  render();
+});
+document.getElementById('inWidth').addEventListener('change', function(){ setDim('width', this.value); });
+document.getElementById('inDepth').addEventListener('change', function(){ setDim('depth', this.value); });
+document.getElementById('inOffset').addEventListener('change', function(){ setDim('offset', this.value); });
+document.getElementById('inOHeight').addEventListener('change', function(){ setDim('oheight', this.value); });
+document.getElementById('inSill').addEventListener('change', function(){ setDim('sill', this.value); });
+document.getElementById('inWall').addEventListener('change', function(){
+  var it = inst(state.selected); if (!it) return;
+  it.wall = this.value; render();
+});
+document.querySelectorAll('[data-step]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var parts = b.getAttribute('data-step').split(',');
+    var it = inst(state.selected); if (!it) return;
+    var cur = parts[0]==='width' ? it.w : parts[0]==='depth' ? it.d : parts[0]==='oheight' ? (cat(it.base).kind==='wallpoint' ? it.ph : it.oh) : parts[0]==='sill' ? it.sill : it.offset;
+    setDim(parts[0], cur + parseInt(parts[1], 10));
+  });
+});
+document.getElementById('dupBtn').addEventListener('click', function(){
+  var it = inst(state.selected); if (!it) return;
+  var copy = addInstance(it.base);
+  if (copy){
+    copy.wall = it.wall; copy.offset = it.offset + 40;
+    copy.w = it.w; copy.d = it.d;
+    copy.oh = it.oh; copy.sill = it.sill; copy.ph = it.ph;
+    copy.x = it.x + 30; copy.y = it.y + 30;
+    copy.rot = it.rot || 0;
+    copy.name = it.name;
+    state.selected = copy.uid;
+  }
+  render();
+});
+document.getElementById('rotateBtn').addEventListener('click', function(){
+  var it = inst(state.selected); if (!it) return;
+  it.rot = ((it.rot || 0) + 90) % 360;
+  it.alignWall = null;
+  if (!itemInQuad(it)) fitFloorItem(it);
+  render();
+});
+document.getElementById('removeBtn').addEventListener('click', function(){
+  if (state.selected == null) return;
+  removeInstance(state.selected); render();
+});
+
+/* ================= السحب ================= */
+function toCm(evt){
+  var pt = svg.createSVGPoint();
+  pt.x = evt.clientX; pt.y = evt.clientY;
+  var m = svg.getScreenCTM();
+  if (!m) return {x:0, y:0};
+  var p = pt.matrixTransform(m.inverse());
+  return {x:p.x, y:p.y};
+}
+var drag = null;
+svg.addEventListener('pointerdown', function(e){
+  var handle = e.target.closest ? e.target.closest('.handle') : null;
+  var grp = e.target.closest ? e.target.closest('.item') : null;
+  var p = toCm(e);
+  if (handle){
+    var hid = parseInt(handle.getAttribute('data-id'), 10);
+    state.selected = hid;
+    var hit = inst(hid);
+    if (hit) drag = {mode:'resize', id:hid, start:p, ow:hit.w, od:hit.d};
+  } else if (grp){
+    var uid = parseInt(grp.getAttribute('data-id'), 10);
+    var it = inst(uid);
+    if (it){
+      state.selected = uid;
+      var c = cat(it.base);
+      if (c.kind === 'floor'){ var cen0 = itemCenter(it); drag = {mode:'move', id:uid, start:p, ocx:cen0.x, ocy:cen0.y, ox:it.x, oy:it.y, orot:it.rot || 0, oalign:it.alignWall}; }
+      else if (c.kind === 'wallpoint') drag = {mode:'wallpoint', id:uid};
+      else {
+        var geo = wallGeom(it.wall);
+        var t = (p.x - geo.a.x) * geo.dx + (p.y - geo.a.y) * geo.dy;
+        drag = {mode:'open', id:uid, grab: t - it.offset};
+      }
+    }
+  } else {
+    state.selected = null;
+  }
+  if (drag){ try { svg.setPointerCapture(e.pointerId); } catch (err) { /* فشل الالتقاط ميوقفش الرسم ولا السحب */ } }
+  render();
+  e.preventDefault();
+});
+svg.addEventListener('pointermove', function(e){
+  var p = toCm(e);
+  var cp = document.getElementById('cursorPos');
+  cp.textContent = 'على بعد ' + fmt(clamp(p.x,0,W())) + ' سم من الشمال · ' + fmt(clamp(p.y,0,H())) + ' سم من فوق';
+  if (!drag) return;
+  var it = inst(drag.id); if (!it) return;
+  var c = cat(it.base);
+  if (drag.mode === 'move' && c.kind === 'floor'){
+    var ncx = drag.ocx + (p.x - drag.start.x), ncy = drag.ocy + (p.y - drag.start.y);
+    ncx = snap(ncx - it.w / 2) + it.w / 2;
+    ncy = snap(ncy - it.d / 2) + it.d / 2;
+    setCenter(it, constrainMove(it, ncx, ncy));
+    maybeSuck(it);
+  } else if (drag.mode === 'resize'){
+    var rr = rotRad(it);
+    var ldx = (p.x - drag.start.x) * Math.cos(rr) + (p.y - drag.start.y) * Math.sin(rr);
+    var ldy = -(p.x - drag.start.x) * Math.sin(rr) + (p.y - drag.start.y) * Math.cos(rr);
+    var sz2 = constrainSize(it, snap(drag.ow + ldx), snap(drag.od + ldy));
+    it.w = sz2.w; it.d = sz2.d;
+    setCenter(it, {x: sz2.cx, y: sz2.cy});
+  } else if (drag.mode === 'wallpoint'){
+    var np = nearestWallPoint(p);
+    it.wall = np.wall;
+    it.offset = clamp(snap(np.t), 14, Math.max(14, np.len - 14));
+  } else if (drag.mode === 'open'){
+    var np2 = nearestWallPoint(p);
+    it.wall = np2.wall;
+    it.offset = clamp(snap(np2.t - drag.grab), 0, Math.max(0, np2.len - it.w));
+  }
+  scheduleDragRender();
+});
+/* أثناء السحب: رسم واحد بس كل فريم أنيميشن، وللمخطط بس — الباقي بيتلحق
+   في آخر السحبة. قبل كده كان كل مليمتر حركة بيعيد بناء الصفحة كلها
+   (٤ واجهات + أيزومتري + قوائم) فالسحب كان بيعلّق على الموبايل. */
+var dragRenderQueued = false;
+function scheduleDragRender(){
+  if (dragRenderQueued) return;
+  dragRenderQueued = true;
+  requestAnimationFrame(function(){
+    dragRenderQueued = false;
+    if (!drag) return;
+    drawPlan();
+    var selIt = inst(state.selected);
+    if (selIt) document.getElementById('selPos').textContent = posText(selIt);
+  });
+}
+function endDrag(){
+  if (!drag) return;
+  /* رفض الإفلات المتداخل (قيد التداخل بس): لو القطعة الأرضية اتسابت فوق
+     قطعة أرضية تانية، ترجع لمكانها قبل السحب — ده المنع الوحيد أثناء الرسم */
+  if (drag.mode === 'move'){
+    var dit = inst(drag.id);
+    if (dit && cat(dit.base).kind === 'floor'){
+      var placedNow = floorPlacements(), badDrop = false;
+      state.list.forEach(function(o){
+        if (!badDrop && o.uid !== dit.uid && cat(o.base).kind === 'floor' && floorPairOverlap(dit, o, placedNow)) badDrop = true;
+      });
+      if (badDrop){
+        dit.x = drag.ox; dit.y = drag.oy;
+        dit.rot = drag.orot; dit.alignWall = drag.oalign;
+      }
+    }
+  }
+  drag = null;
+  render();
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+
+/* ================= الحوائط ================= */
+function parseWall(str){
+  if (str == null) return null;
+  var v = parseFloat(String(str).replace(',', '.').replace(/[^\d.]/g, ''));
+  if (isNaN(v) || v <= 0) return null;
+  if (v < 30) v = v * 100;           /* رقم صغير = متر */
+  return clamp(Math.round(v), 120, 1200);
+}
+document.querySelectorAll('[data-wall]').forEach(function(inp){
+  var wall = inp.getAttribute('data-wall');
+  function apply(){
+    var cm = parseWall(inp.value);
+    var hint = document.getElementById('p-' + wall);
+    if (cm === null){
+      hint.textContent = 'اكتب رقم زي 3.4 أو 340';
+      hint.classList.add('bad');
+      return;
+    }
+    hint.classList.remove('bad');
+    hint.textContent = '= ' + fmt(cm) + ' سم (' + (cm/100).toFixed(2).replace(/0$/, '') + ' م)';
+    if (state.walls[wall] !== cm){
+      state.walls[wall] = cm;
+      /* القطع المتساوية على حيطة تاخد ميلها الجديد لو المقاس اتغير */
+      state.list.forEach(function(it2){
+        if (cat(it2.base).kind === 'floor' && it2.alignWall) alignToWall(it2, it2.alignWall);
+      });
+      scheduleRender();
+    }
+  }
+  inp.addEventListener('input', apply);
+  inp.addEventListener('change', apply);
+  apply();
+});
+
+/* ================= المرحلة ٢: نموذج الحوائط =================
+   الحوائط بسماكة وارتفاع، والفتحات فراغات حقيقية: الحيطة متقسمة
+   لقطع صلبة حوالين كل فتحة، ونقط السباكة والغاز بارتفاع عن الأرض. */
+function openingsOn(wall){
+  return state.list.filter(function(it){
+    return it.wall === wall && cat(it.base).kind === 'opening';
+  }).sort(function(a, b){ return a.offset - b.offset; });
+}
+function pointsOn(wall){
+  return state.list.filter(function(it){
+    return it.wall === wall && cat(it.base).kind === 'wallpoint';
+  }).sort(function(a, b){ return a.offset - b.offset; });
+}
+/* الأجهزة والوحدات اللي لازقة في حيطة أو قدامها على طولها (٣٠ سم أو أقل):
+   بامتدادها الحقيقي على طول الحيطة — دي اللي بتتنقل للنموذج والتصميم
+   بمقاساتها وأماكنها بالظبط زي ما اتحطت على المخطط */
+function itemsNearWall(wall){
+  var geo = wallGeom(wall);
+  var cc = corners();
+  var cen = {x: (cc.TL.x + cc.TR.x + cc.BR.x + cc.BL.x) / 4, y: (cc.TL.y + cc.TR.y + cc.BR.y + cc.BL.y) / 4};
+  var nx = -geo.dy, ny = geo.dx;
+  var mx = geo.a.x + geo.dx * geo.len / 2, my = geo.a.y + geo.dy * geo.len / 2;
+  if ((cen.x - mx) * nx + (cen.y - my) * ny < 0){ nx = -nx; ny = -ny; }
+  var out = [];
+  state.list.forEach(function(it){
+    if (cat(it.base).kind !== 'floor') return;
+    var cs = cornersAt(it.x + it.w / 2, it.y + it.d / 2, it.w, it.d, it.rot || 0);
+    var t0 = Infinity, t1 = -Infinity, gap = Infinity;
+    cs.forEach(function(p){
+      var t = (p.x - geo.a.x) * geo.dx + (p.y - geo.a.y) * geo.dy;
+      var d = (p.x - geo.a.x) * nx + (p.y - geo.a.y) * ny;
+      if (t < t0) t0 = t;
+      if (t > t1) t1 = t;
+      if (d < gap) gap = d;
+    });
+    if (gap <= 30 && t1 >= 0 && t0 <= geo.len)
+      out.push({it: it, t0: clamp(t0, 0, geo.len), t1: clamp(t1, 0, geo.len), gap: Math.max(0, Math.round(gap))});
+  });
+  return out.sort(function(a, b){ return a.t0 - b.t0; });
+}
+/* القطع الصلبة من الحيطة بعد خصم الفتحات — دي اللي هتتبني فعلًا */
+function wallSegments(wall){
+  var len = wallGeom(wall).len, segs = [], cur = 0;
+  openingsOn(wall).forEach(function(it){
+    var s = clamp(it.offset, 0, len), e = clamp(it.offset + Math.min(it.w, len), 0, len);
+    if (s > cur) segs.push({from: cur, to: s});
+    cur = Math.max(cur, e);
+  });
+  if (cur < len) segs.push({from: cur, to: len});
+  return segs;
+}
+/* بصمة النموذج: أي تغيير فيها يلغي تأكيد قديم */
+function modelFp(){
+  return JSON.stringify({
+    w: state.walls, h: state.wallHeight, t: state.wallThick,
+    l: state.list.map(function(it){
+      return [it.base, it.wall, Math.round(it.offset), Math.round(it.w), Math.round(it.d),
+              Math.round(it.x), Math.round(it.y), it.rot || 0, it.oh, it.sill, it.ph];
+    })
+  });
+}
+function drawElevation(wall, host){
+  var geo = wallGeom(wall), len = geo.len, H = state.wallHeight;
+  var box = document.createElement('div'); box.className = 'elev';
+  var h3 = document.createElement('h3'); h3.textContent = 'واجهة ' + wallName(wall);
+  var near = itemsNearWall(wall);
+  var eh = document.createElement('p'); eh.className = 'eh';
+  eh.textContent = 'الطول الصافي من جوّه ' + fmt(len) + ' سم · الارتفاع ' + fmt(H) + ' سم · السماكة ' + fmt(state.wallThick) + ' سم بتتبني لبرّه — الفتحات فراغات مفتوحة في الحيطة، واللي حواليها هو اللي هيتبني' +
+    (near.length ? ' · والشريط الملوّن تحت خط الأرض هو الأجهزة اللي لازقة في الحيطة دي أو قدامها، مرسومة بامتدادها الحقيقي على طول الحيطة ومقاساتها بالظبط' : '');
+  box.appendChild(h3); box.appendChild(eh);
+  var s = document.createElementNS(NS, 'svg');
+  s.setAttribute('viewBox', '-6 -10 ' + (len + 12) + ' ' + (H + 48 + (near.length ? 16 : 0)));
+  s.setAttribute('font-family', 'Tahoma, Arial, sans-serif');
+  s.setAttribute('role', 'img');
+  s.setAttribute('aria-label', 'واجهة ' + wallName(wall) + ' بالفتحات');
+  box.appendChild(s); host.appendChild(box);
+  var wallC = cssVar('--wall'), bg = cssVar('--bg'),
+      ink = cssVar('--ink'), ink2 = cssVar('--ink2'), teal = cssVar('--teal'),
+      amber = cssVar('--amber'), card = cssVar('--card'), gridC = cssVar('--grid');
+  el('rect', {x:0, y:0, width:len, height:H, fill:gridC, stroke:wallC, 'stroke-width':2}, s);
+  el('line', {x1:-4, y1:H, x2:len + 4, y2:H, stroke:wallC, 'stroke-width':3}, s);
+  openingsOn(wall).forEach(function(it){
+    var ow = Math.min(it.w, Math.max(0, len - it.offset));
+    if (ow <= 0) return;
+    var yTop = H - it.sill - it.oh;
+    el('rect', {x:it.offset, y:yTop, width:ow, height:it.oh, fill:bg, stroke:wallC, 'stroke-width':1.6}, s);
+    if (it.base === 'window'){
+      el('line', {x1:it.offset, y1:yTop + it.oh / 2, x2:it.offset + ow, y2:yTop + it.oh / 2, stroke:wallC, 'stroke-width':1}, s);
+      el('line', {x1:it.offset + ow / 2, y1:yTop, x2:it.offset + ow / 2, y2:yTop + it.oh, stroke:wallC, 'stroke-width':1}, s);
+    }
+    var lbl = dispName(it) + ' ' + fmt(ow) + '×' + fmt(it.oh);
+    if (ow >= 55 && it.oh >= 45)
+      txt(s, it.offset + ow / 2, yTop + it.oh / 2 + 4, lbl, {'text-anchor':'middle','font-size':11,'font-weight':'bold', fill:ink});
+    else
+      txt(s, it.offset + ow / 2, Math.max(12, yTop - 5), lbl, {'text-anchor':'middle','font-size':10.5,'font-weight':'bold', fill:ink});
+    if (it.sill >= 30)
+      txt(s, it.offset + ow / 2, H - it.sill / 2 + 4, 'جلسة ' + fmt(it.sill), {'text-anchor':'middle','font-size':10.5, fill:ink2});
+  });
+  pointsOn(wall).forEach(function(it){
+    var py = H - it.ph;
+    var col = it.base === 'gas' ? amber : teal;
+    el('circle', {cx:it.offset, cy:py, r:6.5, fill:card, stroke:col, 'stroke-width':2.2}, s);
+    el('circle', {cx:it.offset, cy:py, r:2.4, fill:col}, s);
+    txt(s, clamp(it.offset, 34, Math.max(34, len - 34)), Math.max(12, py - 11), dispName(it) + ' · ' + fmt(it.ph) + ' سم', {'text-anchor':'middle','font-size':10.5,'font-weight':'bold', fill:col});
+  });
+  if (near.length){
+    near.forEach(function(n){
+      el('rect', {x: n.t0, y: H + 5, width: Math.max(3, n.t1 - n.t0), height: 13, fill: FILLS[n.it.base] || '#ccd6dd', stroke: wallC, 'stroke-width': 1}, s);
+      if (n.t1 - n.t0 >= 46)
+        txt(s, (n.t0 + n.t1) / 2, H + 15, dispName(n.it) + ' ' + fmt(n.it.w) + '×' + fmt(n.it.d), {'text-anchor':'middle','font-size':9.5,'font-weight':'bold', fill: ink});
+    });
+  }
+  txt(s, len / 2, H + 26 + (near.length ? 16 : 0), fmt(len) + ' سم', {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill:ink2});
+}
+function drawIso(){
+  var s = document.getElementById('isoView');
+  if (!s) return;
+  while (s.firstChild) s.removeChild(s.firstChild);
+  s.setAttribute('font-family', 'Tahoma, Arial, sans-serif');
+  var H = state.wallHeight, c = corners();
+  var wallC = cssVar('--wall'), paper = cssVar('--paper'), ink2 = cssVar('--ink2'),
+      teal = cssVar('--teal'), amber = cssVar('--amber'), card = cssVar('--card');
+  function P(x, y, z){ return {x: (x - y) * 0.866, y: (x + y) * 0.5 - z}; }
+  var quad = [c.TL, c.TR, c.BR, c.BL], all = [];
+  quad.forEach(function(p){ all.push(P(p.x, p.y, 0)); all.push(P(p.x, p.y, H)); });
+  outerQuad(state.wallThick).forEach(function(p){ all.push(P(p.x, p.y, H)); });
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  all.forEach(function(p){
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+    minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  });
+  var pad = 26;
+  s.setAttribute('viewBox', (minX - pad) + ' ' + (minY - pad) + ' ' + (maxX - minX + pad * 2) + ' ' + (maxY - minY + pad * 2 + 8));
+  function ptsStr(pts){ return pts.map(function(p){ return p.x.toFixed(1) + ',' + p.y.toFixed(1); }).join(' '); }
+  el('polygon', {points: ptsStr(quad.map(function(p){ return P(p.x, p.y, 0); })), fill: paper, stroke: wallC, 'stroke-width': 1.4}, s);
+  /* بصمات الأجهزة على الأرضية — نفس المقاس والمكان والميل بتوع المخطط بالظبط */
+  state.list.forEach(function(it){
+    if (cat(it.base).kind !== 'floor') return;
+    var cs = cornersAt(it.x + it.w / 2, it.y + it.d / 2, it.w, it.d, it.rot || 0);
+    el('polygon', {points: ptsStr(cs.map(function(p){ return P(p.x, p.y, 0); })), fill: FILLS[it.base] || '#ccd6dd', opacity: '.55', stroke: wallC, 'stroke-width': 1}, s);
+  });
+  function wallFace(wall){
+    var geo = wallGeom(wall);
+    function wp(t, z){ return P(geo.a.x + geo.dx * t, geo.a.y + geo.dy * t, z); }
+    var o = [wp(0, 0), wp(geo.len, 0), wp(geo.len, H), wp(0, H)];
+    var d = 'M' + o.map(function(p){ return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' L') + ' Z';
+    openingsOn(wall).forEach(function(it){
+      var ow = Math.min(it.w, Math.max(0, geo.len - it.offset));
+      if (ow <= 0) return;
+      var hp = [wp(it.offset, it.sill), wp(it.offset + ow, it.sill), wp(it.offset + ow, it.sill + it.oh), wp(it.offset, it.sill + it.oh)];
+      d += ' M' + hp.map(function(p){ return p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' L') + ' Z';
+    });
+    el('path', {d: d, fill: wallC, opacity: '.26', stroke: wallC, 'stroke-width': 1.6, 'fill-rule': 'evenodd'}, s);
+    pointsOn(wall).forEach(function(it){
+      var p = wp(it.offset, it.ph);
+      el('circle', {cx: p.x, cy: p.y, r: 5, fill: card, stroke: it.base === 'gas' ? amber : teal, 'stroke-width': 2}, s);
+    });
+  }
+  ['top', 'left', 'right', 'bottom'].forEach(wallFace);
+  var topPts = quad.map(function(p){ return P(p.x, p.y, H); });
+  var topOut = outerQuad(state.wallThick).map(function(p){ return P(p.x, p.y, H); });
+  el('polygon', {points: ptsStr(topOut), fill: wallC, opacity: '.45', stroke: wallC, 'stroke-width': 1.2, 'stroke-linejoin': 'round'}, s);
+  el('polygon', {points: ptsStr(topPts), fill: 'none', stroke: wallC, 'stroke-width': 1.6, 'stroke-linejoin': 'round'}, s);
+  txt(s, (minX + maxX) / 2, maxY + 22, 'الارتفاع ' + fmt(H) + ' سم · السماكة ' + fmt(state.wallThick) + ' سم بتتبني لبرّه — الصافي من جوّه زي ما هو', {'text-anchor': 'middle', 'font-size': 13, 'font-weight': 'bold', fill: ink2});
+}
+/* نموذج الحوائط بيتبني بضغطة زر بس — مش مع كل تعديل. بناء ٤ واجهات +
+   أيزومتري + قايمة تأكيد مع كل ضغطة كان بيخنق الصفحة على الموبايل،
+   فدلوقتي التعديلات بتعمل علامة «النموذج قديم» بس لحد ما تدوس تحديث */
+function updateWmGate(){
+  var gate = document.getElementById('wmGate'), msg = document.getElementById('wmGateMsg'),
+      btn = document.getElementById('buildModelBtn'), body = document.getElementById('wmBody');
+  if (!gate || !msg || !btn || !body) return;
+  if (state.builtFp === null){
+    body.hidden = true;
+    gate.classList.remove('stale');
+    msg.textContent = 'النموذج لسه ما اتبناش — دوس الزرار وهيتبني من المخطط الحالي: الحوائط بالسماكة والارتفاع، والفتحات فراغات حقيقية، والأجهزة بمقاساتها وأماكنها بالظبط.';
+    btn.textContent = 'ابنِ نموذج الحوائط';
+    return;
+  }
+  body.hidden = false;
+  var fresh = state.builtFp === modelFp();
+  gate.classList.toggle('stale', !fresh);
+  if (fresh){
+    msg.textContent = 'النموذج اللي تحت مبني على آخر نسخة من المخطط ✓ — لو عدّلت حاجة فوق هنقولك إنه محتاج تحديث.';
+    btn.textContent = 'إعادة بناء النموذج';
+  } else {
+    msg.textContent = 'المخطط اتغيّر بعد آخر بناء — النموذج اللي تحت بقى قديم ومش مطابق للمخطط. حدّثه قبل ما تأكّد أو تبني عليه تصميم.';
+    btn.textContent = 'حدّث نموذج الحوائط';
+    /* التأكيد على نموذج قديم ملوش معنى — اقفله لحد التحديث */
+    var st = document.getElementById('confirmStatus'), cb = document.getElementById('confirmBtn'),
+        box = document.getElementById('confirmBox');
+    if (box) box.classList.remove('done');
+    if (st){ st.className = 'confirm-status wait'; st.textContent = 'النموذج اللي تحت قديم — حدّثه الأول وبعدين راجع وأكّد'; }
+    if (cb){ cb.disabled = true; cb.textContent = 'حدّث النموذج الأول'; }
+  }
+}
+document.getElementById('buildModelBtn').addEventListener('click', function(){
+  renderWallModel();
+  var body = document.getElementById('wmBody');
+  if (body && !body.hidden) body.scrollIntoView({block: 'nearest'});
+});
+function renderWallModel(){
+  var grid = document.getElementById('elevGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  ['top', 'bottom', 'right', 'left'].forEach(function(wall){ drawElevation(wall, grid); });
+  drawIso();
+  var ul = document.getElementById('confirmList');
+  ul.innerHTML = '';
+  var H = state.wallHeight;
+  ['top', 'bottom', 'right', 'left'].forEach(function(wall){
+    var geo = wallGeom(wall), len = geo.len, ops = openingsOn(wall);
+    var net = len * H;
+    ops.forEach(function(it){ net -= Math.min(it.w, len) * it.oh; });
+    var li = document.createElement('li');
+    li.className = 'wall-line';
+    li.innerHTML = wallName(wall) + ': طول صافي من جوّه <b>' + fmt(len) + '</b> سم · ارتفاع <b>' + fmt(H) + '</b> · سماكة <b>' + fmt(state.wallThick) + '</b> سم لبرّه · صافي مساحة وش الحيطة من جوّه بعد الفتحات <b>' + (net / 10000).toFixed(2) + '</b> م²';
+    ul.appendChild(li);
+    ops.forEach(function(it){
+      var s2 = document.createElement('li');
+      s2.className = 'sub-line';
+      s2.textContent = '— ' + dispName(it) + ': فراغ حقيقي في الحيطة، عرض ' + fmt(Math.min(it.w, len)) + ' × ارتفاع ' + fmt(it.oh) + ' سم، على بعد ' + fmt(it.offset) + ' سم من الزاوية' + (it.sill ? '، والجلسة ' + fmt(it.sill) + ' سم عن الأرض' : '، بيبدأ من الأرض مباشرة');
+      ul.appendChild(s2);
+    });
+    pointsOn(wall).forEach(function(it){
+      var s3 = document.createElement('li');
+      s3.className = 'sub-line';
+      s3.textContent = '— ' + dispName(it) + ': نقطة على الحيطة على بعد ' + fmt(it.offset) + ' سم من الزاوية، ارتفاعها ' + fmt(it.ph) + ' سم عن الأرض';
+      ul.appendChild(s3);
+    });
+    itemsNearWall(wall).forEach(function(n){
+      var s5 = document.createElement('li');
+      s5.className = 'sub-line';
+      s5.textContent = '— ' + dispName(n.it) + ' ' + fmt(n.it.w) + '×' + fmt(n.it.d) + ' سم: ' +
+        (n.gap <= 2 ? 'لازق في الحيطة' : 'قدام الحيطة على بعد ' + n.gap + ' سم منها') +
+        '، واخد على طولها من ' + fmt(n.t0) + ' لـ ' + fmt(n.t1) + ' سم — هيتنقل للتصميم بنفس المقاس والمكان بالظبط';
+      ul.appendChild(s5);
+    });
+    var s4 = document.createElement('li');
+    s4.className = 'sub-line';
+    if (!ops.length) s4.textContent = '— حيطة مصمتة بالكامل من غير فتحات (' + fmt(len) + ' سم)';
+    else {
+      var segs = wallSegments(wall);
+      s4.textContent = segs.length
+        ? '— قطع الحيطة الصلبة اللي هتتبني: ' + segs.map(function(sg){ return 'من ' + fmt(sg.from) + ' لـ ' + fmt(sg.to) + ' (' + fmt(sg.to - sg.from) + ' سم)'; }).join(' · ')
+        : '— مفيش قطع صلبة — الحيطة مفتوحة بالكامل';
+    }
+    ul.appendChild(s4);
+  });
+  var tot = document.createElement('li');
+  tot.className = 'wall-line';
+  tot.innerHTML = 'الإجمالي: <b>' + state.list.filter(function(it){ return cat(it.base).kind === 'opening'; }).length + '</b> فتحات و<b>' + state.list.filter(function(it){ return cat(it.base).kind === 'wallpoint'; }).length + '</b> نقط سباكة/غاز على ٤ حوائط بارتفاع <b>' + fmt(H) + '</b> سم وسماكة <b>' + fmt(state.wallThick) + '</b> سم — وكل الأطوال اللي فوق صافية ومتاخدة من جوّه الحيطة، والسماكة بتتبني لبرّه · و<b>' + state.list.filter(function(it){ return cat(it.base).kind === 'floor'; }).length + '</b> جهاز ووحدة على المخطط داخلين في النموذج بمقاساتهم وأماكنهم بالظبط';
+  ul.appendChild(tot);
+  var fp = modelFp();
+  var done = state.confirmedFp !== null && state.confirmedFp === fp;
+  document.getElementById('confirmBox').classList.toggle('done', done);
+  var st = document.getElementById('confirmStatus'), btn = document.getElementById('confirmBtn');
+  if (done){
+    st.className = 'confirm-status ok';
+    st.textContent = '✓ تم تأكيد نموذج الحوائط — جاهز يتبني عليه تصميم المرحلة ٣';
+    btn.disabled = true;
+    btn.textContent = 'النموذج مؤكد ✓';
+  } else {
+    st.className = 'confirm-status wait';
+    st.textContent = state.confirmedFp !== null ? 'اتعمل تعديل بعد التأكيد — راجع وأكّد من جديد' : 'لسه محتاج مراجعة وتأكيد';
+    btn.disabled = false;
+    btn.textContent = 'أكّد نموذج الحوائط';
+  }
+  var hIn = document.getElementById('inWallHeight');
+  if (document.activeElement !== hIn) hIn.value = fmt(state.wallHeight);
+  var tIn = document.getElementById('inWallThick');
+  if (document.activeElement !== tIn) tIn.value = fmt(state.wallThick);
+  /* البناء ده بقى هو النسخة الحالية — أي تعديل بعده هيعلّم البوابة «قديم» */
+  state.builtFp = fp;
+  updateWmGate();
+  syncAiSection();
+}
+document.getElementById('confirmBtn').addEventListener('click', function(){
+  state.confirmedFp = modelFp();
+  renderWallModel();
+});
+
+/* ================= أسئلة قبل الـ AI =================
+   القسم بيظهر بعد تأكيد نموذج الحوائط. الإجابات بتفضل في حالة الصفحة
+   حتى لو المخطط اتعدّل بعد التأكيد — اللي بيروح بس هي حالة «جاهز
+   للبعت للـ AI» لحد ما النموذج يتحدّث ويتأكد من جديد. مفيش أي بعت
+   بيحصل هنا — دي أسئلة تحضيرية بس. */
+function aiReady(){
+  return state.confirmedFp !== null && state.confirmedFp === modelFp();
+}
+function syncAiSection(){
+  var sec = document.getElementById('aiqSection');
+  if (!sec) return;
+  sec.hidden = state.confirmedFp === null;
+  document.querySelectorAll('[data-aiq]').forEach(function(b){
+    var k = b.getAttribute('data-aiq'), v = b.getAttribute('data-val'), on;
+    if (k === 'mode') on = state.aiMode === v;
+    else if (k === 'walls') on = state.aiWalls === parseInt(v, 10);
+    else on = (state.aiUpper ? 'yes' : 'no') === v;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  var box = document.getElementById('aiqReady'), badge = document.getElementById('aiqReadyBadge'),
+      sum = document.getElementById('aiqReadySum');
+  if (!box || !badge || !sum) return;
+  if (aiReady()){
+    box.classList.add('ok');
+    badge.textContent = '✓ جاهز للبعت للـ AI';
+    sum.textContent = (state.aiMode === 'asis'
+        ? 'التصميم زي ما هو بالظبط'
+        : 'الـ AI يظبط التصميم حسب القواعد الهندسية — الصرف والغاز ثابتين')
+      + ' · المطبخ على ' + (state.aiWalls === 1 ? 'حيطة واحدة' : state.aiWalls === 2 ? 'حيطتين' : '٣ حوائط')
+      + ' · ' + (state.aiUpper ? 'في علب تخزين علوية' : 'من غير علب تخزين علوية');
+  } else {
+    box.classList.remove('ok');
+    badge.textContent = 'النموذج اتعدّل بعد التأكيد';
+    sum.textContent = 'حدّث نموذج الحوائط وأكّده من جديد عشان ترجع حالة «جاهز للبعت للـ AI» — إجاباتك على السؤالين محفوظة زي ما هي.';
+  }
+  /* زرار البرومبت بيظهر بس في حالة «جاهز للبعت للـ AI» — ولو البيانات
+     اتغيّرت وهي لسه جاهزة، النص اللي ظاهر بيتولّد من جديد تلقائيًا
+     عشان ما يتنسخش برومبت قديم */
+  var pWrap = document.getElementById('aiqPrompt');
+  if (pWrap){
+    var ready = aiReady();
+    pWrap.hidden = !ready;
+    var out = document.getElementById('promptOut');
+    if (out){
+      if (!ready){
+        out.hidden = true;
+        hidePlanWarnings();
+      } else if (!out.hidden){
+        /* التوليد التلقائي بيعدّي على نفس بوابة التحقق: لو الرسم بقى
+           فيه مخالفة، البرومبت الظاهر يختفي ويظهر صندوق التحذير بدلًا منه */
+        var errs = validatePlan(state);
+        if (errs.length){
+          out.hidden = true;
+          showPlanWarnings(errs);
+        } else {
+          hidePlanWarnings();
+          var ta = document.getElementById('promptText');
+          if (ta) ta.value = buildPrompt();
+        }
+      } else {
+        /* صندوق التحذير ظاهر والبرومبت مخفي: حدّث القايمة مع كل تعديل،
+           واخفي الصندوق لوحدك أول ما الرسم يتصلّح */
+        var warnBox = document.getElementById('planWarn');
+        if (warnBox && !warnBox.hidden){
+          var errs2 = validatePlan(state);
+          if (errs2.length) showPlanWarnings(errs2);
+          else hidePlanWarnings();
+        }
+      }
+    }
+    /* لينك الفيجوالايزر الظاهر بيتصرف زي البرومبت بالظبط: بيتحدّث مع أي
+       تعديل في البيانات، وبيختفي لو الجاهزية راحت أو البوابة قفلت —
+       عشان ما يفضلش لينك قديم معروض بعد ما المخطط اتغيّر */
+    var vOut = document.getElementById('vizLinkOut');
+    if (vOut && !vOut.hidden){
+      if (!ready || validatePlan(state).length) hideVizLink();
+      else showVizLink(buildVisualizerLink());
+    }
+  }
+}
+document.querySelectorAll('[data-aiq]').forEach(function(b){
+  b.addEventListener('click', function(){
+    var k = b.getAttribute('data-aiq'), v = b.getAttribute('data-val');
+    if (k === 'mode') state.aiMode = v;
+    else if (k === 'walls') state.aiWalls = parseInt(v, 10);
+    else state.aiUpper = v === 'yes';
+    syncAiSection();
+  });
+});
+
+/* ===== نصوص v10 الثابتة — منقولة من قالب v10 المعتمد
+   (custom-skills/kitchen-design-hybrid/prompt-v10.md): البنية الثلاثية
+   من ورقة Text-to-Layout — (١) برومبت مختصر بأسلوب Fig. 2 (9 سطور)،
+   (٢) مواصفة موسّعة بأسلوب Table 1 (جدول: letters, room, openings,
+   fixed_points, floor_items, rules, design, moves, cabinetPlan,
+   designNotes, self_check, output)، (٣) برومبت كامل بأسلوب Fig. 3.
+   الـ placeholders ({{W}} و{{H}} و{{WALL_LENGTHS}} و{{CEILING}}
+   و{{KITCHEN_WALL_LETTERS}} و{{MOVES_ROW}}) بتتملأ في buildPrompt()
+   من بيانات المخطط الحي. صف moves ليه ٣ نسخ حسب الوضع
+   (exact / adjust / adjust+جزيرة). تعليمة «Send the JSON as built»
+   (S3/S7c بتاعة v9) محذوفة زي ما v10 بيقول — وبدلها قاعدة R12:
+   لو قاعدة فشلت، الموديل ميغيّرش الـ JSON عشان يفبرك مطابقة؛
+   التطبيق هو اللي بيفحص. ===== */
+var V10_MOVES_EXACT = "M (exact mode — transcribe, don't design): move nothing. Every appliance stays exactly at its input position: same wall, same offset_cm, translated only as pm=\"left\" and pd = the same number; the island, if any, stays exactly at its input islX/islY. Your job is to translate the plan into the complete form state and choose cabinet types, corners, uppers and storage only. Record in designNotes that positions were copied exactly and nothing was moved. Any rule that cannot be met without moving stays unmet in the JSON — do NOT change the JSON to fake compliance (R12); the app checks the rules itself on restore.";
+var V10_MOVES_ADJUST = "M (adjust mode — design, don't transcribe): look for moves — a floor appliance moved on its own wall only, along the wall only, by at most 20 cm, no wall change, no depth move — that make a real, measurable improvement: closer to its fixed point, a better work triangle, a wider landing, a dishwasher closer to the sink. Make every move that genuinely helps, and record each one in designNotes with the before→after numbers and the reason. Do NOT move anything that does not improve a real number. If no move within 20 cm improves anything, move nothing and write that in designNotes. Do not move the sink or stove in a way that raises its distance from its fixed point above 60 cm if it was ≤60 to begin with. Verify every move before applying it: recompute the affected rules with actual numbers (fit, overlap spans, triangle, landing, fixed-point distance) — a move is real only if a number gets better and no hard rule gets worse (S5).";
+var V10_MOVES_ADJUST_ISLAND = "M (adjust mode — design, don't transcribe): look for moves — a floor appliance moved on its own wall only, along the wall only, by at most 20 cm, no wall change, no depth move; the island moved by at most 20 cm in any direction — that make a real, measurable improvement: closer to its fixed point, a better work triangle, a wider landing, a better-balanced island, a dishwasher closer to the sink. Make every move that genuinely helps, and record each one in designNotes with the before→after numbers and the reason. Do NOT move anything that does not improve a real number. If no move within 20 cm improves anything, move nothing and write that in designNotes. Do not move the sink or stove in a way that raises its distance from its fixed point above 60 cm if it was ≤60 to begin with. Verify every move before applying it: recompute the affected rules with actual numbers (fit, overlap spans, triangle, landing, fixed-point distance) — a move is real only if a number gets better and no hard rule gets worse (S5).";
+var V10_TEMPLATE = "Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the paper's prompt in its published three-layer shape (concise prompt, Fig. 2; expanded specification, Table 1; full prompt, Fig. 3), applied to this kitchen. The JSON contract is unchanged from v9: same fields, pm=\"left\", k=\"c\"/\"v\", same rules R1–R17, same designNotes + cabinetPlan keys. Reply with one JSON block — and nothing else.\n\n## 1. Concise prompt (paper Fig. 2 style)\n\n 1   Generate JSON for a kitchen design in a room {{W}} x {{H}} cm.\n 2   Walls: kitchen walls (plan) {{KITCHEN_WALL_LETTERS}}; lengths {{WALL_LENGTHS}} cm.\n 3   Openings: doors, windows, balcony doors — keep every span exactly as given.\n 4   Fixed points: plumbing and gas are coordinates on a wall; they never move.\n 5   Appliances by wall: sink, stove, fridge, dishwasher, tall unit, freezer — positions are offsets from the wall start, in cm.\n 6   Cabinets: tile every kitchen wall with base cabinets — no gaps, no overlaps; a cabinet door is at most 60 cm wide.\n 7   Design: in adjust mode, move an appliance on its own wall by at most 20 cm only if a real number improves (closer to its fixed point, better triangle, wider landing); record every move with before→after numbers.\n 8   Use centre positions: centre = offset + width / 2, in cm; no overlaps, no blocked door, balcony path clear.\n 9   Output a clean JSON object only — no text, no explanations, no markdown outside the JSON block.\n\n## 2. Expanded specification (paper Table 1 style)\n\n| Directive | Expanded instruction given to the model |\n|---|---|\n| letters | Input data uses plan letters: A=top, B=right, C=bottom, D=left. The JSON output uses visualizer letters: A=bottom, B=right, C=top, D=left. Translation: plan A → visualizer C, plan B → visualizer B, plan C → visualizer A, plan D → visualizer D. Offset: offset_cm in the input always translates to pm=\"left\" and pd=the same number on the corresponding visualizer wall. Right/left facing a wall from inside the room: right = the end shared with the previous wall in the order A→B→C→D→A, left = the end shared with the next wall. The mode field in the JSON is always \"auto\" — the exact/adjust mode in the data is an instruction to you, not the value of this field. |\n| room | Walls are {{WALL_LENGTHS}} cm; ceiling {{CEILING}} cm. Every kitchen wall must have its length + kitchen=yes + at least one element, otherwise export is blocked (R1). Fit (R2): the sum of fixed elements + corner reservations ≤ the wall length, on every wall. Corner reservations: blind 120 cm, diagonal 95 cm per wall, carousel 120 cm, rukna = leg1+leg2−60. One wall owns each corner — C owns NW, B owns NE, A owns SE, D owns SW. |\n| openings | Return every opening with open/open2 + openW + openDist + openDir \"left\" + hinge copied verbatim from the input. openDist = the input offset_cm (the same number), on all four walls. An input {\"type\":\"door\"} is open \"entry\", a balcony door is open \"balcony\" — never \"door\" for an entrance (R17). openDir is never \"\". A door or balcony span is a segment of type \"opening\" in cabinetPlan — never cabinets. |\n| fixed_points | Plumbing belongs to the sink, gas to the stove. The distance between an appliance and its point = the horizontal difference on the same wall between the appliance's centre and the point's coordinate, absolute value. ≤60 cm is acceptable with a flexible connector; >60 cm stays as it is — do not move the appliance to chase the point. Fixed points never move and their position is never recalculated (F). The sink and stove must always carry real pm/pd — \"auto\" is forbidden for them. |\n| floor_items | Return the complete form state. Copy every width, depth, height, wall length and opening width from the input data exactly as given — not even a quarter of a centimetre of change, and no rounding to a nearby 'standard' size (S6). Fridge/freezer dep = the input depth. All text values in fields are strings (even numbers: \"300\"); checkbox values are booleans (true/false). k=\"v\" carries a string value, k=\"c\" carries a boolean; the four general booleans inHoodUpper, inColor2On, islOn and penOn always use k=\"c\". Send only the known fields — do not invent new field ids (O, S2). savedAt must always be exactly \"1970-01-01T00:00:00.000Z\" (S4). |\n| rules | R3: no dead space without a reason — a remainder under 15 cm is usually absorbed into the nearest flexible unit, but if taking a few centimetres from a neighbour creates a useful narrow unit (a spice pull-out beside the stove, a tray divider beside the sink), do that instead and say why in designNotes. R4: a single cabinet door ≤60 cm wide — wider ones split into two doors; export allows at most 4 doors. R5: height budget base 90 + gap 60 + upper 70 + storage 55 + cornice 15 = 290 ≤ ceiling 300; storage absorbs first. R6: there is never a fridge housing — the app records the fridge's place, size and type and exports only the cabinets above it. R7: aisle ≥107 cm (one cook); work triangle each side 122–274 cm, total ≤792 cm; distances are Euclidean between the centres of sink–stove–fridge at floor level. R8: landing zones — sink 61+46 cm, stove 30+38 cm, fridge 38 cm on the handle side; the dishwasher sits next to the sink, on the same wall, ≤91 cm from the sink's edge. R9: island 180×98 cm, no upper cabinets above it; if there is an island, check the aisle on all four sides, each ≥91 cm. R10: hood clearance by fuel — gas 75 cm, electric 65 cm. R11: keep the balcony path clear (≥91 cm), and keep the entry-door landing clear. R12: after building the JSON, check R1–R11 against it internally (silently): if a rule fails, do NOT change the JSON to fake compliance — the app checks the rules itself on restore. Priority in a conflict (P): (1) staying inside the room, no overlap, no blocked door; (2) fixed points stay put; (3) user data; (4) engineering rules. |\n| design | D1: store things where you use them — spices and oils in a narrow unit or drawers right next to the stove; cutlery and dishes in drawers next to the sink and the dishwasher; pots in deep drawers next to the stove; the trash pull-out next to the sink. D2: the cook moves sink → prep → stove; keep that order along the run(s), and keep a clear prep stretch of at least 91 cm beside the sink. D6: no dead space without a reason — every remainder gets a job (a narrow pull-out, a tray divider, wider drawers) or is absorbed into the nearest flexible unit; say which, and why, in designNotes. D7: the fridge belongs where the cook and the household can reach it without crossing the work zone. D9: hood by fuel; the upper cabinet above the sink holds the dish rack. Principles are guidance — the hard constraints above are the law (D10). |\n| moves | {{MOVES_ROW}} |\n| cabinetPlan | One entry per kitchen wall (visualizer letters): {\"wall\": \"C\", \"segments\": [{\"start\": 0, \"width\": 60, \"type\": \"drawers\", \"hinge\": \"none\", \"handle\": \"top\", \"note\": \"\"}]}. Segments tile the wall from 0 to its length in order, with no gaps and no overlaps; a door or balcony span is a segment of type \"opening\"; a corner reservation is a segment of type \"corner\". Every fixed element is covered by a segment of the matching type at its exact span (sink→\"sinkBase\", stove→\"hobBase\", dishwasher→\"dishwasher\", fridge→\"fridgeSpace\", freezer→\"freezerSpace\", oven→\"ovenUnit\", tall unit→\"tallUnit\"). Types: \"sinkBase\", \"hobBase\", \"drawers\", \"doors\", \"tallUnit\", \"ovenUnit\", \"dishwasher\", \"fridgeSpace\", \"freezerSpace\", \"corner\", \"openShelf\", \"pullOut\", \"opening\". A \"doors\" segment is at most 60 cm wide and always has hinge \"left\" or \"right\" (the side the door hangs on — away from the nearest corner) and handle \"side\"; \"drawers\" have hinge \"none\" and handle \"top\"; every other type has hinge \"none\" and handle \"none\" unless its note says otherwise. (S9) |\n| designNotes | An array of short English strings (each ≤140 characters), at least one entry, one entry per move (with before→after numbers) and one per non-obvious choice (cabinet type, corner choice, remainder use, island position). |\n| self_check | Do these silently, in order, before sending (S1–S9): re-read your JSON block — every brace/bracket must close, no duplicated keys; go through the \"Required fields\" list line by line and confirm every listed value appears exactly as written, and every field id in your JSON is in the required list; compute triangle sides as Euclidean distances between centres from coordinates (plan frame: origin = room's top-left corner, x right, y down; wall A: (offset+width/2, depth/2); wall B: (W−depth/2, offset+width/2); wall C: (W−(offset+width/2), H−depth/2); wall D: (depth/2, H−(offset+width/2))) — never estimate; compute landing gaps from edges: gap = (pd of the next item) − (pd + width of this item); a failing number never justifies changing the JSON; the reply contains only the JSON block. |\n| output | One ```json block only, and no other text. It contains the complete form state in the format below — with no text inside the JSON itself, no SVG, and no Markdown outside it. \"designNotes\" and \"cabinetPlan\" are TOP-LEVEL keys, not field ids — do not put them inside \"fields\", and do not drop them. (O, S8) |\n\n## 3. Full prompt (paper Fig. 3 style)\n\n 1   Generate a JSON object representing a kitchen design for a room {{W}} cm wide (x-axis: 0 to {{W}}) and {{H}} cm deep (y-axis: 0 to {{H}}). The output must be a JSON object with the top-level keys \"fields\", \"designNotes\" and \"cabinetPlan\" (plus the fixed header keys in the format below).\n 2\n 3\n 4   room: Provide the room as walls {{WALL_LENGTHS}} cm with ceiling {{CEILING}} cm. The kitchen walls are (plan) {{KITCHEN_WALL_LETTERS}}. Every kitchen wall carries its length, kitchen=yes, and at least one element.\n 5\n 6\n 7   openings: List each opening with its type, wall, offset and width exactly as given in the data. Place an \"entry\" for the room's entrance door and \"balcony\" for a balcony door, with openDir \"left\" and openDist = the input offset_cm. A door or balcony span is an \"opening\" segment in cabinetPlan, never cabinets.\n 8\n 9\n10   fixed_points: The plumbing point belongs to the sink and the gas point to the stove. Both are coordinates on a wall; they never move. The distance from an appliance to its point is the absolute horizontal difference between the appliance's centre and the point's coordinate on the same wall; ≤60 cm is acceptable.\n11\n12\n13   appliances: For each floor item, give its wall (visualizer letters), pm \"left\" and pd = its offset_cm, with width, depth and height copied exactly from the data. The centre of any appliance = offset_cm + width_cm / 2. In adjust mode you may move an appliance on its own wall by at most 20 cm, only if a real number improves, and record it in designNotes with before→after numbers.\n14\n15\n16   cabinets: For each kitchen wall, tile the wall with base-cabinet segments from 0 to its length — no gaps, no overlaps. Every fixed element is covered by a segment of the matching type at its exact span. A cabinet door is at most 60 cm wide; wider runs split. Put spices beside the stove, cutlery beside the sink, and the trash pull-out beside the sink.\n17\n18\n19   designNotes: One short English string per move (with before→after numbers) and per non-obvious choice; each at most 140 characters.\n20\n21\n22   Assume standard appliance dimensions from the data and ensure no overlaps with walls, doors, or other appliances. All components must lie within the defined room boundaries. Dimensions are sacred: copy every width, depth and height exactly — never change a dimension to satisfy a rule.\n23\n24\n25   Note: Avoid unnecessary text or metadata. Output should be a clean JSON object only.";
+/* مثال cabinetPlan المصحّح بتاع v10: كل segment ≤60 سم (المثال القديم
+   بتاع v9 كان فيه doors ٧٠/٧٦ سم وdrawers ١٣٩ سم) */
+var V10_CABINET_EXAMPLE = [{"wall": "C", "segments": [{"start": 0, "width": 40, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 40, "width": 75, "type": "fridgeSpace", "hinge": "none", "handle": "none", "note": ""}, {"start": 115, "width": 35, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 150, "width": 35, "type": "doors", "hinge": "right", "handle": "side", "note": ""}, {"start": 185, "width": 60, "type": "hobBase", "hinge": "none", "handle": "none", "note": ""}, {"start": 245, "width": 38, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 283, "width": 38, "type": "doors", "hinge": "right", "handle": "side", "note": ""}, {"start": 321, "width": 60, "type": "sinkBase", "hinge": "none", "handle": "none", "note": ""}, {"start": 381, "width": 46, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}, {"start": 427, "width": 46, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}, {"start": 473, "width": 47, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}]}];
+/* ================= توليد البرومبت — قالب v10 =================
+   البرومبت بقى قالب v10 المعتمد (البنية الثلاثية فوق)، وكتلة بيانات
+   المطبخ + المهمة + الحقول المطلوبة + صيغة المخرج بتتولّد من بيانات
+   المخطط الحي. إصلاحات العقد محفوظة: كل offset بيترجم pm="left"
+   وpd بنفس الرقم، باب الدخول open "entry" والبلكونة "balcony"
+   وopenDir دايمًا "left"، والـ booleans الأربعة k="c"، وsavedAt
+   ثابت "1970-01-01T00:00:00.000Z"، وعمق التلاجة depFridge من الدخل،
+   والمخرج كتلة ```json واحدة بس من غير أي نص. الزرار بيولّد وينسخ
+   بس — مفيش بعت. */
+var PLAN_OF_WALL = {top: 'A', right: 'B', bottom: 'C', left: 'D'};
+var VIZ_OF_PLAN = {A: 'C', B: 'B', C: 'A', D: 'D'};
+var V8_TYPE = {fridge: 'fridge', freezer: 'freezer', sink: 'sink', stove: 'stove',
+  dishwasher: 'dishwasher', oven: 'tall_oven_unit', cabinet: 'tall_unit',
+  washer: 'washer', island: 'island', table: 'table'};
+var V8_HEIGHT = {fridge: 190, freezer: 190, sink: 90, stove: 90, dishwasher: 85,
+  washer: 85, tall_oven_unit: 210, tall_unit: 210, island: 90, table: 75};
+var V8_ELEM = {fridge: {chk: 'fridge', cap: 'Fridge'}, freezer: {chk: 'freezer', cap: 'Freezer'},
+  sink: {chk: 'sink', cap: 'Sink'}, stove: {chk: 'stove', cap: 'Stove'},
+  dishwasher: {chk: 'dish', cap: 'Dish'}, tall_unit: {chk: 'appl', cap: 'Appl'},
+  tall_oven_unit: {chk: 'oven', cap: 'Oven'}};
+
+/* الـ offset في المخطط بيتقاس من بداية الحيطة باتجاه رسمها؛ حروف الخطة
+   في v8 بتتقاس باتجاه عقارب الساعة من ركن الشمال-فوق — فحيطتين بس
+   (اللي تحت C والشمال D) اتجاههم معكوس وبيتحوّلوا من آخر الحيطة */
+function planOffsetOf(wall, off, wdt){
+  var len = wallGeom(wall).len;
+  if (wall === 'bottom' || wall === 'left') return Math.round(len - off - (wdt || 0));
+  return Math.round(off);
+}
+/* مكان كل جهاز أرضي على أقرب حيطة ليه (٣٠ سم أو أقل): الحيطة بحرف
+   الخطة، والـ offset بصيغة v8، والعرض على طول الحيطة والعمق عمودي */
+function floorPlacements(){
+  var out = {};
+  ['top', 'right', 'bottom', 'left'].forEach(function(wall){
+    var geo = wallGeom(wall), cc = corners();
+    var cen = {x: (cc.TL.x + cc.TR.x + cc.BR.x + cc.BL.x) / 4, y: (cc.TL.y + cc.TR.y + cc.BR.y + cc.BL.y) / 4};
+    var nx = -geo.dy, ny = geo.dx;
+    var mx = geo.a.x + geo.dx * geo.len / 2, my = geo.a.y + geo.dy * geo.len / 2;
+    if ((cen.x - mx) * nx + (cen.y - my) * ny < 0){ nx = -nx; ny = -ny; }
+    state.list.forEach(function(it){
+      if (cat(it.base).kind !== 'floor' || it.base === 'island') return;
+      var cs = cornersAt(it.x + it.w / 2, it.y + it.d / 2, it.w, it.d, it.rot || 0);
+      var t0 = Infinity, t1 = -Infinity, gap = Infinity, n1 = -Infinity;
+      cs.forEach(function(p){
+        var t = (p.x - geo.a.x) * geo.dx + (p.y - geo.a.y) * geo.dy;
+        var d = (p.x - geo.a.x) * nx + (p.y - geo.a.y) * ny;
+        if (t < t0) t0 = t;
+        if (t > t1) t1 = t;
+        if (d < gap) gap = d;
+        if (d > n1) n1 = d;
+      });
+      if (gap > 30 || t1 < 0 || t0 > geo.len) return;
+      var effGap = gap - (it.alignWall === wall ? 0.5 : 0);
+      var prev = out[it.uid];
+      if (prev && prev.effGap <= effGap) return;
+      out[it.uid] = {wall: wall, plan: PLAN_OF_WALL[wall],
+        offset: planOffsetOf(wall, t0, t1 - t0),
+        along: Math.round(t1 - t0), depth: Math.round(n1 - gap),
+        gap: Math.round(gap), effGap: effGap};
+    });
+  });
+  return out;
+}
+
+/* كائن بيانات المطبخ الواحد — مصدر الحقيقة الوحيد: بيتبني مرة واحدة هنا
+   وبيتستخدم في buildPrompt() (برومبت v10) وفي buildVisualizerLink()
+   (لينك الفيجوالايزر)، فالاتنين دايمًا على نفس البيانات بالظبط */
+function buildKitchenCore(){
+  var w = state.walls, H = Math.round(state.wallHeight);
+  var exact = state.aiMode === 'asis';
+  var placements = floorPlacements();
+  var islandIt = null;
+  state.list.forEach(function(it){ if (it.base === 'island' && !islandIt) islandIt = it; });
+
+  /* ----- كتلة بيانات المطبخ (نفس شكل JSON برومبتات v8) ----- */
+  var area = ((w.top + w.bottom) / 2) * ((w.left + w.right) / 2) / 10000;
+  var notes;
+  if (w.top === w.bottom && w.left === w.right)
+    notes = 'مستطيل منتظم، لا شطرات';
+  else {
+    var cc = corners();
+    notes = 'شطرات: الأركان الداخلية NW(0,0) وNE(' + Math.round(cc.TR.x) + ',0) وSE(' +
+      Math.round(cc.BR.x) + ',' + Math.round(cc.BR.y) + ') وSW(0,' + Math.round(cc.BL.y) +
+      ') — الـ offset على الحيطة المائلة يُقاس على طول الحيطة نفسها، والاحتواء يُختبر داخل هذا الرباعي';
+  }
+  var data = {};
+  data.room = {walls_cm: {A: Math.round(w.top), B: Math.round(w.right), C: Math.round(w.bottom), D: Math.round(w.left)},
+    wall_thickness_cm: Math.round(state.wallThick), height_cm: H,
+    net_area_m2: Math.round(area * 100) / 100, notes: notes};
+  var OPEN_TYPE = {door: 'door', balcony: 'balcony_door', window: 'window'};
+  data.openings = state.list.filter(function(it){
+    return cat(it.base).kind === 'opening';
+  }).sort(function(a, b){
+    return (PLAN_OF_WALL[a.wall] < PLAN_OF_WALL[b.wall] ? -1 : 1) || (a.offset - b.offset);
+  }).map(function(it){
+    return {type: OPEN_TYPE[it.base] || it.base, wall: PLAN_OF_WALL[it.wall],
+      offset_cm: planOffsetOf(it.wall, it.offset, it.w), width_cm: Math.round(it.w),
+      height_cm: Math.round(it.oh), sill_cm: Math.round(it.sill)};
+  });
+  data.fixed_points = state.list.filter(function(it){
+    return cat(it.base).kind === 'wallpoint';
+  }).map(function(it){
+    return {type: it.base, wall: PLAN_OF_WALL[it.wall],
+      offset_cm: planOffsetOf(it.wall, it.offset, 0), height_cm: Math.round(it.ph)};
+  });
+  var floorItems = [];
+  state.list.forEach(function(it){
+    if (cat(it.base).kind !== 'floor') return;
+    var type = V8_TYPE[it.base] || it.base, pl = placements[it.uid];
+    if (it.base === 'island' || !pl){
+      floorItems.push({type: type, label: dispName(it), wall: null, offset_cm: null,
+        width_cm: Math.round(it.w), depth_cm: Math.round(it.d), height_cm: V8_HEIGHT[type] || 90,
+        position: {x_cm: Math.round(it.x), y_cm: Math.round(it.y),
+          rotation_deg: Math.round(((it.rot || 0) % 360 + 360) % 360)}, _pl: null});
+    } else {
+      floorItems.push({type: type, label: dispName(it), wall: pl.plan, offset_cm: pl.offset,
+        width_cm: pl.along, depth_cm: pl.depth, height_cm: V8_HEIGHT[type] || 90, _pl: pl});
+    }
+  });
+  floorItems.sort(function(a, b){
+    var ka = a.wall || 'Z', kb = b.wall || 'Z';
+    return (ka < kb ? -1 : ka > kb ? 1 : 0) || ((a.offset_cm || 0) - (b.offset_cm || 0));
+  });
+  data.floor_items = floorItems;
+
+  /* حوائط المطبخ: الحوائط اللي عليها أجهزة فعلًا، بعدد ما اختار المستخدم */
+  var KTYPE = {sink: 1, stove: 1, fridge: 1, freezer: 1, dishwasher: 1, tall_unit: 1, tall_oven_unit: 1, washer: 1};
+  var wallCount = {A: 0, B: 0, C: 0, D: 0};
+  floorItems.forEach(function(f){ if (f.wall && KTYPE[f.type]) wallCount[f.wall]++; });
+  var cand = ['A', 'B', 'C', 'D'].filter(function(p){ return wallCount[p] > 0; })
+    .sort(function(a, b){ return (wallCount[b] - wallCount[a]) || (a < b ? -1 : 1); });
+  var kitchenPlans = cand.slice(0, state.aiWalls);
+  ['A', 'B', 'C', 'D'].forEach(function(p){
+    if (kitchenPlans.length < state.aiWalls && kitchenPlans.indexOf(p) < 0) kitchenPlans.push(p);
+  });
+  kitchenPlans.sort();
+  data.choices = {mode: exact ? 'exact' : 'adjust', kitchen_walls: state.aiWalls,
+    kitchen_wall_ids: kitchenPlans, upper_cabinets: !!state.aiUpper};
+
+  var kitchenViz = kitchenPlans.map(function(p){ return VIZ_OF_PLAN[p]; });
+  var storageViz = [], storageWhy = {};
+  floorItems.forEach(function(f){
+    if (!f.wall) return;
+    if (f.type === 'tall_unit' || f.type === 'tall_oven_unit'){
+      var vz = VIZ_OF_PLAN[f.wall];
+      if (storageViz.indexOf(vz) < 0){ storageViz.push(vz); storageWhy[vz] = f.type; }
+    }
+  });
+  var uppersViz = state.aiUpper ? kitchenViz.slice() : [];
+
+  /* الراديوهات: kitchen/storage/uppers لكل حيطة بحروف الفيجوالايزر —
+     مش جزء من كائن الـ Kitchen data نفسه، فبتتحسب هنا وبتتستخدم في
+     صيغة مخرج البرومبت وفي payload لينك الفيجوالايزر */
+  var radios = {};
+  ['A', 'B', 'C', 'D'].forEach(function(vz){
+    radios['kitchen' + vz] = kitchenViz.indexOf(vz) >= 0 ? 'yes' : 'no';
+    radios['storage' + vz] = storageViz.indexOf(vz) >= 0 ? 'yes' : 'no';
+    radios['uppers' + vz] = uppersViz.indexOf(vz) >= 0 ? 'yes' : 'no';
+  });
+
+  return {w: w, H: H, exact: exact, islandIt: islandIt, data: data,
+    floorItems: floorItems, kitchenPlans: kitchenPlans, kitchenViz: kitchenViz,
+    storageViz: storageViz, storageWhy: storageWhy, uppersViz: uppersViz, radios: radios};
+}
+
+function buildPrompt(){
+  var core = buildKitchenCore();
+  var w = core.w, H = core.H, exact = core.exact, islandIt = core.islandIt,
+      data = core.data, floorItems = core.floorItems, kitchenPlans = core.kitchenPlans,
+      kitchenViz = core.kitchenViz, storageViz = core.storageViz, storageWhy = core.storageWhy,
+      uppersViz = core.uppersViz, radios = core.radios;
+
+  /* ----- الحقول المطلوبة (بتتولّد من نفس البيانات) ----- */
+  function yesNo(prefix, yesLetters, note){
+    var parts = [];
+    yesLetters.forEach(function(L){
+      parts.push(prefix + L + ' "yes"' + (note && note[L] ? ' (' + note[L] + ')' : ''));
+    });
+    var no = ['A', 'B', 'C', 'D'].filter(function(L){ return yesLetters.indexOf(L) < 0; });
+    if (no.length && yesLetters.length) parts.push(prefix + no.join('/') + ' "no"');
+    else if (!yesLetters.length) parts.push(prefix + ' all "no"');
+    return parts.join(', ');
+  }
+  var req = [];
+  var fuel = data.fixed_points.some(function(p){ return p.type === 'gas'; }) ? 'gas' : 'electric';
+  var gen = 'inCeil "' + H + '", inBaseH "90", inGapH "' + (fuel === 'gas' ? '75' : '65') + '", inUpperH "70", inRowH "55", inUpperDepth "34", inBaseDepth "60", inStoDepth "60", inGapAbove "15", inPrio "normal", inHood "flat", inHoodUpper false (k="c"), inStoveFuel "' + fuel + '", inColorMain "#7d8b6a", inColor2On false (k="c"), ';
+  if (islandIt)
+    gen += 'islOn true (k="c"), islLen "' + Math.round(islandIt.w) + '", islWid "' + Math.round(islandIt.d) +
+      '", islMode "manual", islX "' + Math.round(islandIt.x) + '", islY "' + Math.round(islandIt.y) + '", penOn false (k="c")';
+  else gen += 'islOn false (k="c"), penOn false (k="c")';
+  req.push('- General (in fields): ' + gen + '.');
+  req.push('- Lengths: lenA "' + Math.round(w.bottom) + '" (plan C), lenB "' + Math.round(w.right) +
+    '", lenC "' + Math.round(w.top) + '" (plan A), lenD "' + Math.round(w.left) + '".');
+  var stoNote = {};
+  storageViz.forEach(function(vz){ stoNote[vz] = storageWhy[vz] === 'tall_oven_unit' ? 'the tall oven unit' : 'the tall unit'; });
+  req.push('- Radios: ' + yesNo('kitchen', kitchenViz) + '; ' +
+    (storageViz.length ? yesNo('storage', storageViz, stoNote).replace('storage all "no"', 'other storage "no"') : 'storage all "no"') +
+    '; ' + yesNo('uppers', uppersViz) + '.');
+
+  var dupCount = {}, hasDup = false, elemLines = [], firstElem = null, sinkEx = null;
+  ['A', 'B', 'C', 'D'].forEach(function(plan){
+    var vz = VIZ_OF_PLAN[plan], parts = [];
+    floorItems.forEach(function(f){
+      if (f.wall !== plan || !V8_ELEM[f.type] || !f._pl) return;
+      var key = f.type + vz;
+      dupCount[key] = (dupCount[key] || 0) + 1;
+      if (dupCount[key] > 1) hasDup = true;
+      var meta = V8_ELEM[f.type], sfx = dupCount[key] > 1 ? String(dupCount[key]) : '', pl = f._pl;
+      var seg = meta.chk + sfx + vz + '=true, w' + meta.cap + sfx + vz + ' "' + pl.along +
+        '", pm' + meta.cap + sfx + vz + ' "left", pd' + meta.cap + sfx + vz + ' "' + pl.offset + '"';
+      if (f.type === 'fridge')
+        seg += ', hFridge' + sfx + vz + ' "190", depFridge' + sfx + vz + ' "' + pl.depth +
+          '" (resolved per S6: input depth ' + pl.depth + ' cm — the contract\'s 65 default is not used), frType' + sfx + vz + ' "normal"';
+      if (f.type === 'freezer')
+        seg += ', hFreezer' + sfx + vz + ' "190", depFreezer' + sfx + vz + ' "' + pl.depth +
+          '" (resolved per S6: input depth ' + pl.depth + ' cm — the contract\'s 60 default is not used)';
+      parts.push(seg);
+      if (!firstElem) firstElem = {meta: meta, sfx: sfx, vz: vz, pl: pl};
+      if (f.type === 'sink' && !sinkEx) sinkEx = {meta: meta, sfx: sfx, vz: vz, pl: pl};
+    });
+    if (parts.length) elemLines.push('- Wall ' + vz + ' elements (visualizer): ' + parts.join('; ') + '.');
+  });
+  req = req.concat(elemLines);
+
+  var OPEN_V8 = {door: 'entry', balcony: 'balcony', window: 'window'};
+  var openParts = [], openCount = {};
+  ['A', 'B', 'C', 'D'].forEach(function(plan){
+    var vz = VIZ_OF_PLAN[plan];
+    state.list.forEach(function(it){
+      if (cat(it.base).kind !== 'opening' || PLAN_OF_WALL[it.wall] !== plan) return;
+      openCount[vz] = (openCount[vz] || 0) + 1;
+      if (openCount[vz] === 1){
+        openParts.push('wall ' + vz + ': open' + vz + ' "' + OPEN_V8[it.base] + '", openW' + vz + ' "' +
+          Math.round(it.w) + '", openDist' + vz + ' "' + planOffsetOf(it.wall, it.offset, it.w) +
+          '", openDir' + vz + ' "left", hinge' + vz + ' ""');
+      } else if (openCount[vz] === 2){
+        openParts.push('wall ' + vz + ' (second opening): open2' + vz + ' "' + OPEN_V8[it.base] + '", open2W' + vz + ' "' +
+          Math.round(it.w) + '", open2Dist' + vz + ' "' + planOffsetOf(it.wall, it.offset, it.w) +
+          '", open2Dir' + vz + ' "left", hinge2' + vz + ' ""');
+      }
+    });
+  });
+  if (openParts.length) req.push('- Openings: ' + openParts.join('; ') + '.');
+
+  /* الركنات: diagonal 95 بس لو الحيطتين مطبخ وفي 95 سم فاضية عند الركن */
+  var spans = {A: [], B: [], C: [], D: []};
+  floorItems.forEach(function(f){ if (f.wall) spans[f.wall].push([f.offset_cm, f.offset_cm + f.width_cm]); });
+  data.openings.forEach(function(o){ spans[o.wall].push([o.offset_cm, o.offset_cm + o.width_cm]); });
+  var wallLen = {A: Math.round(w.top), B: Math.round(w.right), C: Math.round(w.bottom), D: Math.round(w.left)};
+  function startFree(p){
+    if (!spans[p].length) return wallLen[p];
+    return Math.min.apply(null, spans[p].map(function(s){ return s[0]; }));
+  }
+  function endFree(p){
+    if (!spans[p].length) return wallLen[p];
+    return wallLen[p] - Math.max.apply(null, spans[p].map(function(s){ return s[1]; }));
+  }
+  var CORNERS = [ /* الركن، المالك، حيطة البداية، حيطة النهاية */
+    {owner: 'C', a: 'A', b: 'D'}, {owner: 'B', a: 'B', b: 'A'},
+    {owner: 'A', a: 'C', b: 'B'}, {owner: 'D', a: 'D', b: 'C'}];
+  var cornerVal = {}, cornerUpVal = {}, cornerSize = {};
+  CORNERS.forEach(function(cn){
+    var both = kitchenPlans.indexOf(cn.a) >= 0 && kitchenPlans.indexOf(cn.b) >= 0;
+    var diag = both && startFree(cn.a) >= 95 && endFree(cn.b) >= 95;
+    cornerVal[cn.owner] = diag ? 'diagonal' : 'none';
+    if (diag) cornerSize[cn.owner] = '95';
+    cornerUpVal[cn.owner] = (diag && uppersViz.indexOf(cn.owner) >= 0) ? 'same' : 'none';
+  });
+  var cornerParts = [], cornerUpParts = [];
+  ['A', 'B', 'C', 'D'].forEach(function(vz){
+    cornerParts.push('corner' + vz + ' "' + cornerVal[vz] + '"' + (cornerSize[vz] ? ', cornerSize' + vz + ' "' + cornerSize[vz] + '"' : ''));
+    cornerUpParts.push('cornerUp' + vz + ' "' + cornerUpVal[vz] + '"');
+  });
+  req.push('- Corner: ' + cornerParts.join(', ') + ' and ' + cornerUpParts.join(', ') +
+    ' (ownership: C owns NW, B owns NE, A owns SE, D owns SW; "diagonal" only where both adjoining walls are kitchen walls with at least 95 cm free at the corner on both sides).');
+  if (!hasDup)
+    req.push('- Do not use the dup/w2/pm2/pd2 fields — there are no two copies of the same type on the same wall in this data.');
+
+  /* ----- المهمة ----- */
+  var task = 'Design this kitchen and fill in the complete form state in the format below, respecting all the rules above. ';
+  task += exact
+    ? 'Exact mode: do not move any appliance — carry the positions over as they are (after translating letters and offsets), and choose only the corner, uppers and storage.'
+    : 'Adjust mode: improve the layout per the engineering rules, with the drain and gas positions fixed, and move any appliance up to 20 cm at most if that is better — a move exists only as a changed pd value in the JSON.';
+  floorItems.forEach(function(f){
+    if (f.type === 'tall_unit' && f.wall)
+      task += ' The tall unit on plan wall ' + f.wall + ' is represented as an Appl element on the same wall (appl' + VIZ_OF_PLAN[f.wall] + ').';
+    if (f.type === 'tall_oven_unit' && f.wall)
+      task += ' The tall oven unit on plan wall ' + f.wall + ' is represented as an Oven element on the same wall (oven' + VIZ_OF_PLAN[f.wall] + ').';
+  });
+  if (islandIt)
+    task += exact
+      ? ' The island stays exactly at (' + Math.round(islandIt.x) + ',' + Math.round(islandIt.y) + ') as given in the data.'
+      : ' And the island starts at (' + Math.round(islandIt.x) + ',' + Math.round(islandIt.y) + ') — verify 107 cm aisles on every side facing a run, and move it only if needed to fix an aisle (the move shows only as changed islX/islY values in the JSON).';
+
+  /* ----- صيغة المخرج ----- */
+  var ex = sinkEx || firstElem;
+  var exFields = ['    {"id": "lenA", "k": "v", "v": "' + Math.round(w.bottom) + '"}'];
+  if (ex){
+    exFields.push('    {"id": "' + ex.meta.chk + ex.sfx + ex.vz + '", "k": "c", "v": true}');
+    exFields.push('    {"id": "w' + ex.meta.cap + ex.sfx + ex.vz + '", "k": "v", "v": "' + ex.pl.along + '"}');
+    exFields.push('    {"id": "pm' + ex.meta.cap + ex.sfx + ex.vz + '", "k": "v", "v": "left"}');
+    exFields.push('    {"id": "pd' + ex.meta.cap + ex.sfx + ex.vz + '", "k": "v", "v": "' + ex.pl.offset + '"}');
+  }
+  var fmtObj = '{\n  "app": "smwm-kitchen-design",\n  "version": 1,\n  "savedAt": "1970-01-01T00:00:00.000Z",\n' +
+    '  "mode": "auto",\n  "rowInsisted": false,\n  "manualLists": {"A": null, "B": null, "C": null, "D": null},\n' +
+    '  "segOverrides": {},\n  "segPanelOpen": false,\n  "activePreset": null,\n  "radios": ' +
+    JSON.stringify(radios) + ',\n  "fields": [\n' + exFields.join(',\n') + '\n  ],\n' +
+    '  "designNotes": [\n    "Positions copied exactly; no move within 20 cm improves any number.",\n    "Spice pull-out beside the stove; cutlery drawers beside the sink."\n  ],\n' +
+    '  "cabinetPlan": ' + JSON.stringify(V10_CABINET_EXAMPLE, null, 2).split('\n').join('\n  ') + '\n}';
+
+  floorItems.forEach(function(f){ delete f._pl; });
+
+  /* ----- التجميع ----- */
+  var movesRow = exact ? V10_MOVES_EXACT : (islandIt ? V10_MOVES_ADJUST_ISLAND : V10_MOVES_ADJUST);
+  var roomW = Math.round(Math.max(w.top, w.bottom)), roomH = Math.round(Math.max(w.left, w.right));
+  var wallLengths = 'A=' + Math.round(w.top) + ', B=' + Math.round(w.right) + ', C=' + Math.round(w.bottom) + ', D=' + Math.round(w.left);
+  var head = V10_TEMPLATE
+    .split('{{MOVES_ROW}}').join(movesRow)
+    .split('{{KITCHEN_WALL_LETTERS}}').join(kitchenPlans.join(', '))
+    .split('{{WALL_LENGTHS}}').join(wallLengths)
+    .split('{{CEILING}}').join(String(H))
+    .split('{{W}}').join(String(roomW))
+    .split('{{H}}').join(String(roomH));
+  var L = [head, '',
+    '## Kitchen data (plan letters: A=top, B=right, C=bottom, D=left)', '',
+    '```json', JSON.stringify(data, null, 2), '```'];
+  if (islandIt)
+    L.push('', 'Note on the island: `x_cm` and `y_cm` are its NW corner measured from the room\'s interior NW corner (x to the right, y down), and `rotation_deg` is the rotation around the island\'s center clockwise.');
+  L.push('', '## Task', '', task, '',
+    '## Required fields in the output', '', req.join('\n'), '',
+    '## Output format', '', '```json', fmtObj, '```', '',
+    '(The example above shows the shape only — complete all required fields from the list above. Note the corrected cabinetPlan example: every "doors" and "drawers" segment in it is at most 60 cm wide.)');
+  return L.join('\n');
+}
+/* ================= لينك الفيجوالايزر =================
+   اللينك شايل البيانات مش البرومبت النصي: نفس كائن الـ Kitchen data
+   اللي buildPrompt بيبني منه برومبت v10 (من buildKitchenCore — مصدر
+   الحقيقة الواحد)، وعليه حقلان في المستوى الأعلى مش جوّه الـ data:
+   ‏"mode" ‏(exact/adjust — قرار المستخدم من أسئلة قبل الـ AI،
+   والفيجوالايزر ميقدرش يستنتجه) و"radios" (kitchen/storage/uppers
+   لكل حيطة بحروف الفيجوالايزر). حروف حيطان المطبخ موجودة أصلًا في
+   الـ data جوّه choices.kitchen_wall_ids فمبتتكررش.
+   الترميز base64url آمن للـ URL، متولّد من UTF-8 الـ JSON. */
+var VIZ_BASE_URL = 'https://seahmednawareg-lab.github.io/design-your-kitchen/';
+function b64urlFromUtf8(str){
+  var bytes = new TextEncoder().encode(str), bin = '', i;
+  for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function buildVisualizerLink(){
+  var core = buildKitchenCore();
+  /* نفس تنقية البرومبت بالظبط: الـ _pl تفاصيل داخلية مش جزء من البيانات */
+  core.floorItems.forEach(function(f){ delete f._pl; });
+  var payload = {};
+  Object.keys(core.data).forEach(function(k){ payload[k] = core.data[k]; });
+  payload.mode = core.exact ? 'exact' : 'adjust';
+  payload.radios = core.radios;
+  return VIZ_BASE_URL + '?plan=' + b64urlFromUtf8(JSON.stringify(payload));
+}
+function showVizLink(url){
+  var out = document.getElementById('vizLinkOut');
+  var a = document.getElementById('vizLinkAnchor');
+  if (!out || !a) return;
+  a.href = url;
+  /* العرض مختصر — النسخ والحاوية (href) باللينك الكامل دايمًا */
+  a.textContent = url.length > 72 ? url.slice(0, 72) + '…' : url;
+  out.hidden = false;
+}
+function hideVizLink(){
+  var out = document.getElementById('vizLinkOut');
+  if (out) out.hidden = true;
+  var st = document.getElementById('vizLinkStatus');
+  if (st) st.textContent = '';
+}
+/* ================= قيود تحقق الرسم — بوابة عند توليد البرومبت بس =================
+   validatePlan(st) دالة خالصة بترجع قايمة مخالفات بالعربي (فاضية = الرسم
+   سليم). مفيش أي منع أثناء الرسم — الفحص بيحصل بس عند طلب البرومبت:
+   زرار «طلّع البرومبت» أو التوليد التلقائي في syncAiSection. الامتدادات
+   t0..t1 من itemsNearWall، والمواضع بصيغة الخطة من floorPlacements. */
+function spanOverlap(a0, a1, b0, b1){ return Math.min(a1, b1) - Math.max(a0, b0) > 0.5; }
+function aabbOf(it){
+  var cs = cornersAt(it.x + it.w / 2, it.y + it.d / 2, it.w, it.d, it.rot || 0);
+  var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  cs.forEach(function(p){
+    if (p.x < x0) x0 = p.x;
+    if (p.x > x1) x1 = p.x;
+    if (p.y < y0) y0 = p.y;
+    if (p.y > y1) y1 = p.y;
+  });
+  return {x0: x0, x1: x1, y0: y0, y1: y1};
+}
+/* تداخل قطعتين أرضيتين: بامتداد الحيطة لو الاتنين لازقين في نفس الحيطة،
+   وبالمستطيلات (x/y) لو واحدة فيهم حرة مش لازقة في حيطة */
+function floorPairOverlap(fa, fb, placed){
+  var pa = placed[fa.uid], pb = placed[fb.uid];
+  if (pa && pb && pa.wall === pb.wall)
+    return spanOverlap(pa.offset, pa.offset + pa.along, pb.offset, pb.offset + pb.along);
+  if (!pa || !pb){
+    var A = aabbOf(fa), B = aabbOf(fb);
+    return Math.min(A.x1, B.x1) - Math.max(A.x0, B.x0) > 0.5 &&
+           Math.min(A.y1, B.y1) - Math.max(A.y0, B.y0) > 0.5;
+  }
+  return false;
+}
+function floorItemHeight(it){
+  var t = V8_TYPE[it.base];
+  return (t && V8_HEIGHT[t]) || 90;
+}
+function validatePlan(st){
+  var v = [];
+  var floors = st.list.filter(function(it){ return cat(it.base).kind === 'floor'; });
+  var placed = floorPlacements();
+
+  /* أ) قطعة أرضية فوق فتحة باب (دخول أو بلكونة) على نفس الحيطة
+     ب) وحدة طويلة (ارتفاعها أعلى من جلسة الشباك) فوق شباك على نفس الحيطة */
+  ['top', 'right', 'bottom', 'left'].forEach(function(wall){
+    var near = itemsNearWall(wall), len = wallGeom(wall).len;
+    openingsOn(wall).forEach(function(op){
+      var o0 = clamp(op.offset, 0, len), o1 = clamp(op.offset + Math.min(op.w, len), 0, len);
+      near.forEach(function(n){
+        if (!spanOverlap(n.t0, n.t1, o0, o1)) return;
+        if (op.base === 'door' || op.base === 'balcony')
+          v.push(dispName(n.it) + ' فوق ' + dispName(op) + ' على ' + wallName(wall) + ' — حرّكه من فوق الفتحة');
+        else if (op.base === 'window' && floorItemHeight(n.it) > (op.sill || 0))
+          v.push(dispName(n.it) + ' فوق ' + dispName(op) + ' على ' + wallName(wall) + ' — دي وحدة طويلة أعلى من جلسة الشباك وهتسدّه، حرّكها');
+      });
+    });
+  });
+
+  /* ج) تداخل قطعتين أرضيتين — على نفس الحيطة أو كمستطيلات حرة */
+  for (var i = 0; i < floors.length; i++)
+    for (var j = i + 1; j < floors.length; j++){
+      if (!floorPairOverlap(floors[i], floors[j], placed)) continue;
+      var pai = placed[floors[i].uid], pbj = placed[floors[j].uid];
+      if (pai && pbj && pai.wall === pbj.wall)
+        v.push(dispName(floors[i]) + ' و' + dispName(floors[j]) + ' متداخلين على ' + wallName(pai.wall) + ' — حرّك واحد فيهم');
+      else
+        v.push(dispName(floors[i]) + ' و' + dispName(floors[j]) + ' متداخلين في المخطط — حرّك واحد فيهم');
+    }
+
+  /* د) غسالة أطباق بلا رخامة مجاورة: لازم يلازقها على نفس الحيطة مباشرة
+     حوض أو بوتاجاز أو علبة سفلية — الوحدات الطويلة مش رخامة */
+  floors.forEach(function(dw){
+    if (dw.base !== 'dishwasher') return;
+    var pl = placed[dw.uid], ok = false;
+    if (pl){
+      floors.forEach(function(o){
+        if (o.uid === dw.uid) return;
+        if (o.base !== 'sink' && o.base !== 'stove' && o.base !== 'cabinet') return;
+        var po = placed[o.uid];
+        if (!po || po.wall !== pl.wall) return;
+        var gR = po.offset - (pl.offset + pl.along);
+        var gL = pl.offset - (po.offset + po.along);
+        if ((gR >= -0.5 && gR <= 2) || (gL >= -0.5 && gL <= 2)) ok = true;
+      });
+    }
+    if (!ok)
+      v.push(dispName(dw) + (pl ? ' على ' + wallName(pl.wall) : '') + ' مش جنبها رخامة — لازم يبقى لازق فيها على نفس الحيطة حوض أو بوتاجاز أو علبة سفلية، قرّبها من واحد فيهم');
+  });
+
+  /* هـ) مسافة النقطة الثابتة: الحوض من السباكة والبوتاجاز من الغاز ≤ 60 سم.
+     على نفس الحيطة: الفجوة بين إحداثية النقطة وأقرب طرف لامتداد القطعة
+     (صفر لو النقطة جوه الامتداد). على حيطتين مختلفتين: عبر الزاوية
+     المشتركة لو متجاورتين، وغير كده مخالفة */
+  function sharedCorner(w1, w2){
+    function has(a, b){ return (w1 === a && w2 === b) || (w1 === b && w2 === a); }
+    if (has('top', 'right')) return {top: wallGeom('top').len, right: 0};
+    if (has('right', 'bottom')) return {right: wallGeom('right').len, bottom: 0};
+    if (has('bottom', 'left')) return {bottom: wallGeom('bottom').len, left: 0};
+    if (has('left', 'top')) return {left: wallGeom('left').len, top: 0};
+    return null;
+  }
+  function distToPoint(pl, ptWall, ptOff){
+    if (!pl) return {d: Infinity, via: 'none'};
+    var s0 = pl.offset, s1 = pl.offset + pl.along;
+    if (pl.wall === ptWall){
+      var dSame = (ptOff >= s0 && ptOff <= s1) ? 0 : Math.min(Math.abs(ptOff - s0), Math.abs(ptOff - s1));
+      return {d: dSame, via: 'same'};
+    }
+    var cn = sharedCorner(pl.wall, ptWall);
+    if (!cn) return {d: Infinity, via: 'opposite'};
+    var dItem = cn[pl.wall] === 0 ? s0 : wallGeom(pl.wall).len - s1;
+    return {d: dItem + Math.abs(ptOff - cn[ptWall]), via: 'corner'};
+  }
+  [['sink', 'plumbing', 'نقطة السباكة'], ['stove', 'gas', 'نقطة الغاز']].forEach(function(cfg){
+    var pts = st.list.filter(function(it){ return it.base === cfg[1]; }).map(function(it){
+      return {wall: it.wall, off: planOffsetOf(it.wall, it.offset, 0)};
+    });
+    if (!pts.length) return;
+    floors.forEach(function(f){
+      if (f.base !== cfg[0]) return;
+      var pl = placed[f.uid], best = null;
+      pts.forEach(function(pt){
+        var r = distToPoint(pl, pt.wall, pt.off);
+        if (!best || r.d < best.d) best = {d: r.d, via: r.via, pt: pt};
+      });
+      if (!best || best.d <= 60) return;
+      if (!pl)
+        v.push(dispName(f) + ' مش على حيطة قريبة من ' + cfg[2] + ' — قرّبه منها (الحد الأقصى 60 سم)');
+      else if (best.via === 'opposite')
+        v.push(dispName(f) + ' على ' + wallName(pl.wall) + ' و' + cfg[2] + ' على ' + wallName(best.pt.wall) + ' — مش على نفس الحيطة ولا حيطتين متجاورتين، قرّب ' + dispName(f) + ' من ' + cfg[2]);
+      else if (best.via === 'corner')
+        v.push(dispName(f) + ' بعيد عن ' + cfg[2] + ' بـ ' + fmt(best.d) + ' سم عبر الزاوية بين ' + wallName(pl.wall) + ' و' + wallName(best.pt.wall) + ' (الحد الأقصى 60 سم) — قرّبه منها');
+      else
+        v.push(dispName(f) + ' بعيد عن ' + cfg[2] + ' بـ ' + fmt(best.d) + ' سم على ' + wallName(pl.wall) + ' (الحد الأقصى 60 سم) — قرّبه منها');
+    });
+  });
+
+  return v;
+}
+function showPlanWarnings(errs){
+  var box = document.getElementById('planWarn'), ul = document.getElementById('planWarnList');
+  if (!box || !ul) return;
+  ul.innerHTML = '';
+  errs.forEach(function(msg){
+    var li = document.createElement('li');
+    li.textContent = msg; /* أسماء العناصر نص حر من المستخدم — textContent مش innerHTML */
+    ul.appendChild(li);
+  });
+  box.hidden = false;
+}
+function hidePlanWarnings(){
+  var box = document.getElementById('planWarn');
+  if (box) box.hidden = true;
+}
+document.getElementById('genPromptBtn').addEventListener('click', function(){
+  /* بوابة التحقق: أي مخالفة في الرسم توقف توليد البرومبت ويظهر التحذير */
+  var errs = validatePlan(state);
+  if (errs.length){
+    showPlanWarnings(errs);
+    document.getElementById('promptOut').hidden = true;
+    return;
+  }
+  hidePlanWarnings();
+  document.getElementById('promptText').value = buildPrompt();
+  document.getElementById('promptOut').hidden = false;
+  document.getElementById('copyStatus').textContent = '';
+});
+document.getElementById('copyPromptBtn').addEventListener('click', function(){
+  var ta = document.getElementById('promptText');
+  var st = document.getElementById('copyStatus');
+  function done(){ st.textContent = '✓ اتنسخ البرومبت — جاهز يتلزق في أي مكان'; }
+  function fallback(){
+    ta.focus(); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) done();
+    else st.textContent = 'النص متحدد دلوقتي — انسخه بإيدك';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(ta.value).then(done, fallback);
+  else fallback();
+});
+document.getElementById('vizLinkBtn').addEventListener('click', function(){
+  /* نفس شروط «طلّع البرومبت» بالظبط: الزرار ظاهر بس في حالة «جاهز للبعت
+     للـ AI» (نموذج مؤكد + السؤالين متجاوبين)، والدوسة بتعدّي على نفس
+     بوابة validatePlan — أي مخالفة توقف توليد اللينك ويظهر التحذير */
+  var errs = validatePlan(state);
+  if (errs.length){
+    showPlanWarnings(errs);
+    hideVizLink();
+    return;
+  }
+  hidePlanWarnings();
+  var url = buildVisualizerLink();
+  showVizLink(url);
+  var st = document.getElementById('vizLinkStatus');
+  function done(){ st.textContent = '✓ اتنسخ لينك الفيجوالايزر — اللينك الكامل بقى في الحافظة'; }
+  function fallback(){
+    var tmp = document.createElement('textarea');
+    tmp.value = url;
+    tmp.style.position = 'fixed'; tmp.style.opacity = '0';
+    document.body.appendChild(tmp);
+    tmp.focus(); tmp.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(tmp);
+    if (ok) done();
+    else st.textContent = 'اللينك ظاهر تحت الزرار — انسخه من هناك';
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(url).then(done, fallback);
+  else fallback();
+});
+function bindWallParam(id, key, lo, hi){
+  var inp = document.getElementById(id);
+  inp.addEventListener('change', function(){
+    var v = parseFloat(String(inp.value).replace(',', '.').replace(/[^\d.]/g, ''));
+    if (isNaN(v) || v <= 0){ inp.value = fmt(state[key]); return; }
+    if (v < 30) v = v * 100;
+    state[key] = clamp(Math.round(v), lo, hi);
+    scheduleRender();
+  });
+}
+bindWallParam('inWallHeight', 'wallHeight', 220, 400);
+bindWallParam('inWallThick', 'wallThick', 8, 40);
+
+/* ================= أدوات ================= */
+document.getElementById('snapToggle').addEventListener('change', function(){
+  state.snap = this.checked;
+});
+document.getElementById('zoomIn').addEventListener('click', function(){
+  state.zoom = clamp(state.zoom * 1.25, .6, 3); applyViewBox();
+});
+document.getElementById('zoomOut').addEventListener('click', function(){
+  state.zoom = clamp(state.zoom / 1.25, .6, 3); applyViewBox();
+});
+document.getElementById('zoomFit').addEventListener('click', function(){
+  state.zoom = 1; applyViewBox();
+});
+document.getElementById('resetBtn').addEventListener('click', function(){
+  var walls = state.walls, wh = state.wallHeight, wt = state.wallThick, bf = state.builtFp;
+  var aiMode = state.aiMode, aiWalls = state.aiWalls, aiUpper = state.aiUpper;
+  state = freshState();
+  state.walls = walls;
+  state.wallHeight = wh;
+  state.wallThick = wt;
+  state.builtFp = bf; /* النموذج المبني يفضل باين بس هيتعلّم «قديم» لحد التحديث */
+  state.aiMode = aiMode; state.aiWalls = aiWalls; state.aiUpper = aiUpper; /* إجابات أسئلة الـ AI تفضل محفوظة */
+  document.getElementById('snapToggle').checked = true;
+  render();
+});
+document.getElementById('pngBtn').addEventListener('click', function(){
+  try {
+    var clone = svg.cloneNode(true);
+    clone.setAttribute('xmlns', NS);
+    var vb = svg.viewBox.baseVal;
+    var scale = 1600 / vb.width;
+    clone.setAttribute('width', 1600);
+    clone.setAttribute('height', Math.round(vb.height * scale));
+    var bg = document.createElementNS(NS, 'rect');
+    bg.setAttribute('x', vb.x); bg.setAttribute('y', vb.y);
+    bg.setAttribute('width', vb.width); bg.setAttribute('height', vb.height);
+    bg.setAttribute('fill', '#ffffff');
+    clone.insertBefore(bg, clone.firstChild);
+    var str = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(new Blob([str], {type:'image/svg+xml;charset=utf-8'}));
+    var img = new Image();
+    img.onload = function(){
+      var cv = document.createElement('canvas');
+      cv.width = 1600; cv.height = Math.round(vb.height * scale);
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      cv.toBlob(function(blob){
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mokhatat-elmatbakh.png';
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      }, 'image/png');
+    };
+    img.src = url;
+  } catch (err) { /* التنزيل اختياري — المخطط نفسه شغال */ }
+});
+
+/* ===== خطاف اختبار + كشف للدمج (مضاف عند دمج المخطط في الفيجوالايزر) =====
+   loadPlanV9 يبني state المخطط من JSON بيانات مطبخ v9 (نفس شكل كتلة
+   الـ Kitchen data اللي buildPrompt بيطلعها) — بيُستخدم من سكربتات
+   التحقق بس. والباقي هو سطح المخطط اللي الدمج بيكلمه. */
+function loadPlanV9(d){
+  if (!d || !d.room || !d.room.walls_cm) return false;
+  var WALL_OF_PLAN = {A: 'top', B: 'right', C: 'bottom', D: 'left'};
+  state = freshState();
+  state.list = [];
+  var wc = d.room.walls_cm;
+  state.walls = {
+    top: Math.round(wc.A || 300), right: Math.round(wc.B || 300),
+    bottom: Math.round(wc.C || 300), left: Math.round(wc.D || 300)
+  };
+  state.wallHeight = Math.round(d.room.height_cm || 300);
+  state.wallThick = Math.round(d.room.wall_thickness_cm || 15);
+  function rawOff(wall, offCm, wdt){
+    return (wall === 'bottom' || wall === 'left')
+      ? Math.round(state.walls[wall] - offCm - (wdt || 0)) : Math.round(offCm);
+  }
+  function mk(base, props){
+    var c = cat(base); if (!c) return null;
+    var it = makeInst(c);
+    for (var k in props) it[k] = props[k];
+    state.list.push(it);
+    return it;
+  }
+  (d.openings || []).forEach(function(o){
+    var wall = WALL_OF_PLAN[o.wall]; if (!wall) return;
+    var base = o.type === 'door' ? 'door'
+      : (o.type === 'balcony_door' || o.type === 'balcony') ? 'balcony' : 'window';
+    mk(base, { wall: wall, offset: rawOff(wall, o.offset_cm || 0, o.width_cm || 0),
+      w: Math.round(o.width_cm || 90), oh: Math.round(o.height_cm || 210),
+      sill: Math.round(o.sill_cm || 0) });
+  });
+  (d.fixed_points || []).forEach(function(pt){
+    var wall = WALL_OF_PLAN[pt.wall]; if (!wall) return;
+    mk(pt.type === 'gas' ? 'gas' : 'plumbing', { wall: wall,
+      offset: rawOff(wall, pt.offset_cm || 0, 0), ph: Math.round(pt.height_cm || 55) });
+  });
+  var TYPE2BASE = { sink: 'sink', stove: 'stove', fridge: 'fridge', freezer: 'freezer',
+    dish: 'dishwasher', dishwasher: 'dishwasher', washer: 'washer',
+    appl: 'cabinet', tall_unit: 'cabinet', oven: 'oven', tall_oven_unit: 'oven',
+    island: 'island' };
+  (d.floor_items || []).forEach(function(f){
+    var base = TYPE2BASE[f.type]; if (!base) return;
+    var along = Math.round(f.width_cm || 60), dep = Math.round(f.depth_cm || 60);
+    if (base === 'island' || !f.wall){
+      mk(base, { x: Math.round((f.position && f.position.x_cm) || 0),
+        y: Math.round((f.position && f.position.y_cm) || 0),
+        w: along, d: dep, rot: Math.round((f.position && f.position.rotation_deg) || 0) });
+      return;
+    }
+    var wall = WALL_OF_PLAN[f.wall]; if (!wall) return;
+    var it = mk(base, { w: along, d: dep, alignWall: wall });
+    if (!it) return;
+    var geo = wallGeom(wall);
+    var t0 = (wall === 'bottom' || wall === 'left')
+      ? (geo.len - (f.offset_cm || 0) - along) : (f.offset_cm || 0);
+    var cc = corners();
+    var cen = { x: (cc.TL.x + cc.TR.x + cc.BR.x + cc.BL.x) / 4,
+                y: (cc.TL.y + cc.TR.y + cc.BR.y + cc.BL.y) / 4 };
+    var nx = -geo.dy, ny = geo.dx;
+    var mx = geo.a.x + geo.dx * geo.len / 2, my = geo.a.y + geo.dy * geo.len / 2;
+    if ((cen.x - mx) * nx + (cen.y - my) * ny < 0){ nx = -nx; ny = -ny; }
+    it.rot = flushRot(wall);
+    var px = geo.a.x + geo.dx * (t0 + along / 2) + nx * dep / 2;
+    var py = geo.a.y + geo.dy * (t0 + along / 2) + ny * dep / 2;
+    it.x = px - along / 2; it.y = py - dep / 2;
+  });
+  if (d.choices){
+    state.aiMode = d.choices.mode === 'adjust' ? 'adjust' : 'asis';
+    state.aiWalls = d.choices.kitchen_walls || 2;
+    state.aiUpper = d.choices.upper_cabinets !== false;
+  }
+  ['top', 'bottom', 'right', 'left'].forEach(function(wall){
+    var inp = document.getElementById('w-' + wall);
+    if (inp) inp.value = String(state.walls[wall]);
+  });
+  var hIn = document.getElementById('inWallHeight'); if (hIn) hIn.value = String(state.wallHeight);
+  var tIn = document.getElementById('inWallThick'); if (tIn) tIn.value = String(state.wallThick);
+  state.builtFp = modelFp();
+  state.confirmedFp = state.builtFp;
+  render();
+  return true;
+}
+window.__mkhtt = {
+  buildPrompt: buildPrompt,
+  buildKitchenCore: buildKitchenCore,
+  getState: function(){ return state; },
+  loadPlanV9: loadPlanV9,
+  version: 'mkhtt-merged-1'
+};
+
+render();
+})();
+</script>
+
+<section class="card" id="mkResult" hidden aria-label="نتيجة التصميم">
+  <h2>نتيجة التصميم</h2>
+  <div class="auto-move-banner" id="mkMoveBanner" hidden>
+    <div id="mkMoveBannerLines"></div>
+  </div>
+  <div class="iso-grid mk-iso-grid">
+    <figure class="iso-view">
+      <figcaption>المنظر الأول</figcaption>
+      <div id="mkIso1"></div>
+    </figure>
+    <figure class="iso-view">
+      <figcaption>المنظر التاني</figcaption>
+      <div id="mkIso2"></div>
+    </figure>
+  </div>
+  <button type="button" class="export-btn" id="mkToDetailsBtn">اذهب للتفاصيل</button>
+</section>
+</div>
+<div id="viewDetails" hidden>
+<div class="mk-backbar"><button type="button" class="mk-back-btn" id="mkBackBtn">رجوع للمخطط</button></div>
     <div class="wrap">
       <header class="hero">
         <h1>صمّم مطبخك بالكلام</h1>
@@ -16922,8 +19558,216 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           Object.defineProperty(window.__hybrid, k, { enumerable: true, configurable: true, get: function () { return hybState[k]; } });
         });
 
+
+        // ================= Merge glue: planner first view =================
+        // The planner page (window.__mkhtt — its own IIFE, first view)
+        // designs through THIS pipeline: its «صمّم لي» button translates
+        // the planner data into the form in place (applySnapshot, the
+        // app's own in-place apply path) and then calls
+        // hybRunAutoDesign() unchanged. For a planner-launched run the
+        // prompt sent is the planner's own buildPrompt() output — the
+        // reference text — so hybComposeText is wrapped (not edited):
+        // it returns the planner prompt while such a run is in flight,
+        // and the structured required list still comes from the form.
+        var mkUsePlannerPrompt = false;
+        var hybComposeOrig = hybComposeText;
+        hybComposeText = function () {
+          if (mkUsePlannerPrompt && window.__mkhtt) {
+            var p = window.__mkhtt.buildPrompt();
+            hybState.lastPrompt = p;
+            hybState.lastRequired = hybRequiredStructured(hybMaps(), hybAllItems());
+            return p;
+          }
+          return hybComposeOrig();
+        };
+        function mkShowView(details) {
+          var vp = document.getElementById('viewPlanner');
+          var vd = document.getElementById('viewDetails');
+          if (vp) vp.hidden = !!details;
+          if (vd) vd.hidden = !details;
+          window.scrollTo(0, 0);
+          if (details) render();
+        }
+        function mkDesignStatus(msg, isErr) {
+          var st = document.getElementById('mkDesignStatus');
+          if (!st) return;
+          st.textContent = msg || '';
+          st.style.color = isErr ? '#b3372c' : '';
+        }
+        function mkKeyRefresh() {
+          var note = document.getElementById('mkKeyNote');
+          if (!note) return;
+          var k = hybKeyGet();
+          note.textContent = k ? 'المفتاح محفوظ ••••' + k.slice(-4) : '';
+        }
+        // Translate buildKitchenCore() into a full form snapshot —
+        // the same values the planner prompt's required-fields list
+        // demands (letters A→C, B→B, C→A, D→D; pm="left", pd as-is).
+        function mkTranslate(core) {
+          var snap = captureSnapshot();
+          var F = {};
+          (snap.fields || []).forEach(function (f) { F[f.id] = f; });
+          function sv(id, val) { if (F[id]) { F[id].k = 'v'; F[id].v = String(val); } }
+          function cv(id, val) { if (F[id]) { F[id].k = 'c'; F[id].v = !!val; } }
+          var data = core.data;
+          var fuel = data.fixed_points.some(function (pt) { return pt.type === 'gas'; }) ? 'gas' : 'electric';
+          sv('inCeil', core.H); sv('inBaseH', 90); sv('inGapH', fuel === 'gas' ? 75 : 65);
+          sv('inUpperH', 70); sv('inRowH', 55); sv('inUpperDepth', 34); sv('inBaseDepth', 60);
+          sv('inStoDepth', 60); sv('inGapAbove', 15); sv('inPrio', 'normal'); sv('inHood', 'flat');
+          sv('inStoveFuel', fuel); sv('inColorMain', '#7d8b6a');
+          cv('inHoodUpper', false); cv('inColor2On', false);
+          sv('lenA', data.room.walls_cm.C); sv('lenB', data.room.walls_cm.B);
+          sv('lenC', data.room.walls_cm.A); sv('lenD', data.room.walls_cm.D);
+          snap.radios = {};
+          Object.keys(core.radios).forEach(function (k) { snap.radios[k] = core.radios[k]; });
+          // Storage radios stay "no": in this form a storage radio
+          // means a full storage wall, not the presence of a tall
+          // unit — the tall unit itself is carried by its appl/oven
+          // element fields (the pipeline's validated V2 form state
+          // has appl on B with storageB "no").
+          KEYS.forEach(function (V) { snap.radios['storage' + V] = 'no'; });
+          var VIZ_OF_PLAN = { A: 'C', B: 'B', C: 'A', D: 'D' };
+          var TYPE2VIZ = { sink: 'sink', stove: 'stove', fridge: 'fridge', freezer: 'freezer',
+            dishwasher: 'dish', tall_unit: 'appl', tall_oven_unit: 'oven' };
+          KEYS.forEach(function (V) {
+            ITEMS.forEach(function (it) { cv(it + V, false); cv('dup' + CAP[it] + V, false); });
+            sv('open' + V, 'none'); sv('open2' + V, 'none');
+            sv('baseDepth' + V, ''); sv('uppDepth' + V, ''); sv('stoDepth' + V, ''); sv('gapAbove' + V, '');
+            cv('stoLink' + V, false); cv('winUp' + V, false); cv('fltSink' + V, false);
+          });
+          var dupCount = {};
+          core.floorItems.forEach(function (f) {
+            if (!f.wall || !f._pl) return;
+            var vt = TYPE2VIZ[f.type]; if (!vt) return;
+            var vz = VIZ_OF_PLAN[f.wall], T = CAP[vt], key = vt + vz;
+            dupCount[key] = (dupCount[key] || 0) + 1;
+            var n = dupCount[key];
+            if (n === 1) {
+              cv(vt + vz, true);
+              sv('w' + T + vz, f._pl.along); sv('pm' + T + vz, 'left'); sv('pd' + T + vz, f._pl.offset);
+            } else if (n === 2) {
+              cv('dup' + T + vz, true);
+              sv('w2' + T + vz, f._pl.along); sv('pm2' + T + vz, 'left'); sv('pd2' + T + vz, f._pl.offset);
+            } else return;
+            if (f.type === 'fridge' || f.type === 'freezer') {
+              sv((n === 2 ? 'h2' : 'h') + T + vz, 190);
+              sv((n === 2 ? 'dep2' : 'dep') + T + vz, f._pl.depth);
+              if (f.type === 'fridge' && n === 1) sv('frType' + vz, 'normal');
+            }
+          });
+          var OPEN2VIZ = { door: 'entry', balcony_door: 'balcony', window: 'window' };
+          var byWall = {};
+          data.openings.forEach(function (o) {
+            var vz = VIZ_OF_PLAN[o.wall]; if (!vz) return;
+            (byWall[vz] = byWall[vz] || []).push(o);
+          });
+          Object.keys(byWall).forEach(function (vz) {
+            byWall[vz].sort(function (a, b) { return a.offset_cm - b.offset_cm; });
+            byWall[vz].slice(0, 2).forEach(function (o, i) {
+              var slot = i === 0 ? '' : '2';
+              var t = OPEN2VIZ[o.type] || 'window';
+              sv('open' + slot + vz, t);
+              sv('open' + slot + 'W' + vz, o.width_cm);
+              sv('open' + slot + 'Dist' + vz, o.offset_cm);
+              sv('open' + slot + 'Dir' + vz, 'left');
+              sv('hinge' + slot + vz, t === 'window' ? '' : 'left');
+            });
+          });
+          // corners: the planner prompt's own rule (diagonal 95 only
+          // where both adjoining walls are kitchen walls with at
+          // least 95 cm free at the corner on both sides)
+          var spans = { A: [], B: [], C: [], D: [] };
+          core.floorItems.forEach(function (f) { if (f.wall) spans[f.wall].push([f.offset_cm, f.offset_cm + f.width_cm]); });
+          data.openings.forEach(function (o) { spans[o.wall].push([o.offset_cm, o.offset_cm + o.width_cm]); });
+          var wallLen = data.room.walls_cm;
+          function startFree(pp) { return spans[pp].length ? Math.min.apply(null, spans[pp].map(function (s) { return s[0]; })) : wallLen[pp]; }
+          function endFree(pp) { return spans[pp].length ? wallLen[pp] - Math.max.apply(null, spans[pp].map(function (s) { return s[1]; })) : wallLen[pp]; }
+          [{ owner: 'C', a: 'A', b: 'D' }, { owner: 'B', a: 'B', b: 'A' },
+           { owner: 'A', a: 'C', b: 'B' }, { owner: 'D', a: 'D', b: 'C' }].forEach(function (cn) {
+            var both = core.kitchenPlans.indexOf(cn.a) >= 0 && core.kitchenPlans.indexOf(cn.b) >= 0;
+            var diag = both && startFree(cn.a) >= 95 && endFree(cn.b) >= 95;
+            sv('corner' + cn.owner, diag ? 'diagonal' : 'none');
+            sv('cornerUp' + cn.owner, (diag && core.uppersViz.indexOf(cn.owner) >= 0) ? 'same' : 'none');
+            if (diag) { sv('cornerSize' + cn.owner, 95); sv('cornerUpSize' + cn.owner, 95); }
+          });
+          if (core.islandIt) {
+            cv('islOn', true);
+            sv('islLen', Math.round(core.islandIt.w)); sv('islWid', Math.round(core.islandIt.d));
+            sv('islMode', 'manual');
+            sv('islX', Math.round(core.islandIt.x)); sv('islY', Math.round(core.islandIt.y));
+          } else cv('islOn', false);
+          cv('penOn', false);
+          snap.mode = 'auto';
+          snap.manualLists = { A: null, B: null, C: null, D: null };
+          snap.segOverrides = {};
+          snap.activePreset = null;
+          return snap;
+        }
+        function mkShowResult() {
+          var res = document.getElementById('mkResult'); if (!res) return;
+          var i1 = document.getElementById('isoBox'), i2 = document.getElementById('isoBox2');
+          var t1 = document.getElementById('mkIso1'), t2 = document.getElementById('mkIso2');
+          if (i1 && t1) t1.innerHTML = i1.innerHTML;
+          if (i2 && t2) t2.innerHTML = i2.innerHTML;
+          var bn = document.getElementById('autoMoveBanner'), bl = document.getElementById('autoMoveBannerLines');
+          var mb = document.getElementById('mkMoveBanner'), ml = document.getElementById('mkMoveBannerLines');
+          if (mb && ml) {
+            if (bn && bl && !bn.hidden && bl.innerHTML) { ml.innerHTML = bl.innerHTML; mb.hidden = false; }
+            else { ml.innerHTML = ''; mb.hidden = true; }
+          }
+          res.hidden = false;
+          res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function mkRunFromPlanner() {
+          var keyInp = document.getElementById('mkKey');
+          var typed = keyInp ? keyInp.value.trim() : '';
+          if (typed) { hybKeySet(typed); keyInp.value = ''; mkKeyRefresh(); }
+          if (!hybKeyGet()) {
+            mkDesignStatus('لازم مفتاح Gemini API الأول: ادخل على aistudio.google.com، اضغط «Get API key» واعمل مفتاح جديد، والصقه في حقل المفتاح اللي جنب الزرار.', true);
+            return;
+          }
+          var core = window.__mkhtt.buildKitchenCore();
+          applySnapshot(mkTranslate(core));
+          var plumb = null, gas = null;
+          core.data.fixed_points.forEach(function (pt) {
+            if (pt.type === 'plumbing') plumb = pt;
+            if (pt.type === 'gas') gas = pt;
+          });
+          var pIn = document.getElementById('autoPlumb'), gIn = document.getElementById('autoGas');
+          if (pIn) pIn.value = plumb ? String(plumb.offset_cm) : '';
+          if (gIn) gIn.value = gas ? String(gas.offset_cm) : '';
+          mkUsePlannerPrompt = true;
+          mkDesignStatus('بنبعت بيانات المطبخ لجوجل وبنستنى التصميم…');
+          var btn = document.getElementById('mkDesignBtn');
+          if (btn) btn.disabled = true;
+          hybRunAutoDesign({}).then(function () {
+            mkShowResult();
+            var st = document.getElementById('autoDesignStatus');
+            mkDesignStatus(st ? st.textContent : 'تم التصميم.');
+          }, function () {
+            var st = document.getElementById('autoDesignStatus');
+            mkDesignStatus(st ? st.textContent : 'التصميم ما اتعملش — جرّب تاني.', true);
+          }).then(function () {
+            mkUsePlannerPrompt = false;
+            if (btn) btn.disabled = false;
+          });
+        }
+        var mkBtn = document.getElementById('mkDesignBtn');
+        if (mkBtn) mkBtn.addEventListener('click', mkRunFromPlanner);
+        var mkKeyInp = document.getElementById('mkKey');
+        if (mkKeyInp) mkKeyInp.addEventListener('change', function () {
+          var val = mkKeyInp.value.trim();
+          if (val) { hybKeySet(val); mkKeyInp.value = ''; mkKeyRefresh(); mkDesignStatus('اتحفظ المفتاح.'); }
+        });
+        var mkToDet = document.getElementById('mkToDetailsBtn');
+        if (mkToDet) mkToDet.addEventListener('click', function () { mkShowView(true); });
+        var mkBack = document.getElementById('mkBackBtn');
+        if (mkBack) mkBack.addEventListener('click', function () { mkShowView(false); });
+        mkKeyRefresh();
+
         setupStartGate(restoredOnLoad);
       })();
     </script>
+  </div>
   </body>
 </html>
