@@ -18182,7 +18182,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // and the two fixed-point fields can never leak into an
         // autosave, a named design or a share link.
         var HYB_LS_KEY = 'smwm-gemini-api-key';
-        var hybState = { lastPrompt: null, lastRawReply: null, lastDraft: null, lastError: null, lastCostEgp: null, lastRequired: null, lastFormGate: null, lastRetry: null, lastSolve: null, lastFinal: null, lastGate: null, lastBanner: null };
+        var hybState = { lastPrompt: null, lastRawReply: null, lastDraft: null, lastError: null, lastCostEgp: null, lastRequired: null, lastFormGate: null, lastRetry: null, lastSolve: null, lastFinal: null, lastGate: null, lastLanding: null, lastGateDetails: null, lastBanner: null };
         var VIZ2PLAN = { A: 'C', B: 'B', C: 'A', D: 'D' };
         var PLAN2VIZ = { A: 'C', B: 'B', C: 'A', D: 'D' };
         var PLAN_ORDER = ['A', 'B', 'C', 'D'];
@@ -18843,7 +18843,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var ops = [];
             hybOpenings(V).forEach(function (o) {
               if (o.want === 'window') return;
-              ops.push({ start: o.offset, end: o.offset + o.w });
+              // type + hinge ride along for the new gate checks
+              // (opening_blocked / swing_blocked / aisle_blocked);
+              // hybLanding / hybStepOk / hybWallPlanOk only read
+              // start/end, so this is additive only.
+              ops.push({ start: o.offset, end: o.offset + o.w, type: o.want, hinge: o.hinge || '' });
             });
             var res = trims ? hybCornerRes(trims, V) : { lo: 0, hi: 0 };
             walls[V] = { V: V, L: L, kitchen: !!(cfg && cfg.kitchen), openings: ops, resLo: res.lo, resHi: res.hi, items: [] };
@@ -18899,6 +18903,663 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             if (gap < Math.max(HYB_LAND_REQ[centres[i - 1].type], HYB_LAND_REQ[centres[i].type]) + 30 - 1e-9) return false;
           }
           return true;
+        }
+        // ---- Landing comparison: input plan vs final design ----
+        // The final gate used to discard a design whenever its
+        // landing failed — even when the shortage was already in
+        // the user's own drawn plan (exact mode), where the solver
+        // cannot fix it: every solver step must itself pass R8 /
+        // shared landing, so a failing input position can never be
+        // walked to a passing one. Ahmed's rule (5 Dec 22:05 EET):
+        // a landing failure the input already had is INHERITED —
+        // load the design and show the problem instead of
+        // discarding it. A landing failure the final design
+        // introduces (not in the input) still fails the gate, but
+        // the rejection names the item, the wall and the numbers
+        // instead of the bare check code. Landing family only:
+        // landing_passes_r8, shared_landing. Every other
+        // final-gate check keeps its current behaviour exactly.
+        // (Group 2, 5 Dec 22:17 EET — Ahmed generalised this to
+        // the whole gate: every rule is a warning, blocking only
+        // for the impossible. The inherited/introduced split
+        // below is kept for the landing warning wording, but an
+        // introduced landing failure now LOADS with a warning too
+        // — see hybGateDiagnose and the reworked afterDraft.)
+        var HYB_LAND_AR = { sink: 'الحوض', stove: 'البوتاجاز', fridge: 'التلاجة', oven: 'الفرن', micro: 'الميكروويف' };
+        var HYB_WALL_AR = { A: 'تحت', B: 'يمين', C: 'فوق', D: 'شمال' };
+        function hybLandName(type) { return HYB_LAND_AR[type] || type; }
+        function hybWallNameAr(V) { return HYB_WALL_AR[V] || V; }
+        // All landing failures of a positions map, computed with
+        // the SAME functions the gate uses (hybLanding /
+        // hybR8Pass / hybSharedPass). R8 record: {kind:'r8',
+        // key, type, wall, has, needs}. Shared record:
+        // {kind:'shared', key, types, wall, gap, need} — key is
+        // the wall + the two centre types in wall order, so the
+        // same pair matches between input and final.
+        function hybLandingFailures(pos, ctx) {
+          var out = [];
+          KEYS.forEach(function (V) {
+            var wall = ctx.walls[V];
+            if (!wall.items.length) return;
+            var spans = hybWallSpans(wall, pos);
+            spans.forEach(function (s) {
+              var nd = HYB_R8_NEED[s.type];
+              if (!nd) return;
+              if (hybR8Pass(wall, spans, s)) return;
+              var ld = hybLanding(wall, spans, s);
+              out.push({ kind: 'r8', key: hybPosKey(s.el), type: s.type, wall: V, has: [Math.round(ld[0]), Math.round(ld[1])], needs: [nd[0], nd[1]] });
+            });
+            var centres = spans.filter(function (s) { return !!HYB_LAND_REQ[s.type]; }).sort(function (a, b) { return a.start - b.start; });
+            for (var i = 1; i < centres.length; i++) {
+              var gap = centres[i].start - centres[i - 1].end;
+              var need = Math.max(HYB_LAND_REQ[centres[i - 1].type], HYB_LAND_REQ[centres[i].type]) + 30;
+              if (gap < need - 1e-9) out.push({ kind: 'shared', key: V + '|' + centres[i - 1].type + '|' + centres[i].type, types: [centres[i - 1].type, centres[i].type], wall: V, gap: Math.round(gap), need: need });
+            }
+          });
+          return out;
+        }
+        function hybLandingCompare(fin, ctx) {
+          var posIn = {};
+          ctx.items.forEach(function (el) { posIn[hybPosKey(el)] = hybInOff(el); });
+          var posFin = hybFinalPositions(fin || {}, ctx);
+          var input = hybLandingFailures(posIn, ctx);
+          var final = hybLandingFailures(posFin, ctx);
+          function isInherited(f) {
+            for (var i = 0; i < input.length; i++) {
+              if (input[i].kind === f.kind && input[i].key === f.key) return true;
+            }
+            return false;
+          }
+          var inherited = [], introduced = [];
+          final.forEach(function (f) { (isInherited(f) ? inherited : introduced).push(f); });
+          return { input: input, final: final, inherited: inherited, introduced: introduced };
+        }
+        // One human-readable clause per failure, e.g.
+        // «الحوض على حيطة فوق: الرخامة الفاضية 121 و0 سم
+        // والمطلوب 61 و46».
+        function hybLandingClause(f) {
+          if (f.kind === 'shared') {
+            return hybLandName(f.types[0]) + ' و' + hybLandName(f.types[1]) + ' على حيطة ' + hybWallNameAr(f.wall) + ': المسافة بينهم ' + hybFmtNum(f.gap) + ' سم والمطلوب ' + hybFmtNum(f.need) + ' سم على الأقل';
+          }
+          return hybLandName(f.type) + ' على حيطة ' + hybWallNameAr(f.wall) + ': الرخامة الفاضية ' + hybFmtNum(f.has[0]) + ' و' + hybFmtNum(f.has[1]) + ' سم والمطلوب ' + hybFmtNum(f.needs[0]) + ' و' + hybFmtNum(f.needs[1]);
+        }
+        // ---- Group 2: the WHOLE final gate, hard vs soft ----
+        // Ahmed (5 Dec 22:17 EET): «all rules are warnings;
+        // blocking only for the impossible». HARD = the kitchen
+        // physically cannot be used or built. SOFT = everything
+        // else: the design LOADS with a named warning (item +
+        // wall + has/needs numbers where applicable) in the
+        // movement banner and the status line, same pattern as
+        // the landing warning. HARD applies even when inherited.
+        // island_aisles is SPLIT: an aisle < 60 cm is HARD (no
+        // passage at all — narrower than a body turned sideways,
+        // including ~0 / touching / overlap); 60–91 cm is SOFT
+        // with the number (tight but passable). The class map
+        // below is only the FALLBACK for a check that fails
+        // without a detail record; island records carry their
+        // own kind from the split.
+        var HYB_GATE_CLASS = {
+          reply_json_only: 'hard', json_valid: 'hard', fields_count: 'hard',
+          pd_match: 'soft', pm_left: 'hard', entry_mapping: 'hard',
+          k_types: 'hard', no_invented_fields: 'hard',
+          required_coverage: 'hard', savedAt: 'hard', depths: 'hard',
+          corners: 'hard', fixed_points: 'soft', designNotes: 'soft',
+          cabinetPlan: 'soft', triangle_passes_rules: 'soft',
+          landing_passes_r8: 'soft', shared_landing: 'soft',
+          r10_passes: 'soft', wall_fit: 'hard', island_aisles: 'soft',
+          dishwasher: 'soft', opening_blocked: 'hard',
+          swing_blocked: 'hard', aisle_blocked: 'hard'
+        };
+        var HYB_GATE_OPEN_AR = { entry: 'باب الدخول', door: 'الباب', balcony: 'باب البلكونة', passage: 'الفتحة', window: 'الشباك' };
+        var HYB_GATE_ITEM_AR = { sink: 'الحوض', stove: 'البوتاجاز', fridge: 'التلاجة', freezer: 'الفريزر', oven: 'الفرن', micro: 'الميكروويف', dish: 'غسالة الأطباق', washer: 'غسالة الملابس', appl: 'الدولاب' };
+        var HYB_GATE_BLOCK_VERB = { sink: 'بيسد', stove: 'بيسد', fridge: 'بتسد', freezer: 'بتسد', oven: 'بيسد', micro: 'بيسد', dish: 'بتسد', washer: 'بتسد', appl: 'بيسد' };
+        function hybGateItemName(type) { return HYB_GATE_ITEM_AR[type] || type; }
+        function hybGateElName(el) { return hybGateItemName(el.type) + (el.inst === 2 ? ' التاني' : ''); }
+        function hybGateOpenName(want) { return HYB_GATE_OPEN_AR[want] || 'الفتحة'; }
+        // «التلاجة على حيطة شمال» / «الجزيرة» (no wall).
+        function hybGateFootLabel(f) {
+          return (f.wall && f.wall !== 'ISL') ? f.label + ' على حيطة ' + hybWallNameAr(f.wall) : f.label;
+        }
+        // ---- Island rect (factored out of hybIslandAisles) ----
+        // Returns {x1,y1,x2,y2,len,wid} in room coordinates, or
+        // null when there is no island. Same computation as
+        // hybIslandAisles used to do inline.
+        function hybIslandRect(fin, ctx, byId) {
+          if (!ctx.maps.fc.islOn) return null;
+          var fv = ctx.maps.fv;
+          var W = Math.max(hybNum(fv.lenA, 0), hybNum(fv.lenC, 0));
+          var Dp = Math.max(hybNum(fv.lenB, 0), hybNum(fv.lenD, 0));
+          var len = hybNum(byId.islLen ? byId.islLen.v : '', 180);
+          var wid = hybNum(byId.islWid ? byId.islWid.v : '', 98);
+          var x1 = NaN, y1 = NaN;
+          var mode = byId.islMode ? byId.islMode.v : '';
+          var fx = byId.islX ? parseFloat(byId.islX.v) : NaN;
+          var fy = byId.islY ? parseFloat(byId.islY.v) : NaN;
+          if (mode === 'manual' && isFinite(fx) && isFinite(fy)) { x1 = fx; y1 = fy; }
+          else {
+            var isl = null;
+            try {
+              var cfgs = {};
+              KEYS.forEach(function (V) { cfgs[V] = hybCfg(V); });
+              isl = resolveIsland(cfgs, W, Dp);
+            } catch (e) { isl = null; }
+            if (!isl) return null;
+            x1 = isl.x1; y1 = isl.y1; len = isl.len; wid = isl.wid;
+          }
+          return { x1: x1, y1: y1, x2: x1 + len, y2: y1 + wid, len: len, wid: wid };
+        }
+        // Per-side island aisle records (the split): < 60 cm is
+        // HARD, 60–91 cm is SOFT with the number.
+        function hybIslandAisleRecords(fin, ctx, byId) {
+          if (!ctx.maps.fc.islOn) return [];
+          var r = hybIslandRect(fin, ctx, byId);
+          if (!r) return [{ check: 'island_aisles', kind: 'soft', message: 'الجزيرة مفعّلة بس مش قادر أحسب مكانها — الممرات حواليها مش محسوبة' }];
+          var fv = ctx.maps.fv;
+          var W = Math.max(hybNum(fv.lenA, 0), hybNum(fv.lenC, 0));
+          var Dp = Math.max(hybNum(fv.lenB, 0), hybNum(fv.lenD, 0));
+          function runFace(k) { var c = hybCfg(k); return (c && c.set && c.kitchen) ? (c.baseDepth || 60) : 0; }
+          var sides = [
+            { wall: 'D', v: r.x1 - runFace('D') },
+            { wall: 'B', v: (W - runFace('B')) - r.x2 },
+            { wall: 'C', v: r.y1 - runFace('C') },
+            { wall: 'A', v: (Dp - runFace('A')) - r.y2 }
+          ];
+          var out = [];
+          sides.forEach(function (s) {
+            if (s.v >= 91 - 1e-9) return;
+            var hard = s.v < 60;
+            out.push({ check: 'island_aisles', kind: hard ? 'hard' : 'soft', message: 'الممر بين الجزيرة وحيطة ' + hybWallNameAr(s.wall) + ' = ' + Math.round(s.v) + ' سم (المطلوب 91 سم)' + (hard ? ' — مفيش ممر' : ''), wall: s.wall, has: Math.round(s.v), needs: 91 });
+          });
+          return out;
+        }
+        // ---- Gate footprints: items + island only ----
+        // Deliberately NOT the app's segFootprints (every segment):
+        // the panel flags plain corner cabinets, and the validated
+        // V2 design trips it — its B-wall corner cabinet clips the
+        // entry landing, the balcony route and the door arc, yet V2
+        // is a working kitchen. The gate blocks only for the
+        // impossible, so its footprints are the obstacles a design
+        // can actually place in a passage: the items themselves
+        // and the island. Plain cabinets are fixed by the tiling,
+        // only ever clip corners of these zones, and the panel
+        // still flags them after load. The peninsula is excluded
+        // too: its root placement needs the live layout (it never
+        // moves with the design), and the panel flags it after load.
+        // Room coordinates: x from D (left, 0) to B (right, W),
+        // y from C (top, 0) to A (bottom, Dp) — the same frame as
+        // segFootprints, with pd offsets converted via
+        // s = RIGHT_LOW ? L - pd - w : pd.
+        function hybGateItemRect(el, off, W, Dp) {
+          var w = el.w, dep = el.dep || 60;
+          if (el.wall === 'A') return { x1: W - off - w, y1: Dp - dep, x2: W - off, y2: Dp };
+          if (el.wall === 'B') return { x1: W - dep, y1: off, x2: W, y2: off + w };
+          if (el.wall === 'C') return { x1: off, y1: 0, x2: off + w, y2: dep };
+          return { x1: 0, y1: Dp - off - w, x2: dep, y2: Dp - off };
+        }
+        function hybGateFootprints(fin, ctx, pos) {
+          var W = ctx.W, Dp = ctx.H;
+          var fps = [];
+          ctx.items.forEach(function (el) {
+            var r = hybGateItemRect(el, pos[hybPosKey(el)], W, Dp);
+            r.label = hybGateElName(el);
+            r.wall = el.wall;
+            r.key = hybPosKey(el);
+            fps.push(r);
+          });
+          var isl = hybIslandRect(fin, ctx, hybById(fin || {}));
+          if (isl) fps.push({ x1: isl.x1, y1: isl.y1, x2: isl.x2, y2: isl.y2, label: 'الجزيرة', wall: 'ISL', key: 'island' });
+          // An oven / microwave inside a tall unit shares the
+          // tower's rect — keep one footprint for the unit.
+          var kept = [];
+          fps.forEach(function (r) {
+            for (var i = 0; i < kept.length; i++) {
+              var k = kept[i];
+              if (k.x1 <= r.x1 + 0.01 && k.y1 <= r.y1 + 0.01 && k.x2 >= r.x2 - 0.01 && k.y2 >= r.y2 - 0.01) return;
+            }
+            kept.push(r);
+          });
+          return kept;
+        }
+        // Shared geometry for the three new checks: footprints,
+        // room size, and the openings with their LAYOUT offset
+        // (sg.s — what openGeom / doorSector take) and hinge.
+        function hybGateGeom(fin, ctx, pos) {
+          var opens = [];
+          KEYS.forEach(function (V) {
+            var L = ctx.walls[V] ? ctx.walls[V].L : 0;
+            (ctx.walls[V].openings || []).forEach(function (o) {
+              var w = o.end - o.start;
+              var s = RIGHT_LOW[V] ? L - o.start - w : o.start;
+              opens.push({ wall: V, want: o.type, pos: s, w: w, hinge: o.hinge || '' });
+            });
+          });
+          return { fps: hybGateFootprints(fin, ctx, pos), W: ctx.W, Dp: ctx.H, opens: opens };
+        }
+        // findRoute with a parameterised band width. The gate's
+        // through-route is 60 cm — the narrowest passage a person
+        // can squeeze through sideways — not the app's NKBA 91 cm:
+        // the validated V2 design's route is clear at 60 and
+        // blocked at 91 (its own R17 panel says so), and V2 is a
+        // working kitchen.
+        function hybFindRoute(e, b, fps, W, Dp, bw0) {
+          var BW = bw0 || 60;
+          if (e.wall === b.wall) return { sameWall: true, rects: [], clear: false, blockers: [] };
+          function judge(rects, skips) {
+            var bl = [], area = 0, i;
+            for (i = 0; i < rects.length; i++) {
+              fps.forEach(function (f) {
+                if (f.wall === skips[i]) return;
+                var o = rectOverlap(rects[i], f);
+                if (o) { bl.push(f); area += o.area; }
+              });
+            }
+            return { rects: rects, clear: bl.length === 0, blockers: bl, area: area };
+          }
+          function better(cand, best, align) {
+            if (!best) return cand;
+            if (cand.clear !== best.clear) return cand.clear ? cand : best;
+            if (cand.clear) return align > best.align ? cand : best;
+            if (cand.area !== best.area) return cand.area < best.area ? cand : best;
+            return align > best.align ? cand : best;
+          }
+          var best = null, bestAlign = -1, t, t1, t2;
+          if (OPP[e.wall] === b.wall) {
+            var cross = e.horiz ? W : Dp;
+            var bw = Math.min(BW, cross);
+            var candT = {};
+            for (t = 0; t <= cross - bw + 0.01; t += 5) candT[Math.round(t)] = 1;
+            [e.span[0], e.span[1] - bw, (e.span[0] + e.span[1]) / 2 - bw / 2, b.span[0], b.span[1] - bw, (b.span[0] + b.span[1]) / 2 - bw / 2].forEach(function (v) {
+              candT[Math.round(Math.min(Math.max(0, v), Math.max(0, cross - bw)))] = 1;
+            });
+            Object.keys(candT).forEach(function (tk) {
+              t = parseFloat(tk);
+              var band = [t, t + bw];
+              var oE = spanOverlap(band, e.span), oB = spanOverlap(band, b.span);
+              if (oE < Math.min(BW, e.w) - 15 || oB < Math.min(BW, b.w) - 15) return;
+              var rect = e.horiz ? { x1: t, x2: t + bw, y1: 0, y2: Dp } : { x1: 0, x2: W, y1: t, y2: t + bw };
+              var j = judge([rect], [null]);
+              j.blockers = j.blockers.filter(function (f) { return f.wall !== e.wall && f.wall !== b.wall; });
+              j.clear = j.blockers.length === 0;
+              var align = Math.min(oE, oB);
+              var nb = better(j, best, align);
+              if (nb === j) { best = j; bestAlign = align; }
+            });
+            if (best && bw < BW) best.clear = false;
+            return best || { rects: [], clear: false, blockers: [] };
+          }
+          var crossB = b.horiz ? W : Dp, crossE = e.horiz ? W : Dp;
+          var bwB = Math.min(BW, crossB), bwE = Math.min(BW, crossE);
+          function alignedVals(o, bw, cross) {
+            var vals = {}, v;
+            for (v = 0; v <= cross - bw + 0.01; v += 10) vals[Math.round(v)] = 1;
+            [o.span[0], o.span[1] - bw, (o.span[0] + o.span[1]) / 2 - bw / 2].forEach(function (x) {
+              vals[Math.round(Math.min(Math.max(0, x), Math.max(0, cross - bw)))] = 1;
+            });
+            return Object.keys(vals).map(function (k2) { return parseFloat(k2); }).filter(function (v2) {
+              return spanOverlap([v2, v2 + bw], o.span) >= Math.min(BW, o.w) - 15;
+            });
+          }
+          alignedVals(b, bwB, crossB).forEach(function (vB) {
+            alignedVals(e, bwE, crossE).forEach(function (vE) {
+              var bandB, bandE;
+              if (b.horiz) {
+                bandB = { x1: vB, x2: vB + bwB, y1: b.wall === 'A' ? vE : 0, y2: b.wall === 'A' ? Dp : vE + bwE };
+                bandE = { x1: e.wall === 'D' ? 0 : vB, x2: e.wall === 'D' ? vB + bwB : W, y1: vE, y2: vE + bwE };
+              } else {
+                bandB = { x1: b.wall === 'D' ? 0 : vE, x2: b.wall === 'D' ? vE + bwE : W, y1: vB, y2: vB + bwB };
+                bandE = { x1: vE, x2: vE + bwE, y1: e.wall === 'A' ? vB : 0, y2: e.wall === 'A' ? Dp : vB + bwB };
+              }
+              var j = judge([bandB, bandE], [b.wall, e.wall]);
+              var align = Math.min(spanOverlap([vB, vB + bwB], b.span), spanOverlap([vE, vE + bwE], e.span));
+              var nb = better(j, best, align);
+              if (nb === j) { best = j; bestAlign = align; }
+            });
+          });
+          if (best && (bwB < BW || bwE < BW)) best.clear = false;
+          return best || { rects: [], clear: false, blockers: [] };
+        }
+        // ---- New check 1: an item over an opening span ----
+        // Final positions + ctx.walls[].openings. cabinetPlan
+        // tiling failure catches this only indirectly and
+        // unnamed — this names the item, the wall and the
+        // covered span. Windows are out of scope by definition
+        // (hybSolveContext excludes them from openings).
+        function hybOpeningBlockedRecords(fin, ctx, pos) {
+          var out = [];
+          KEYS.forEach(function (V) {
+            var wall = ctx.walls[V];
+            (wall.openings || []).forEach(function (o) {
+              wall.items.forEach(function (el) {
+                var off = pos[hybPosKey(el)];
+                var a = Math.max(off, o.start), b = Math.min(off + el.w, o.end);
+                if (b - a > 0) {
+                  out.push({
+                    check: 'opening_blocked', kind: 'hard',
+                    message: hybGateElName(el) + ' على حيطة ' + hybWallNameAr(V) + ' ' + (HYB_GATE_BLOCK_VERB[el.type] || 'بيسد') + ' ' + hybGateOpenName(o.type) + ' (من ' + Math.round(a) + ' لـ ' + Math.round(b) + ' سم)',
+                    item: hybPosKey(el), wall: V, has: [Math.round(a), Math.round(b)], needs: [o.start, o.end]
+                  });
+                }
+              });
+            });
+          });
+          return out;
+        }
+        // ---- New check 2: a door / balcony swing arc hitting an item ----
+        // The app's own door-arc geometry (doorSector / inSector),
+        // same 5 cm sampling grid and 2 cm inset as its R8 check.
+        // Footprints are items + island only (see above): a plain
+        // cabinet clipping the arc's corner is the panel's job.
+        function hybSwingBlockedRecords(fin, ctx, pos) {
+          var g = hybGateGeom(fin, ctx, pos);
+          var out = [];
+          var sectors = [];
+          g.opens.forEach(function (o) {
+            if (o.want === 'entry' || o.want === 'door' || o.want === 'balcony') {
+              sectors.push({ wall: o.wall, want: o.want, sec: doorSector(o.wall, { pos: o.pos, w: o.w, hinge: o.hinge }, g.W, g.Dp) });
+            }
+          });
+          sectors.forEach(function (sd) {
+            var hit = {};
+            for (var gx = sd.sec.hx - sd.sec.r; gx <= sd.sec.hx + sd.sec.r; gx += 5) {
+              for (var gy = sd.sec.hy - sd.sec.r; gy <= sd.sec.hy + sd.sec.r; gy += 5) {
+                if (!inSector(sd.sec, gx, gy)) continue;
+                g.fps.forEach(function (f) {
+                  if (gx > f.x1 + 2 && gx < f.x2 - 2 && gy > f.y1 + 2 && gy < f.y2 - 2) hit[f.key] = f;
+                });
+              }
+            }
+            Object.keys(hit).forEach(function (k) {
+              var f = hit[k];
+              out.push({
+                check: 'swing_blocked', kind: 'hard',
+                message: 'قوس ' + hybGateOpenName(sd.want) + ' على حيطة ' + hybWallNameAr(sd.wall) + ' بيصطدم بـ' + hybGateFootLabel(f) + ' — الباب مش هيفتح بحرية',
+                wall: sd.wall
+              });
+            });
+          });
+          for (var i = 0; i < sectors.length; i++) {
+            for (var j = i + 1; j < sectors.length; j++) {
+              var A = sectors[i], B = sectors[j], clash = false;
+              for (var px = A.sec.hx - A.sec.r; px <= A.sec.hx + A.sec.r && !clash; px += 5) {
+                for (var py = A.sec.hy - A.sec.r; py <= A.sec.hy + A.sec.r && !clash; py += 5) {
+                  if (inSector(A.sec, px, py) && inSector(B.sec, px, py)) clash = true;
+                }
+              }
+              if (clash) {
+                out.push({
+                  check: 'swing_blocked', kind: 'hard',
+                  message: 'قوس ' + hybGateOpenName(A.want) + ' على حيطة ' + hybWallNameAr(A.wall) + ' بيصطدم بقوس ' + hybGateOpenName(B.want) + ' على حيطة ' + hybWallNameAr(B.wall) + ' — البابين هيخبطوا في بعض'
+                });
+              }
+            }
+          }
+          return out;
+        }
+        // ---- New check 3: entry landing + entry<->balcony route ----
+        // Defined from the app's R11 / prompt rule R11 («keep the
+        // balcony path clear (≥91 cm), and keep the entry-door
+        // landing clear») and its R17 geometry (openGeom /
+        // hybFindRoute), with the gate's own lines: the landing is
+        // the opening span × 91 cm deep (as the app); the
+        // through-route is a 60 cm band (see hybFindRoute) — 91
+        // would reject the validated V2 design. Landings are
+        // checked for entry doors, and for balcony doors only
+        // when there is no entry (as computeR17 does). Entry +
+        // balcony on the same wall: no route record (the app
+        // warns only). No entry / door / passage on any wall at
+        // all: HARD «مفيش دخول للمطبخ» (the app's R17 errors).
+        // An item already named by opening_blocked for an opening
+        // on the same wall is not named again as a landing blocker.
+        function hybAisleBlockedRecords(fin, ctx, pos) {
+          var g = hybGateGeom(fin, ctx, pos);
+          var out = [];
+          var opens = g.opens;
+          var anyKitchen = KEYS.some(function (V) { return ctx.walls[V].kitchen; });
+          var hasAccess = opens.some(function (o) { return o.want === 'entry' || o.want === 'door' || o.want === 'passage'; });
+          if (anyKitchen && !hasAccess) {
+            out.push({ check: 'aisle_blocked', kind: 'hard', message: 'مفيش باب دخول ولا فتحة دخول في المطبخ — محدش هيعرف يدخله' });
+            return out;
+          }
+          var ob = hybOpeningBlockedRecords(fin, ctx, pos);
+          var obByWall = {};
+          ob.forEach(function (r) { (obByWall[r.wall] = obByWall[r.wall] || {})[r.item] = 1; });
+          var geos = opens.map(function (o) { return openGeom(o.wall, { type: o.want, pos: o.pos, w: o.w }, g.W, g.Dp); });
+          var entries = geos.filter(function (o) { return o.type === 'entry'; });
+          var balconies = geos.filter(function (o) { return o.type === 'balcony'; });
+          var landings = [];
+          entries.forEach(function (o) { landings.push({ op: o, kind: 'entry' }); });
+          if (balconies.length && !entries.length) balconies.forEach(function (o) { landings.push({ op: o, kind: 'balcony' }); });
+          landings.forEach(function (ld) {
+            var blockers = blockersIn(ld.op.landing, g.fps).filter(function (f) {
+              return !(obByWall[ld.op.wall] && obByWall[ld.op.wall][f.key]);
+            });
+            if (!blockers.length) return;
+            var labels = [], seen = {};
+            blockers.forEach(function (f) { var l = hybGateFootLabel(f); if (!seen[l]) { seen[l] = 1; labels.push(l); } });
+            var nm = ld.kind === 'entry' ? 'مساحة هبوط باب الدخول' : 'المساحة قدّام باب البلكونة';
+            out.push({
+              check: 'aisle_blocked', kind: 'hard',
+              message: nm + ' على حيطة ' + hybWallNameAr(ld.op.wall) + ' مسدودة بـ' + labels.join('، ') + ' — لازم تفضل فاضية (عرض الفتحة × 91 سم عمق)',
+              wall: ld.op.wall
+            });
+          });
+          if (entries.length && balconies.length) {
+            var route = hybFindRoute(entries[0], balconies[0], g.fps, g.W, g.Dp, 60);
+            if (route && !route.sameWall && !route.clear) {
+              var bl = route.blockers || [];
+              var labels2 = [], seen2 = {};
+              bl.forEach(function (f) { var l = hybGateFootLabel(f); if (!seen2[l]) { seen2[l] = 1; labels2.push(l); } });
+              out.push({
+                check: 'aisle_blocked', kind: 'hard',
+                message: 'طريق البلكونة مش فاضي — لازم يفضل ممر بعرض 60 سم من باب الدخول لباب البلكونة، وبيقطعه دلوقتي: ' + (labels2.length ? labels2.join('، ') : 'عرض الغرفة نفسه أقل من 60 سم')
+              });
+            }
+          }
+          return out;
+        }
+        // ---- Gate diagnostics: a NAMED record per failure ----
+        // hybGateDiagnose(fin, ctx, fgate, land) returns
+        // {records, hard, soft, landing}. Every record is
+        // {check, kind ('hard'|'soft'), message, ...} with item /
+        // wall / has / needs where applicable. The raw gate stays
+        // raw (hybVerifyFinal is untouched by this); the
+        // EFFECTIVE gate is built from these records in afterDraft.
+        function hybGateDiagnose(fin, ctx, fgate, land) {
+          var byId = hybById(fin || {});
+          var pos = hybFinalPositions(fin || {}, ctx);
+          var req = hybRequired();
+          var known = hybKnownSet(req);
+          var fieldsArr = (fin && Array.isArray(fin.fields)) ? fin.fields : [];
+          var reqIds = Object.keys(req.fields), present = 0;
+          reqIds.forEach(function (id) { if (byId[id]) present++; });
+          var records = [];
+          function rec(check, kind, message, extra) {
+            var r = { check: check, kind: kind, message: message };
+            if (extra) for (var k in extra) r[k] = extra[k];
+            records.push(r);
+            return r;
+          }
+          function isFailed(name) { return fgate.failed.indexOf(name) >= 0; }
+          land = land || hybLandingCompare(fin, ctx);
+          if (isFailed('reply_json_only')) rec('reply_json_only', 'hard', 'الرد مش JSON سليم بالشكل المطلوب — لازم يكون كائن فيه fields وdesignNotes وcabinetPlan');
+          if (isFailed('json_valid')) rec('json_valid', 'hard', 'الرد فيه JSON مكسور — مش قادر أقراه');
+          if (isFailed('fields_count')) {
+            var missing = reqIds.filter(function (id) { return !byId[id]; });
+            rec('fields_count', 'hard', 'ناقص ' + missing.length + ' حقل من الحقول المطلوبة (' + present + ' من ' + reqIds.length + ')' + (missing.length ? ' — أولها: ' + missing.slice(0, 3).join('، ') : ''), { has: present, needs: reqIds.length });
+          }
+          if (isFailed('pd_match')) {
+            ctx.items.forEach(function (el) {
+              var v = pos[hybPosKey(el)], inn = hybInOff(el);
+              if (el.inst === 1 && (el.type === 'sink' || el.type === 'stove')) {
+                if (Math.abs(v - inn) > 20) rec('pd_match', 'soft', hybGateElName(el) + ' اتحرك من ' + inn + ' لـ ' + v + ' سم (المسموح 20 سم)', { item: hybPosKey(el), wall: el.wall, has: [inn, v], needs: 20 });
+              } else if (Math.round(v) !== inn) {
+                rec('pd_match', 'soft', hybGateElName(el) + ' اتحرك من ' + inn + ' لـ ' + v + ' سم وهي مش مسموح تتحرك', { item: hybPosKey(el), wall: el.wall, has: [inn, v], needs: inn });
+              }
+            });
+          }
+          if (isFailed('pm_left')) {
+            var pmBad = [];
+            Object.keys(req.fields).forEach(function (id) { if (req.fields[id].gate === 'pm' && (!byId[id] || byId[id].v !== 'left')) pmBad.push(id); });
+            rec('pm_left', 'hard', 'pm مش left في: ' + pmBad.join('، '));
+          }
+          if (isFailed('entry_mapping')) {
+            var enBad = [];
+            Object.keys(req.fields).forEach(function (id) {
+              var r = req.fields[id];
+              if (r.gate !== 'entry') return;
+              var f = byId[id];
+              if (!f || String(f.v) !== String(r.v)) enBad.push(id);
+              else if ((id.indexOf('openDir') === 0 || id.indexOf('open2Dir') === 0) && f.v === '') enBad.push(id);
+            });
+            rec('entry_mapping', 'hard', 'حقول الفتحات مش مطابقة للدخل: ' + enBad.join('، '));
+          }
+          if (isFailed('k_types')) {
+            var kBad = [];
+            if (!Array.isArray(fin && fin.fields)) kBad.push('(fields مش مصفوفة)');
+            else fieldsArr.forEach(function (f) {
+              if (!f || typeof f.id !== 'string') return;
+              if (f.k !== 'v' && f.k !== 'c') kBad.push(f.id);
+              else if (f.k === 'v' && typeof f.v !== 'string') kBad.push(f.id);
+              else if (f.k === 'c' && typeof f.v !== 'boolean') kBad.push(f.id);
+              else if (HYB_BOOL4[f.id] && f.k !== 'c') kBad.push(f.id);
+            });
+            rec('k_types', 'hard', 'حقول بقيم مش مظبوطة النوع: ' + kBad.join('، '));
+          }
+          if (isFailed('no_invented_fields')) {
+            var inv = [];
+            fieldsArr.forEach(function (f) { if (f && typeof f.id === 'string' && !known[f.id] && inv.indexOf(f.id) < 0) inv.push(f.id); });
+            rec('no_invented_fields', 'hard', 'حقول مخترعة مش في الفورم: ' + inv.join('، '));
+          }
+          if (isFailed('required_coverage')) {
+            var covParts = [];
+            var covMiss = reqIds.filter(function (id) { return !byId[id]; });
+            if (covMiss.length) covParts.push('حقول ناقصة: ' + covMiss.slice(0, 3).join('، '));
+            var fradios = (fin && fin.radios) || {};
+            var radMiss = Object.keys(req.radios).filter(function (nm) { return !(nm in fradios); });
+            if (radMiss.length) covParts.push('راديوهات ناقصة: ' + radMiss.slice(0, 3).join('، '));
+            rec('required_coverage', 'hard', 'ناقص تغطية — ' + (covParts.join('؛ ') || 'حقول أو راديوهات ناقصة'));
+          }
+          if (isFailed('savedAt')) rec('savedAt', 'hard', 'savedAt لازم يبقى 1970-01-01T00:00:00.000Z', { has: fin ? fin.savedAt : null, needs: HYB_SAVEDAT });
+          if (isFailed('depths')) {
+            var depBad = [];
+            Object.keys(req.fields).forEach(function (id) {
+              var r = req.fields[id];
+              if (r.gate !== 'dep') return;
+              var f = byId[id];
+              if (!f || String(f.v) !== String(r.v)) depBad.push(id);
+            });
+            rec('depths', 'hard', 'أعماق مش مطابقة للدخل: ' + depBad.join('، '));
+          }
+          if (isFailed('corners')) {
+            var CEN2 = { none: 1, blind: 1, diagonal: 1, carousel: 1, rukna: 1 };
+            var CUEN2 = { same: 1, none: 1, blind: 1, diagonal: 1, carousel: 1, rukna: 1, openshelf: 1 };
+            var corBad = [];
+            KEYS.forEach(function (V) {
+              if (!byId['corner' + V] || !CEN2[byId['corner' + V].v]) corBad.push('corner' + V);
+              if (!byId['cornerUp' + V] || !CUEN2[byId['cornerUp' + V].v]) corBad.push('cornerUp' + V);
+            });
+            rec('corners', 'hard', 'معالجة ركن مش صالحة: ' + corBad.join('، '));
+          }
+          if (isFailed('fixed_points')) {
+            [['sink', ctx.plumb, 'نقطة الصرف'], ['stove', ctx.gas, 'نقطة الغاز']].forEach(function (pr) {
+              var X = hybFindItem(ctx.items, pr[0]), pt = pr[1];
+              if (!X || !pt) return;
+              var dIn = Math.abs((hybInOff(X) + X.w / 2) - pt.point);
+              var dFin = Math.abs((pos[hybPosKey(X)] + X.w / 2) - pt.point);
+              if (!(dFin <= 60 + 1e-9 || dFin <= dIn + 1e-9)) {
+                rec('fixed_points', 'soft', hybGateElName(X) + ' بعيد عن ' + pr[2] + ': ' + Math.round(dFin) + ' سم (المقبول ≤60 سم، وكان ' + Math.round(dIn) + ' سم في المخطط)', { item: hybPosKey(X), wall: X.wall, has: Math.round(dFin), needs: 60 });
+              }
+            });
+          }
+          if (isFailed('designNotes')) {
+            var dn = fin && fin.designNotes;
+            var dnMsg = (!Array.isArray(dn) || !dn.length) ? 'ملاحظات التصميم فاضية' : (dn.some(function (s) { return typeof s !== 'string'; }) ? 'فيه ملاحظة مش نص' : 'فيه ملاحظة أطول من 140 حرف');
+            rec('designNotes', 'soft', dnMsg);
+          }
+          if (isFailed('cabinetPlan')) {
+            var plan = fin && fin.cabinetPlan;
+            if (!Array.isArray(plan)) {
+              rec('cabinetPlan', 'soft', 'مفيش تقطيع دواليب في الرد');
+            } else {
+              var kw = {};
+              KEYS.forEach(function (V) { if (ctx.walls[V].kitchen) kw[V] = true; });
+              var seen = {};
+              plan.forEach(function (e) {
+                if (!e || !e.wall) return;
+                if (!kw[e.wall]) rec('cabinetPlan', 'soft', 'تقطيع دواليب لحيطة مش مطبخ: ' + hybWallNameAr(e.wall), { wall: e.wall });
+                seen[e.wall] = (seen[e.wall] || 0) + 1;
+              });
+              KEYS.forEach(function (V) {
+                if (!kw[V]) return;
+                if (!seen[V]) rec('cabinetPlan', 'soft', 'مفيش تقطيع دواليب لحيطة ' + hybWallNameAr(V), { wall: V });
+                else if (seen[V] > 1) rec('cabinetPlan', 'soft', 'تقطيع دواليب مكرر لحيطة ' + hybWallNameAr(V), { wall: V });
+                else {
+                  var ent = null;
+                  plan.forEach(function (e) { if (e && e.wall === V) ent = e; });
+                  if (ent && !hybWallPlanOk(ent, ctx.walls[V], pos)) rec('cabinetPlan', 'soft', 'تقطيع الدواليب على حيطة ' + hybWallNameAr(V) + ' فيه مشكلة (فجوة أو تداخل أو علبة مش متغطية)', { wall: V });
+                }
+              });
+            }
+          }
+          if (isFailed('triangle_passes_rules')) {
+            var sides = hybTriSides(ctx, pos, null, 0);
+            if (sides) {
+              var tot = sides[0] + sides[1] + sides[2];
+              rec('triangle_passes_rules', 'soft', 'مثلث العمل: الأضلاع ' + hybFmtNum(sides[0]) + ' / ' + hybFmtNum(sides[1]) + ' / ' + hybFmtNum(sides[2]) + ' سم والمجموع ' + hybFmtNum(tot) + ' سم — المطلوب كل ضلع 122–274 سم والمجموع ≤792 سم', { has: [sides[0], sides[1], sides[2], tot], needs: [122, 274, 792] });
+            }
+          }
+          if (isFailed('landing_passes_r8') || isFailed('shared_landing')) {
+            var inhKeys = {};
+            land.inherited.forEach(function (f) { inhKeys[f.kind + '|' + f.key] = 1; });
+            land.final.forEach(function (f) {
+              var extra = { failKind: f.kind, key: f.key, wall: f.wall, inherited: !!inhKeys[f.kind + '|' + f.key] };
+              if (f.kind === 'r8') { extra.type = f.type; extra.has = f.has; extra.needs = f.needs; }
+              else { extra.types = f.types; extra.gap = f.gap; extra.need = f.need; }
+              rec(f.kind === 'r8' ? 'landing_passes_r8' : 'shared_landing', 'soft', hybLandingClause(f), extra);
+            });
+          }
+          if (isFailed('r10_passes')) {
+            var gapN = byId.inGapH ? parseFloat(byId.inGapH.v) : NaN;
+            var fuel = byId.inStoveFuel ? byId.inStoveFuel.v : 'gas';
+            var need10 = fuel === 'electric' ? 65 : 75;
+            rec('r10_passes', 'soft', isFinite(gapN) ? ('الفراغ فوق البوتاجاز ' + Math.round(gapN) + ' سم والمطلوب ' + need10 + ' سم (' + (fuel === 'electric' ? 'كهربا' : 'غاز') + ')') : 'الفراغ فوق البوتاجاز مش محدد', { has: isFinite(gapN) ? Math.round(gapN) : null, needs: need10 });
+          }
+          if (isFailed('wall_fit')) {
+            KEYS.forEach(function (V) {
+              var wall = ctx.walls[V];
+              if (!wall.kitchen) return;
+              var sum = wall.resLo + wall.resHi;
+              wall.items.forEach(function (el) { sum += el.w; });
+              if (sum > wall.L + 0.11) rec('wall_fit', 'hard', 'حيطة ' + hybWallNameAr(V) + ': العلب والحجوزات ' + Math.round(sum) + ' سم أطول من الحيطة ' + Math.round(wall.L) + ' سم', { wall: V, has: Math.round(sum), needs: Math.round(wall.L) });
+            });
+          }
+          if (isFailed('island_aisles')) {
+            hybIslandAisleRecords(fin, ctx, byId).forEach(function (r) { records.push(r); });
+          }
+          if (isFailed('dishwasher')) {
+            var dish = hybFindItem(ctx.items, 'dish'), sinkEl = hybFindItem(ctx.items, 'sink');
+            if (dish && sinkEl) {
+              if (dish.wall !== sinkEl.wall) {
+                rec('dishwasher', 'soft', 'غسالة الأطباق على حيطة ' + hybWallNameAr(dish.wall) + ' والحوض على حيطة ' + hybWallNameAr(sinkEl.wall) + ' — المطلوب نفس الحيطة');
+              } else {
+                var dOff = pos[hybPosKey(dish)], sOff = pos[hybPosKey(sinkEl)];
+                var gap = Math.max(0, Math.max(dOff, sOff) - Math.min(dOff + dish.w, sOff + sinkEl.w));
+                if (gap > 91 + 1e-9) rec('dishwasher', 'soft', 'غسالة الأطباق بعيدة عن الحوض: ' + Math.round(gap) + ' سم (المطلوب ≤91 سم)', { has: Math.round(gap), needs: 91 });
+              }
+            }
+          }
+          // The three new checks are the record functions themselves.
+          hybOpeningBlockedRecords(fin, ctx, pos).forEach(function (r) { records.push(r); });
+          hybSwingBlockedRecords(fin, ctx, pos).forEach(function (r) { records.push(r); });
+          hybAisleBlockedRecords(fin, ctx, pos).forEach(function (r) { records.push(r); });
+          // Safety net: every raw failure must carry a record.
+          fgate.failed.forEach(function (c) {
+            var covered = records.some(function (r) { return r.check === c; });
+            if (!covered) rec(c, HYB_GATE_CLASS[c] || 'soft', 'الفحص ' + c + ' فشل (من غير تفاصيل مسجلة)');
+          });
+          var hard = records.filter(function (r) { return r.kind === 'hard'; });
+          var soft = records.filter(function (r) { return r.kind !== 'hard'; });
+          return { records: records, hard: hard, soft: soft, landing: land };
         }
         function hybTriSides(ctx, pos, X, candOff) {
           function ctr(type) {
@@ -19267,31 +19928,16 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         }
         function hybIslandAisles(fin, ctx, byId) {
           if (!ctx.maps.fc.islOn) return true;
+          var r = hybIslandRect(fin, ctx, byId);
+          if (!r) return false;
           var fv = ctx.maps.fv;
           var W = Math.max(hybNum(fv.lenA, 0), hybNum(fv.lenC, 0));
           var Dp = Math.max(hybNum(fv.lenB, 0), hybNum(fv.lenD, 0));
-          var len = hybNum(byId.islLen ? byId.islLen.v : '', 180);
-          var wid = hybNum(byId.islWid ? byId.islWid.v : '', 98);
-          var x1 = NaN, y1 = NaN;
-          var mode = byId.islMode ? byId.islMode.v : '';
-          var fx = byId.islX ? parseFloat(byId.islX.v) : NaN;
-          var fy = byId.islY ? parseFloat(byId.islY.v) : NaN;
-          if (mode === 'manual' && isFinite(fx) && isFinite(fy)) { x1 = fx; y1 = fy; }
-          else {
-            var isl = null;
-            try {
-              var cfgs = {};
-              KEYS.forEach(function (V) { cfgs[V] = hybCfg(V); });
-              isl = resolveIsland(cfgs, W, Dp);
-            } catch (e) { isl = null; }
-            if (!isl) return false;
-            x1 = isl.x1; y1 = isl.y1; len = isl.len; wid = isl.wid;
-          }
           function runFace(k) { var c = hybCfg(k); return (c && c.set && c.kitchen) ? (c.baseDepth || 60) : 0; }
-          var west = x1 - runFace('D');
-          var east = (W - runFace('B')) - (x1 + len);
-          var north = y1 - runFace('C');
-          var south = (Dp - runFace('A')) - (y1 + wid);
+          var west = r.x1 - runFace('D');
+          var east = (W - runFace('B')) - r.x2;
+          var north = r.y1 - runFace('C');
+          var south = (Dp - runFace('A')) - r.y2;
           return west >= 91 - 1e-9 && east >= 91 - 1e-9 && north >= 91 - 1e-9 && south >= 91 - 1e-9;
         }
         function hybVerifyFinal(fin, ctx) {
@@ -19382,6 +20028,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             }
           }
           set('dishwasher', dishOk);
+          // New gate checks (group 2): an item over an opening,
+          // a door swing hitting an item, a blocked entry /
+          // balcony passage. The record functions are the check:
+          // any record means the check fails.
+          set('opening_blocked', hybOpeningBlockedRecords(fin, ctx, pos).length === 0);
+          set('swing_blocked', hybSwingBlockedRecords(fin, ctx, pos).length === 0);
+          set('aisle_blocked', hybAisleBlockedRecords(fin, ctx, pos).length === 0);
           var failed = Object.keys(checks).filter(function (k) { return !checks[k]; });
           return { pass: failed.length === 0, checks: checks, failed: failed };
         }
@@ -19421,6 +20074,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           hybState.lastSolve = null;
           hybState.lastFinal = null;
           hybState.lastGate = null;
+          hybState.lastLanding = null;
+          hybState.lastGateDetails = null;
           hybHideBanner();
           var btn = $('autoDesignBtn');
           function fail(msg) {
@@ -19494,12 +20149,52 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             hybState.lastSolve = solved.log;
             hybState.lastFinal = solved.final;
             var fgate = hybVerifyFinal(solved.final, ctx);
-            hybState.lastGate = fgate;
-            if (!fgate.pass) {
-              failRun('التصميم ما عدّاش الفحص النهائي (' + fgate.failed.join('، ') + ') فاترمى ومفيش حاجة اتحمّلت — جرّب تاني.' + costSuffix());
+            var land = hybLandingCompare(solved.final, ctx);
+            var diag = hybGateDiagnose(solved.final, ctx, fgate, land);
+            hybState.lastLanding = land;
+            hybState.lastGateDetails = diag;
+            // The EFFECTIVE gate: HARD failures block the load,
+            // SOFT failures are warnings. lastGate reports the
+            // effective outcome — failed = the hard checks only,
+            // soft-failed checks read true (they did not block).
+            var hardChecks = {};
+            diag.hard.forEach(function (r) { hardChecks[r.check] = 1; });
+            var effFailed = fgate.failed.filter(function (c) { return hardChecks[c]; });
+            var effChecks = {};
+            Object.keys(fgate.checks).forEach(function (k) { effChecks[k] = hardChecks[k] ? false : true; });
+            hybState.lastGate = { pass: effFailed.length === 0, checks: effChecks, failed: effFailed };
+            if (diag.hard.length) {
+              // Still rejects — but the message NAMES what blocks
+              // what, never a bare code. HARD applies even when
+              // inherited: an impossible kitchen is impossible
+              // whoever drew it.
+              failRun('التصميم ما عدّاش الفحص النهائي — ' + diag.hard.map(function (r) { return r.message; }).join('؛ ') + ' فاترمى ومفيش حاجة اتحمّلت — جرّب تاني.' + costSuffix());
             }
             var lines = hybLoadFinal(solved.final, solved.log);
-            hybStatus((lines.length ? 'تم التصميم.' : 'تم التصميم — مفيش تحريك.') + costSuffix());
+            // SOFT warnings: landing inherited / landing introduced
+            // (wording kept from group 1) / everything else — in
+            // the movement banner (copied to the first-view result
+            // by mkShowResult) and in the status line (copied to
+            // the planner status by mkRunFromPlanner).
+            var warnLines = [];
+            var inh = diag.soft.filter(function (r) { return (r.check === 'landing_passes_r8' || r.check === 'shared_landing') && r.inherited; });
+            var intr = diag.soft.filter(function (r) { return (r.check === 'landing_passes_r8' || r.check === 'shared_landing') && !r.inherited; });
+            var other = diag.soft.filter(function (r) { return r.check !== 'landing_passes_r8' && r.check !== 'shared_landing'; });
+            if (inh.length) warnLines.push('تنبيه: ' + inh.map(function (r) { return r.message; }).join('؛ ') + ' — وده موجود في المخطط الأصلي نفسه، فالتصميم اتحمّل زي ما هو.');
+            if (intr.length) warnLines.push('تنبيه: ' + intr.map(function (r) { return r.message; }).join('؛ ') + ' — ده من التصميم نفسه.');
+            if (other.length) warnLines.push('تنبيه: ' + other.map(function (r) { return r.message; }).join('؛ ') + '.');
+            if (warnLines.length) {
+              var bn2 = $('autoMoveBanner'), bl2 = $('autoMoveBannerLines');
+              if (bn2 && bl2) {
+                if (!lines.length) bl2.innerHTML = '';
+                bl2.innerHTML += warnLines.map(function (s) { return '<p>' + esc(s) + '</p>'; }).join('');
+                bn2.hidden = false;
+              }
+              hybState.lastBanner = (hybState.lastBanner ? hybState.lastBanner + '\n' : '') + warnLines.join('\n');
+              hybStatus((lines.length ? 'تم التصميم.' : 'تم التصميم — مفيش تحريك.') + ' ' + warnLines.join(' ') + costSuffix());
+            } else {
+              hybStatus((lines.length ? 'تم التصميم.' : 'تم التصميم — مفيش تحريك.') + costSuffix());
+            }
             if (btn) btn.disabled = false;
             return solved.final;
           }
@@ -19552,9 +20247,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           verifyForm: function (draft) { return hybVerifyForm(draft, hybState.lastRawReply); },
           solveDraft: function (draft) { return hybSolveDraft(draft); },
           verifyFinal: function (fin) { return hybVerifyFinal(fin); },
+          gateDetails: function (fin) { var c = hybSolveContext(); var fg = hybVerifyFinal(fin, c); return hybGateDiagnose(fin, c, fg, hybLandingCompare(fin, c)); },
           lastPrompt: null, lastRawReply: null, lastDraft: null, lastError: null
         };
-        ['lastPrompt', 'lastRawReply', 'lastDraft', 'lastError', 'lastCostEgp', 'lastRequired', 'lastFormGate', 'lastRetry', 'lastSolve', 'lastFinal', 'lastGate', 'lastBanner'].forEach(function (k) {
+        ['lastPrompt', 'lastRawReply', 'lastDraft', 'lastError', 'lastCostEgp', 'lastRequired', 'lastFormGate', 'lastRetry', 'lastSolve', 'lastFinal', 'lastGate', 'lastLanding', 'lastGateDetails', 'lastBanner'].forEach(function (k) {
           Object.defineProperty(window.__hybrid, k, { enumerable: true, configurable: true, get: function () { return hybState[k]; } });
         });
 
