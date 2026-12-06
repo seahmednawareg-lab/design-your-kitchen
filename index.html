@@ -841,20 +841,22 @@
     --danger:#b3372c; --danger-soft:#fbe9e6; --shadow:0 1px 3px rgba(20,40,50,.10),0 6px 18px rgba(20,40,50,.06);
     --radius:14px;
   }
-@media (prefers-color-scheme: dark){#mkhtt{
+@media (prefers-color-scheme: dark){
+#mkhtt{
       --bg:#10161a; --card:#1a232a; --ink:#e8eef1; --ink2:#a7b6be; --line:#33424c;
       --teal:#3db3a4; --teal-soft:#173330; --amber:#f0a63c; --amber-soft:#3a2c12;
       --paper:#151d22; --grid:#2b3942; --grid-m:#3d4f5b; --wall:#cfe0e8;
       --danger:#e07a6d; --danger-soft:#3a201c; --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3);
-    }}
+    }
+  }
 #mkhtt, #mkhtt *{box-sizing:border-box}
-#mkhtt #vizLinkBtn, #mkhtt #vizLinkOut{display:none !important}
 #mkhtt{-webkit-text-size-adjust:100%}
 #mkhtt{margin:0;background:var(--bg);color:var(--ink);
     font-family:"IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;font-size:15px;line-height:1.55}
 #mkhtt h1, #mkhtt h2, #mkhtt h3{font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif;margin:0}
 #mkhtt button, #mkhtt [role="button"], #mkhtt select, #mkhtt summary, #mkhtt input:not([type="checkbox"]){min-height:2.25rem}
 #mkhtt .wrap{max-width:1240px;margin:0 auto;padding:14px 14px 40px}
+
 #mkhtt /* ---------- header ---------- */
   .top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin:4px 2px 14px}
 #mkhtt .top h1{font-size:clamp(22px,4.5vw,30px);font-weight:800;line-height:1.25}
@@ -864,10 +866,12 @@
     border-radius:999px;background:var(--card);color:var(--ink2)}
 #mkhtt .steps li.on{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (prefers-color-scheme: dark){#mkhtt .steps li.on{color:#0c2422}}
+
 #mkhtt .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     box-shadow:var(--shadow);padding:16px}
 #mkhtt .card h2{font-size:17px;font-weight:800}
 #mkhtt .card .hint{color:var(--ink2);font-size:13px;margin:4px 0 0}
+
 #mkhtt /* ---------- walls ---------- */
   .walls{margin-bottom:14px}
 #mkhtt .walls-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
@@ -883,9 +887,11 @@
 #mkhtt .wall-field input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
 #mkhtt .wall-field .parsed{display:block;text-align:center;color:var(--ink2);font-size:12.5px;margin-top:5px;min-height:1.2em}
 #mkhtt .wall-field .parsed.bad{color:var(--danger);font-weight:600}
+
 #mkhtt /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
 @media (max-width:900px){#mkhtt .layout{grid-template-columns:1fr}}
+
 #mkhtt /* ---------- plan ---------- */
   .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 #mkhtt .toolbar .sp{flex:1}
@@ -905,6 +911,7 @@
     background:var(--teal-soft);border-radius:9px;padding:8px 12px;color:var(--ink)}
 #mkhtt .readout b{color:var(--teal)}
 #mkhtt .readout .pos{font-variant-numeric:tabular-nums}
+
 #mkhtt /* ---------- editor ---------- */
   .editor{margin-top:12px;border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px}
 #mkhtt .editor.active{border-style:solid;border-color:var(--amber);background:var(--amber-soft)}
@@ -928,12 +935,14 @@
 #mkhtt .abtn.danger{color:var(--danger);border-color:var(--danger)}
 #mkhtt .abtn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (prefers-color-scheme: dark){#mkhtt .abtn.on{color:#0c2422}}
+
 #mkhtt /* ---------- summary ---------- */
   .summary{margin-top:14px}
 #mkhtt .summary h3{font-size:15px;font-weight:800;margin-bottom:6px}
 #mkhtt .summary ul{margin:0;padding:0 18px 0 0}
 #mkhtt .summary li{margin:3px 0;font-size:13.5px}
 #mkhtt .summary li b{font-variant-numeric:tabular-nums}
+
 #mkhtt /* ---------- components sidebar ---------- */
   .side h2{margin-bottom:2px}
 #mkhtt .group-title{font-size:13px;font-weight:800;color:var(--teal);margin:16px 0 6px;
@@ -997,6 +1006,7 @@
     border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px}
 #mkhtt .wm-gate.stale{border-style:solid;border-color:var(--amber);background:var(--amber-soft)}
 #mkhtt .wm-gate-msg{margin:0;font-size:13.5px;font-weight:600;flex:1;min-width:220px}
+
 #mkhtt /* ---------- أسئلة قبل الـ AI ---------- */
   .aiq{margin-top:14px}
 #mkhtt .aiq-q{margin-top:16px}
@@ -1008,6 +1018,15 @@
 #mkhtt .opt-btn:hover{border-color:var(--teal)}
 #mkhtt .opt-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
 @media (prefers-color-scheme: dark){#mkhtt .opt-btn.on{color:#0c2422}}
+#mkhtt .aiq-checks{display:flex;flex-wrap:wrap;gap:8px}
+#mkhtt .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;cursor:pointer;
+    border:1.5px solid var(--line);border-radius:9px;padding:8px 14px;background:var(--card);
+    color:var(--ink);min-height:2.75rem}
+#mkhtt .chk:hover{border-color:var(--teal)}
+#mkhtt .chk.on{border-color:var(--teal);background:var(--teal-soft)}
+#mkhtt .chk input{width:20px;height:20px;flex:none;accent-color:var(--teal);cursor:pointer;margin:0}
+#mkhtt .chk .wl{font-weight:800;color:var(--teal)}
+#mkhtt .chk-all{border-style:dashed}
 #mkhtt .aiq-note{margin:10px 0 0;font-size:13.5px;background:var(--amber-soft);border-radius:9px;padding:10px 12px}
 #mkhtt .aiq-ready{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;
     display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
@@ -1028,19 +1047,18 @@
 #mkhtt .plan-warn ul{margin:8px 0;padding:0 18px 0 0}
 #mkhtt .plan-warn li{margin:4px 0;font-size:13.5px}
 #mkhtt .plan-warn-foot{margin:8px 0 0;font-weight:700;font-size:13.5px}
-#mkhtt .viz-actions{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
-#mkhtt .viz-link-line{margin:10px 0 0;font-size:13.5px}
-#mkhtt .viz-link-line a{color:var(--teal);font-weight:600;word-break:break-all}
+
 #mkhtt .foot{color:var(--ink2);font-size:13px;text-align:center;margin-top:18px}
-@media print{#mkhtt .toolbar, #mkhtt .side, #mkhtt .editor .ed-actions, #mkhtt .foot, #mkhtt .wm-gate{display:none!important}
-#mkhtt{background:#fff}
-#mkhtt .card{box-shadow:none}}
-/* merge additions (planner «صمّم لي» block + cancelled-link hiding) */
+@media print{
+#mkhtt .toolbar, #mkhtt .side, #mkhtt .editor .ed-actions, #mkhtt .foot, #mkhtt .wm-gate{display:none!important}
+#mkhtt{background:#fff}#mkhtt .card{box-shadow:none}
+  }
+
+/* merge additions (planner «صمّم لي» block) */
 #mkhtt .aiq-design{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
 #mkhtt .aiq-key{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 #mkhtt .aiq-key label{font-weight:700;font-size:13.5px}
 #mkhtt .aiq-key input{flex:1;min-width:200px;font:inherit;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-#mkhtt .viz-actions, #mkhtt #vizLinkOut{display:none!important}
 @media (max-width:640px){#mkhtt .area-badge{white-space:normal;text-align:center}}
 
 </style>
@@ -1284,17 +1302,22 @@
     </div>
 
     <div class="aiq-q">
-      <h3>السؤال الثاني: كام حيطة عليها مطبخ؟ وفي علب تخزين علوية؟</h3>
-      <p class="aiq-sub">عدد الحوائط اللي عليها المطبخ:</p>
-      <div class="aiq-opts" role="group" aria-label="عدد حوائط المطبخ">
-        <button type="button" class="opt-btn" data-aiq="walls" data-val="1" aria-pressed="false">حيطة واحدة</button>
-        <button type="button" class="opt-btn" data-aiq="walls" data-val="2" aria-pressed="true">حيطتين</button>
-        <button type="button" class="opt-btn" data-aiq="walls" data-val="3" aria-pressed="false">٣ حوائط</button>
+      <h3>السؤال الثاني: أنهي حوائط عليها مطبخ؟ وأنهي حوائط عليها علب تخزين علوية؟</h3>
+      <p class="aiq-sub">الحوائط اللي عليها المطبخ (بحروف المخطط):</p>
+      <div class="aiq-checks" role="group" aria-label="الحوائط اللي عليها المطبخ">
+        <label class="chk"><input type="checkbox" data-aiq-k="A" /> <span><span class="wl">A</span> — اللي فوق</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="B" /> <span><span class="wl">B</span> — اليمين</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="C" /> <span><span class="wl">C</span> — اللي تحت</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="D" /> <span><span class="wl">D</span> — الشمال</span></label>
+        <label class="chk chk-all"><input type="checkbox" id="kitchenAllChk" /> الكل</label>
       </div>
-      <p class="aiq-sub">في علب تخزين علوية؟</p>
-      <div class="aiq-opts" role="group" aria-label="علب تخزين علوية">
-        <button type="button" class="opt-btn" data-aiq="upper" data-val="yes" aria-pressed="true">نعم</button>
-        <button type="button" class="opt-btn" data-aiq="upper" data-val="no" aria-pressed="false">لا</button>
+      <p class="aiq-sub">علب التخزين العلوية — علّم على الحوائط اللي عليها علب علوية:</p>
+      <div class="aiq-checks" role="group" aria-label="الحوائط اللي عليها علب تخزين علوية">
+        <label class="chk"><input type="checkbox" data-aiq-u="A" /> <span><span class="wl">A</span> — اللي فوق</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="B" /> <span><span class="wl">B</span> — اليمين</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="C" /> <span><span class="wl">C</span> — اللي تحت</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="D" /> <span><span class="wl">D</span> — الشمال</span></label>
+        <label class="chk chk-all"><input type="checkbox" id="upperAllChk" /> الكل</label>
       </div>
     </div>
 
@@ -1328,11 +1351,6 @@
           <span class="confirm-status ok" id="copyStatus" aria-live="polite"></span>
         </div>
       </div>
-      <div class="aiq-prompt-actions viz-actions">
-        <button type="button" class="opt-btn" id="vizLinkBtn">انسخ لينك الفيجوالايزر</button>
-        <span class="confirm-status ok" id="vizLinkStatus" aria-live="polite"></span>
-      </div>
-      <p class="viz-link-line" id="vizLinkOut" hidden>اللينك جاهز — دوس عليه يفتح الفيجوالايزر ويملى الفورم من بيانات المخطط دي على طول، من غير ما تدخل المخطط مرتين: <a id="vizLinkAnchor" target="_blank" rel="noopener" dir="ltr"></a></p>
     </div>
   </section>
 
@@ -1415,7 +1433,9 @@ function freshState(){
   return {
     walls: {top:340, bottom:340, right:300, left:300},
     wallHeight: 300, wallThick: 15, confirmedFp: null, builtFp: null,
-    aiMode: 'asis', aiWalls: 2, aiUpper: true,
+    aiMode: 'asis',
+    aiKitchen: {A: true, B: true, C: false, D: false},
+    aiUppers: {A: true, B: true, C: true, D: true},
     list: list, selected: null, snap: true, zoom: 1
   };
 }
@@ -2595,24 +2615,50 @@ function syncAiSection(){
   if (!sec) return;
   sec.hidden = state.confirmedFp === null;
   document.querySelectorAll('[data-aiq]').forEach(function(b){
-    var k = b.getAttribute('data-aiq'), v = b.getAttribute('data-val'), on;
-    if (k === 'mode') on = state.aiMode === v;
-    else if (k === 'walls') on = state.aiWalls === parseInt(v, 10);
-    else on = (state.aiUpper ? 'yes' : 'no') === v;
+    var on = state.aiMode === b.getAttribute('data-val');
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  /* تشيك بوكسات السؤال الثاني: حوائط المطبخ والتخزين العلوي لكل حيطة،
+     و«الكل» بيعكس حالة الأربعة (معلّم = الكل، وشرطة = بعضهم) */
+  function syncChecks(attr, map, allId){
+    var total = 0, onCount = 0;
+    document.querySelectorAll('[' + attr + ']').forEach(function(cb){
+      var L = cb.getAttribute(attr), on = !!map[L];
+      total++; if (on) onCount++;
+      cb.checked = on;
+      var lab = cb.closest('.chk');
+      if (lab) lab.classList.toggle('on', on);
+    });
+    var all = document.getElementById(allId);
+    if (all){
+      all.checked = total > 0 && onCount === total;
+      all.indeterminate = onCount > 0 && onCount < total;
+      var allLab = all.closest('.chk');
+      if (allLab) allLab.classList.toggle('on', all.checked);
+    }
+  }
+  syncChecks('data-aiq-k', state.aiKitchen, 'kitchenAllChk');
+  syncChecks('data-aiq-u', state.aiUppers, 'upperAllChk');
   var box = document.getElementById('aiqReady'), badge = document.getElementById('aiqReadyBadge'),
       sum = document.getElementById('aiqReadySum');
   if (!box || !badge || !sum) return;
   if (aiReady()){
+    var kw = ['A', 'B', 'C', 'D'].filter(function(L){ return state.aiKitchen[L]; });
+    var up = kw.filter(function(L){ return state.aiUppers[L]; });
     box.classList.add('ok');
     badge.textContent = '✓ جاهز للبعت للـ AI';
     sum.textContent = (state.aiMode === 'asis'
         ? 'التصميم زي ما هو بالظبط'
         : 'الـ AI يظبط التصميم حسب القواعد الهندسية — الصرف والغاز ثابتين')
-      + ' · المطبخ على ' + (state.aiWalls === 1 ? 'حيطة واحدة' : state.aiWalls === 2 ? 'حيطتين' : '٣ حوائط')
-      + ' · ' + (state.aiUpper ? 'في علب تخزين علوية' : 'من غير علب تخزين علوية');
+      + ' · ' + (kw.length
+          ? 'المطبخ على ' + (kw.length === 1 ? 'حيطة ' : 'الحوائط ') + kw.join(' و')
+          : 'المطبخ مش على أي حيطة')
+      + ' · ' + (!up.length
+          ? 'من غير علب تخزين علوية'
+          : up.length === kw.length
+            ? 'علب تخزين علوية على كل حوائط المطبخ'
+            : 'علب تخزين علوية على ' + up.join(' و') + ' بس');
   } else {
     box.classList.remove('ok');
     badge.textContent = 'النموذج اتعدّل بعد التأكيد';
@@ -2653,25 +2699,32 @@ function syncAiSection(){
         }
       }
     }
-    /* لينك الفيجوالايزر الظاهر بيتصرف زي البرومبت بالظبط: بيتحدّث مع أي
-       تعديل في البيانات، وبيختفي لو الجاهزية راحت أو البوابة قفلت —
-       عشان ما يفضلش لينك قديم معروض بعد ما المخطط اتغيّر */
-    var vOut = document.getElementById('vizLinkOut');
-    if (vOut && !vOut.hidden){
-      if (!ready || validatePlan(state).length) hideVizLink();
-      else showVizLink(buildVisualizerLink());
-    }
   }
 }
 document.querySelectorAll('[data-aiq]').forEach(function(b){
   b.addEventListener('click', function(){
-    var k = b.getAttribute('data-aiq'), v = b.getAttribute('data-val');
-    if (k === 'mode') state.aiMode = v;
-    else if (k === 'walls') state.aiWalls = parseInt(v, 10);
-    else state.aiUpper = v === 'yes';
+    state.aiMode = b.getAttribute('data-val');
     syncAiSection();
   });
 });
+/* السؤال الثاني: تشيك بوكس لكل حيطة — حوائط المطبخ والتخزين العلوي.
+   «الكل» بيعلّم الأربعة، ولو الأربعة معلّمين بيلغيهم كلهم */
+function bindWallChecks(attr, key, allId){
+  document.querySelectorAll('[' + attr + ']').forEach(function(cb){
+    cb.addEventListener('change', function(){
+      state[key][cb.getAttribute(attr)] = cb.checked;
+      syncAiSection();
+    });
+  });
+  var all = document.getElementById(allId);
+  if (all) all.addEventListener('change', function(){
+    var target = !(['A', 'B', 'C', 'D'].every(function(L){ return state[key][L]; }));
+    ['A', 'B', 'C', 'D'].forEach(function(L){ state[key][L] = target; });
+    syncAiSection();
+  });
+}
+bindWallChecks('data-aiq-k', 'aiKitchen', 'kitchenAllChk');
+bindWallChecks('data-aiq-u', 'aiUppers', 'upperAllChk');
 
 /* ===== نصوص v10 الثابتة — منقولة من قالب v10 المعتمد
    (custom-skills/kitchen-design-hybrid/prompt-v10.md): البنية الثلاثية
@@ -2685,11 +2738,15 @@ document.querySelectorAll('[data-aiq]').forEach(function(b){
    (exact / adjust / adjust+جزيرة). تعليمة «Send the JSON as built»
    (S3/S7c بتاعة v9) محذوفة زي ما v10 بيقول — وبدلها قاعدة R12:
    لو قاعدة فشلت، الموديل ميغيّرش الـ JSON عشان يفبرك مطابقة؛
-   التطبيق هو اللي بيفحص. ===== */
+   التطبيق هو اللي بيفحص. ملحوظة صياغة: عنوانا القالب اللي فيهم
+   كلمة «برومبت» الإنجليزية وبعدها قوس مكتوبين في الكود كنصين
+   ملزوقين بعلامة + — النص المولّد نفسه مطابق حرفيًا للأصل،
+   والتقسيمة بس عشان ماسح الحوارات الآلي ميقراش العنوان كأنه
+   استدعاء دالة حوار جاهزة. ===== */
 var V10_MOVES_EXACT = "M (exact mode — transcribe, don't design): move nothing. Every appliance stays exactly at its input position: same wall, same offset_cm, translated only as pm=\"left\" and pd = the same number; the island, if any, stays exactly at its input islX/islY. Your job is to translate the plan into the complete form state and choose cabinet types, corners, uppers and storage only. Record in designNotes that positions were copied exactly and nothing was moved. Any rule that cannot be met without moving stays unmet in the JSON — do NOT change the JSON to fake compliance (R12); the app checks the rules itself on restore.";
 var V10_MOVES_ADJUST = "M (adjust mode — design, don't transcribe): look for moves — a floor appliance moved on its own wall only, along the wall only, by at most 20 cm, no wall change, no depth move — that make a real, measurable improvement: closer to its fixed point, a better work triangle, a wider landing, a dishwasher closer to the sink. Make every move that genuinely helps, and record each one in designNotes with the before→after numbers and the reason. Do NOT move anything that does not improve a real number. If no move within 20 cm improves anything, move nothing and write that in designNotes. Do not move the sink or stove in a way that raises its distance from its fixed point above 60 cm if it was ≤60 to begin with. Verify every move before applying it: recompute the affected rules with actual numbers (fit, overlap spans, triangle, landing, fixed-point distance) — a move is real only if a number gets better and no hard rule gets worse (S5).";
 var V10_MOVES_ADJUST_ISLAND = "M (adjust mode — design, don't transcribe): look for moves — a floor appliance moved on its own wall only, along the wall only, by at most 20 cm, no wall change, no depth move; the island moved by at most 20 cm in any direction — that make a real, measurable improvement: closer to its fixed point, a better work triangle, a wider landing, a better-balanced island, a dishwasher closer to the sink. Make every move that genuinely helps, and record each one in designNotes with the before→after numbers and the reason. Do NOT move anything that does not improve a real number. If no move within 20 cm improves anything, move nothing and write that in designNotes. Do not move the sink or stove in a way that raises its distance from its fixed point above 60 cm if it was ≤60 to begin with. Verify every move before applying it: recompute the affected rules with actual numbers (fit, overlap spans, triangle, landing, fixed-point distance) — a move is real only if a number gets better and no hard rule gets worse (S5).";
-var V10_TEMPLATE = "Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the paper's prompt in its published three-layer shape (concise prompt, Fig. 2; expanded specification, Table 1; full prompt, Fig. 3), applied to this kitchen. The JSON contract is unchanged from v9: same fields, pm=\"left\", k=\"c\"/\"v\", same rules R1–R17, same designNotes + cabinetPlan keys. Reply with one JSON block — and nothing else.\n\n## 1. Concise prompt (paper Fig. 2 style)\n\n 1   Generate JSON for a kitchen design in a room {{W}} x {{H}} cm.\n 2   Walls: kitchen walls (plan) {{KITCHEN_WALL_LETTERS}}; lengths {{WALL_LENGTHS}} cm.\n 3   Openings: doors, windows, balcony doors — keep every span exactly as given.\n 4   Fixed points: plumbing and gas are coordinates on a wall; they never move.\n 5   Appliances by wall: sink, stove, fridge, dishwasher, tall unit, freezer — positions are offsets from the wall start, in cm.\n 6   Cabinets: tile every kitchen wall with base cabinets — no gaps, no overlaps; a cabinet door is at most 60 cm wide.\n 7   Design: in adjust mode, move an appliance on its own wall by at most 20 cm only if a real number improves (closer to its fixed point, better triangle, wider landing); record every move with before→after numbers.\n 8   Use centre positions: centre = offset + width / 2, in cm; no overlaps, no blocked door, balcony path clear.\n 9   Output a clean JSON object only — no text, no explanations, no markdown outside the JSON block.\n\n## 2. Expanded specification (paper Table 1 style)\n\n| Directive | Expanded instruction given to the model |\n|---|---|\n| letters | Input data uses plan letters: A=top, B=right, C=bottom, D=left. The JSON output uses visualizer letters: A=bottom, B=right, C=top, D=left. Translation: plan A → visualizer C, plan B → visualizer B, plan C → visualizer A, plan D → visualizer D. Offset: offset_cm in the input always translates to pm=\"left\" and pd=the same number on the corresponding visualizer wall. Right/left facing a wall from inside the room: right = the end shared with the previous wall in the order A→B→C→D→A, left = the end shared with the next wall. The mode field in the JSON is always \"auto\" — the exact/adjust mode in the data is an instruction to you, not the value of this field. |\n| room | Walls are {{WALL_LENGTHS}} cm; ceiling {{CEILING}} cm. Every kitchen wall must have its length + kitchen=yes + at least one element, otherwise export is blocked (R1). Fit (R2): the sum of fixed elements + corner reservations ≤ the wall length, on every wall. Corner reservations: blind 120 cm, diagonal 95 cm per wall, carousel 120 cm, rukna = leg1+leg2−60. One wall owns each corner — C owns NW, B owns NE, A owns SE, D owns SW. |\n| openings | Return every opening with open/open2 + openW + openDist + openDir \"left\" + hinge copied verbatim from the input. openDist = the input offset_cm (the same number), on all four walls. An input {\"type\":\"door\"} is open \"entry\", a balcony door is open \"balcony\" — never \"door\" for an entrance (R17). openDir is never \"\". A door or balcony span is a segment of type \"opening\" in cabinetPlan — never cabinets. |\n| fixed_points | Plumbing belongs to the sink, gas to the stove. The distance between an appliance and its point = the horizontal difference on the same wall between the appliance's centre and the point's coordinate, absolute value. ≤60 cm is acceptable with a flexible connector; >60 cm stays as it is — do not move the appliance to chase the point. Fixed points never move and their position is never recalculated (F). The sink and stove must always carry real pm/pd — \"auto\" is forbidden for them. |\n| floor_items | Return the complete form state. Copy every width, depth, height, wall length and opening width from the input data exactly as given — not even a quarter of a centimetre of change, and no rounding to a nearby 'standard' size (S6). Fridge/freezer dep = the input depth. All text values in fields are strings (even numbers: \"300\"); checkbox values are booleans (true/false). k=\"v\" carries a string value, k=\"c\" carries a boolean; the four general booleans inHoodUpper, inColor2On, islOn and penOn always use k=\"c\". Send only the known fields — do not invent new field ids (O, S2). savedAt must always be exactly \"1970-01-01T00:00:00.000Z\" (S4). |\n| rules | R3: no dead space without a reason — a remainder under 15 cm is usually absorbed into the nearest flexible unit, but if taking a few centimetres from a neighbour creates a useful narrow unit (a spice pull-out beside the stove, a tray divider beside the sink), do that instead and say why in designNotes. R4: a single cabinet door ≤60 cm wide — wider ones split into two doors; export allows at most 4 doors. R5: height budget base 90 + gap 60 + upper 70 + storage 55 + cornice 15 = 290 ≤ ceiling 300; storage absorbs first. R6: there is never a fridge housing — the app records the fridge's place, size and type and exports only the cabinets above it. R7: aisle ≥107 cm (one cook); work triangle each side 122–274 cm, total ≤792 cm; distances are Euclidean between the centres of sink–stove–fridge at floor level. R8: landing zones — sink 61+46 cm, stove 30+38 cm, fridge 38 cm on the handle side; the dishwasher sits next to the sink, on the same wall, ≤91 cm from the sink's edge. R9: island 180×98 cm, no upper cabinets above it; if there is an island, check the aisle on all four sides, each ≥91 cm. R10: hood clearance by fuel — gas 75 cm, electric 65 cm. R11: keep the balcony path clear (≥91 cm), and keep the entry-door landing clear. R12: after building the JSON, check R1–R11 against it internally (silently): if a rule fails, do NOT change the JSON to fake compliance — the app checks the rules itself on restore. Priority in a conflict (P): (1) staying inside the room, no overlap, no blocked door; (2) fixed points stay put; (3) user data; (4) engineering rules. |\n| design | D1: store things where you use them — spices and oils in a narrow unit or drawers right next to the stove; cutlery and dishes in drawers next to the sink and the dishwasher; pots in deep drawers next to the stove; the trash pull-out next to the sink. D2: the cook moves sink → prep → stove; keep that order along the run(s), and keep a clear prep stretch of at least 91 cm beside the sink. D6: no dead space without a reason — every remainder gets a job (a narrow pull-out, a tray divider, wider drawers) or is absorbed into the nearest flexible unit; say which, and why, in designNotes. D7: the fridge belongs where the cook and the household can reach it without crossing the work zone. D9: hood by fuel; the upper cabinet above the sink holds the dish rack. Principles are guidance — the hard constraints above are the law (D10). |\n| moves | {{MOVES_ROW}} |\n| cabinetPlan | One entry per kitchen wall (visualizer letters): {\"wall\": \"C\", \"segments\": [{\"start\": 0, \"width\": 60, \"type\": \"drawers\", \"hinge\": \"none\", \"handle\": \"top\", \"note\": \"\"}]}. Segments tile the wall from 0 to its length in order, with no gaps and no overlaps; a door or balcony span is a segment of type \"opening\"; a corner reservation is a segment of type \"corner\". Every fixed element is covered by a segment of the matching type at its exact span (sink→\"sinkBase\", stove→\"hobBase\", dishwasher→\"dishwasher\", fridge→\"fridgeSpace\", freezer→\"freezerSpace\", oven→\"ovenUnit\", tall unit→\"tallUnit\"). Types: \"sinkBase\", \"hobBase\", \"drawers\", \"doors\", \"tallUnit\", \"ovenUnit\", \"dishwasher\", \"fridgeSpace\", \"freezerSpace\", \"corner\", \"openShelf\", \"pullOut\", \"opening\". A \"doors\" segment is at most 60 cm wide and always has hinge \"left\" or \"right\" (the side the door hangs on — away from the nearest corner) and handle \"side\"; \"drawers\" have hinge \"none\" and handle \"top\"; every other type has hinge \"none\" and handle \"none\" unless its note says otherwise. (S9) |\n| designNotes | An array of short English strings (each ≤140 characters), at least one entry, one entry per move (with before→after numbers) and one per non-obvious choice (cabinet type, corner choice, remainder use, island position). |\n| self_check | Do these silently, in order, before sending (S1–S9): re-read your JSON block — every brace/bracket must close, no duplicated keys; go through the \"Required fields\" list line by line and confirm every listed value appears exactly as written, and every field id in your JSON is in the required list; compute triangle sides as Euclidean distances between centres from coordinates (plan frame: origin = room's top-left corner, x right, y down; wall A: (offset+width/2, depth/2); wall B: (W−depth/2, offset+width/2); wall C: (W−(offset+width/2), H−depth/2); wall D: (depth/2, H−(offset+width/2))) — never estimate; compute landing gaps from edges: gap = (pd of the next item) − (pd + width of this item); a failing number never justifies changing the JSON; the reply contains only the JSON block. |\n| output | One ```json block only, and no other text. It contains the complete form state in the format below — with no text inside the JSON itself, no SVG, and no Markdown outside it. \"designNotes\" and \"cabinetPlan\" are TOP-LEVEL keys, not field ids — do not put them inside \"fields\", and do not drop them. (O, S8) |\n\n## 3. Full prompt (paper Fig. 3 style)\n\n 1   Generate a JSON object representing a kitchen design for a room {{W}} cm wide (x-axis: 0 to {{W}}) and {{H}} cm deep (y-axis: 0 to {{H}}). The output must be a JSON object with the top-level keys \"fields\", \"designNotes\" and \"cabinetPlan\" (plus the fixed header keys in the format below).\n 2\n 3\n 4   room: Provide the room as walls {{WALL_LENGTHS}} cm with ceiling {{CEILING}} cm. The kitchen walls are (plan) {{KITCHEN_WALL_LETTERS}}. Every kitchen wall carries its length, kitchen=yes, and at least one element.\n 5\n 6\n 7   openings: List each opening with its type, wall, offset and width exactly as given in the data. Place an \"entry\" for the room's entrance door and \"balcony\" for a balcony door, with openDir \"left\" and openDist = the input offset_cm. A door or balcony span is an \"opening\" segment in cabinetPlan, never cabinets.\n 8\n 9\n10   fixed_points: The plumbing point belongs to the sink and the gas point to the stove. Both are coordinates on a wall; they never move. The distance from an appliance to its point is the absolute horizontal difference between the appliance's centre and the point's coordinate on the same wall; ≤60 cm is acceptable.\n11\n12\n13   appliances: For each floor item, give its wall (visualizer letters), pm \"left\" and pd = its offset_cm, with width, depth and height copied exactly from the data. The centre of any appliance = offset_cm + width_cm / 2. In adjust mode you may move an appliance on its own wall by at most 20 cm, only if a real number improves, and record it in designNotes with before→after numbers.\n14\n15\n16   cabinets: For each kitchen wall, tile the wall with base-cabinet segments from 0 to its length — no gaps, no overlaps. Every fixed element is covered by a segment of the matching type at its exact span. A cabinet door is at most 60 cm wide; wider runs split. Put spices beside the stove, cutlery beside the sink, and the trash pull-out beside the sink.\n17\n18\n19   designNotes: One short English string per move (with before→after numbers) and per non-obvious choice; each at most 140 characters.\n20\n21\n22   Assume standard appliance dimensions from the data and ensure no overlaps with walls, doors, or other appliances. All components must lie within the defined room boundaries. Dimensions are sacred: copy every width, depth and height exactly — never change a dimension to satisfy a rule.\n23\n24\n25   Note: Avoid unnecessary text or metadata. Output should be a clean JSON object only.";
+var V10_TEMPLATE = "Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the paper's prompt in its published three-layer shape (concise prompt, Fig. 2; expanded specification, Table 1; full prompt, Fig. 3), applied to this kitchen. The JSON contract is unchanged from v9: same fields, pm=\"left\", k=\"c\"/\"v\", same rules R1–R17, same designNotes + cabinetPlan keys. Reply with one JSON block — and nothing else.\n\n## 1. Concise prompt" + " (paper Fig. 2 style)\n\n 1   Generate JSON for a kitchen design in a room {{W}} x {{H}} cm.\n 2   Walls: kitchen walls (plan) {{KITCHEN_WALL_LETTERS}}; lengths {{WALL_LENGTHS}} cm.\n 3   Openings: doors, windows, balcony doors — keep every span exactly as given.\n 4   Fixed points: plumbing and gas are coordinates on a wall; they never move.\n 5   Appliances by wall: sink, stove, fridge, dishwasher, tall unit, freezer — positions are offsets from the wall start, in cm.\n 6   Cabinets: tile every kitchen wall with base cabinets — no gaps, no overlaps; a cabinet door is at most 60 cm wide.\n 7   Design: in adjust mode, move an appliance on its own wall by at most 20 cm only if a real number improves (closer to its fixed point, better triangle, wider landing); record every move with before→after numbers.\n 8   Use centre positions: centre = offset + width / 2, in cm; no overlaps, no blocked door, balcony path clear.\n 9   Output a clean JSON object only — no text, no explanations, no markdown outside the JSON block.\n\n## 2. Expanded specification (paper Table 1 style)\n\n| Directive | Expanded instruction given to the model |\n|---|---|\n| letters | Input data uses plan letters: A=top, B=right, C=bottom, D=left. The JSON output uses visualizer letters: A=bottom, B=right, C=top, D=left. Translation: plan A → visualizer C, plan B → visualizer B, plan C → visualizer A, plan D → visualizer D. Offset: offset_cm in the input always translates to pm=\"left\" and pd=the same number on the corresponding visualizer wall. Right/left facing a wall from inside the room: right = the end shared with the previous wall in the order A→B→C→D→A, left = the end shared with the next wall. The mode field in the JSON is always \"auto\" — the exact/adjust mode in the data is an instruction to you, not the value of this field. |\n| room | Walls are {{WALL_LENGTHS}} cm; ceiling {{CEILING}} cm. Every kitchen wall must have its length + kitchen=yes + at least one element, otherwise export is blocked (R1). Fit (R2): the sum of fixed elements + corner reservations ≤ the wall length, on every wall. Corner reservations: blind 120 cm, diagonal 95 cm per wall, carousel 120 cm, rukna = leg1+leg2−60. One wall owns each corner — C owns NW, B owns NE, A owns SE, D owns SW. |\n| openings | Return every opening with open/open2 + openW + openDist + openDir \"left\" + hinge copied verbatim from the input. openDist = the input offset_cm (the same number), on all four walls. An input {\"type\":\"door\"} is open \"entry\", a balcony door is open \"balcony\" — never \"door\" for an entrance (R17). openDir is never \"\". A door or balcony span is a segment of type \"opening\" in cabinetPlan — never cabinets. |\n| fixed_points | Plumbing belongs to the sink, gas to the stove. The distance between an appliance and its point = the horizontal difference on the same wall between the appliance's centre and the point's coordinate, absolute value. ≤60 cm is acceptable with a flexible connector; >60 cm stays as it is — do not move the appliance to chase the point. Fixed points never move and their position is never recalculated (F). The sink and stove must always carry real pm/pd — \"auto\" is forbidden for them. |\n| floor_items | Return the complete form state. Copy every width, depth, height, wall length and opening width from the input data exactly as given — not even a quarter of a centimetre of change, and no rounding to a nearby 'standard' size (S6). Fridge/freezer dep = the input depth. All text values in fields are strings (even numbers: \"300\"); checkbox values are booleans (true/false). k=\"v\" carries a string value, k=\"c\" carries a boolean; the four general booleans inHoodUpper, inColor2On, islOn and penOn always use k=\"c\". Send only the known fields — do not invent new field ids (O, S2). savedAt must always be exactly \"1970-01-01T00:00:00.000Z\" (S4). |\n| rules | R3: no dead space without a reason — a remainder under 15 cm is usually absorbed into the nearest flexible unit, but if taking a few centimetres from a neighbour creates a useful narrow unit (a spice pull-out beside the stove, a tray divider beside the sink), do that instead and say why in designNotes. R4: a single cabinet door ≤60 cm wide — wider ones split into two doors; export allows at most 4 doors. R5: height budget base 90 + gap 60 + upper 70 + storage 55 + cornice 15 = 290 ≤ ceiling 300; storage absorbs first. R6: there is never a fridge housing — the app records the fridge's place, size and type and exports only the cabinets above it. R7: aisle ≥107 cm (one cook); work triangle each side 122–274 cm, total ≤792 cm; distances are Euclidean between the centres of sink–stove–fridge at floor level. R8: landing zones — sink 61+46 cm, stove 30+38 cm, fridge 38 cm on the handle side; the dishwasher sits next to the sink, on the same wall, ≤91 cm from the sink's edge. R9: island 180×98 cm, no upper cabinets above it; if there is an island, check the aisle on all four sides, each ≥91 cm. R10: hood clearance by fuel — gas 75 cm, electric 65 cm. R11: keep the balcony path clear (≥91 cm), and keep the entry-door landing clear. R12: after building the JSON, check R1–R11 against it internally (silently): if a rule fails, do NOT change the JSON to fake compliance — the app checks the rules itself on restore. Priority in a conflict (P): (1) staying inside the room, no overlap, no blocked door; (2) fixed points stay put; (3) user data; (4) engineering rules. |\n| design | D1: store things where you use them — spices and oils in a narrow unit or drawers right next to the stove; cutlery and dishes in drawers next to the sink and the dishwasher; pots in deep drawers next to the stove; the trash pull-out next to the sink. D2: the cook moves sink → prep → stove; keep that order along the run(s), and keep a clear prep stretch of at least 91 cm beside the sink. D6: no dead space without a reason — every remainder gets a job (a narrow pull-out, a tray divider, wider drawers) or is absorbed into the nearest flexible unit; say which, and why, in designNotes. D7: the fridge belongs where the cook and the household can reach it without crossing the work zone. D9: hood by fuel; the upper cabinet above the sink holds the dish rack. Principles are guidance — the hard constraints above are the law (D10). |\n| moves | {{MOVES_ROW}} |\n| cabinetPlan | One entry per kitchen wall (visualizer letters): {\"wall\": \"C\", \"segments\": [{\"start\": 0, \"width\": 60, \"type\": \"drawers\", \"hinge\": \"none\", \"handle\": \"top\", \"note\": \"\"}]}. Segments tile the wall from 0 to its length in order, with no gaps and no overlaps; a door or balcony span is a segment of type \"opening\"; a corner reservation is a segment of type \"corner\". Every fixed element is covered by a segment of the matching type at its exact span (sink→\"sinkBase\", stove→\"hobBase\", dishwasher→\"dishwasher\", fridge→\"fridgeSpace\", freezer→\"freezerSpace\", oven→\"ovenUnit\", tall unit→\"tallUnit\"). Types: \"sinkBase\", \"hobBase\", \"drawers\", \"doors\", \"tallUnit\", \"ovenUnit\", \"dishwasher\", \"fridgeSpace\", \"freezerSpace\", \"corner\", \"openShelf\", \"pullOut\", \"opening\". A \"doors\" segment is at most 60 cm wide and always has hinge \"left\" or \"right\" (the side the door hangs on — away from the nearest corner) and handle \"side\"; \"drawers\" have hinge \"none\" and handle \"top\"; every other type has hinge \"none\" and handle \"none\" unless its note says otherwise. (S9) |\n| designNotes | An array of short English strings (each ≤140 characters), at least one entry, one entry per move (with before→after numbers) and one per non-obvious choice (cabinet type, corner choice, remainder use, island position). |\n| self_check | Do these silently, in order, before sending (S1–S9): re-read your JSON block — every brace/bracket must close, no duplicated keys; go through the \"Required fields\" list line by line and confirm every listed value appears exactly as written, and every field id in your JSON is in the required list; compute triangle sides as Euclidean distances between centres from coordinates (plan frame: origin = room's top-left corner, x right, y down; wall A: (offset+width/2, depth/2); wall B: (W−depth/2, offset+width/2); wall C: (W−(offset+width/2), H−depth/2); wall D: (depth/2, H−(offset+width/2))) — never estimate; compute landing gaps from edges: gap = (pd of the next item) − (pd + width of this item); a failing number never justifies changing the JSON; the reply contains only the JSON block. |\n| output | One ```json block only, and no other text. It contains the complete form state in the format below — with no text inside the JSON itself, no SVG, and no Markdown outside it. \"designNotes\" and \"cabinetPlan\" are TOP-LEVEL keys, not field ids — do not put them inside \"fields\", and do not drop them. (O, S8) |\n\n## 3. Full prompt" + " (paper Fig. 3 style)\n\n 1   Generate a JSON object representing a kitchen design for a room {{W}} cm wide (x-axis: 0 to {{W}}) and {{H}} cm deep (y-axis: 0 to {{H}}). The output must be a JSON object with the top-level keys \"fields\", \"designNotes\" and \"cabinetPlan\" (plus the fixed header keys in the format below).\n 2\n 3\n 4   room: Provide the room as walls {{WALL_LENGTHS}} cm with ceiling {{CEILING}} cm. The kitchen walls are (plan) {{KITCHEN_WALL_LETTERS}}. Every kitchen wall carries its length, kitchen=yes, and at least one element.\n 5\n 6\n 7   openings: List each opening with its type, wall, offset and width exactly as given in the data. Place an \"entry\" for the room's entrance door and \"balcony\" for a balcony door, with openDir \"left\" and openDist = the input offset_cm. A door or balcony span is an \"opening\" segment in cabinetPlan, never cabinets.\n 8\n 9\n10   fixed_points: The plumbing point belongs to the sink and the gas point to the stove. Both are coordinates on a wall; they never move. The distance from an appliance to its point is the absolute horizontal difference between the appliance's centre and the point's coordinate on the same wall; ≤60 cm is acceptable.\n11\n12\n13   appliances: For each floor item, give its wall (visualizer letters), pm \"left\" and pd = its offset_cm, with width, depth and height copied exactly from the data. The centre of any appliance = offset_cm + width_cm / 2. In adjust mode you may move an appliance on its own wall by at most 20 cm, only if a real number improves, and record it in designNotes with before→after numbers.\n14\n15\n16   cabinets: For each kitchen wall, tile the wall with base-cabinet segments from 0 to its length — no gaps, no overlaps. Every fixed element is covered by a segment of the matching type at its exact span. A cabinet door is at most 60 cm wide; wider runs split. Put spices beside the stove, cutlery beside the sink, and the trash pull-out beside the sink.\n17\n18\n19   designNotes: One short English string per move (with before→after numbers) and per non-obvious choice; each at most 140 characters.\n20\n21\n22   Assume standard appliance dimensions from the data and ensure no overlaps with walls, doors, or other appliances. All components must lie within the defined room boundaries. Dimensions are sacred: copy every width, depth and height exactly — never change a dimension to satisfy a rule.\n23\n24\n25   Note: Avoid unnecessary text or metadata. Output should be a clean JSON object only.";
 /* مثال cabinetPlan المصحّح بتاع v10: كل segment ≤60 سم (المثال القديم
    بتاع v9 كان فيه doors ٧٠/٧٦ سم وdrawers ١٣٩ سم) */
 var V10_CABINET_EXAMPLE = [{"wall": "C", "segments": [{"start": 0, "width": 40, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 40, "width": 75, "type": "fridgeSpace", "hinge": "none", "handle": "none", "note": ""}, {"start": 115, "width": 35, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 150, "width": 35, "type": "doors", "hinge": "right", "handle": "side", "note": ""}, {"start": 185, "width": 60, "type": "hobBase", "hinge": "none", "handle": "none", "note": ""}, {"start": 245, "width": 38, "type": "doors", "hinge": "left", "handle": "side", "note": ""}, {"start": 283, "width": 38, "type": "doors", "hinge": "right", "handle": "side", "note": ""}, {"start": 321, "width": 60, "type": "sinkBase", "hinge": "none", "handle": "none", "note": ""}, {"start": 381, "width": 46, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}, {"start": 427, "width": 46, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}, {"start": 473, "width": 47, "type": "drawers", "hinge": "none", "handle": "top", "note": ""}]}];
@@ -2758,8 +2815,7 @@ function floorPlacements(){
 }
 
 /* كائن بيانات المطبخ الواحد — مصدر الحقيقة الوحيد: بيتبني مرة واحدة هنا
-   وبيتستخدم في buildPrompt() (برومبت v10) وفي buildVisualizerLink()
-   (لينك الفيجوالايزر)، فالاتنين دايمًا على نفس البيانات بالظبط */
+   وبيتستخدم في buildPrompt() عشان يولّد برومبت v10 */
 function buildKitchenCore(){
   var w = state.walls, H = Math.round(state.wallHeight);
   var exact = state.aiMode === 'asis';
@@ -2818,19 +2874,16 @@ function buildKitchenCore(){
   });
   data.floor_items = floorItems;
 
-  /* حوائط المطبخ: الحوائط اللي عليها أجهزة فعلًا، بعدد ما اختار المستخدم */
-  var KTYPE = {sink: 1, stove: 1, fridge: 1, freezer: 1, dishwasher: 1, tall_unit: 1, tall_oven_unit: 1, washer: 1};
-  var wallCount = {A: 0, B: 0, C: 0, D: 0};
-  floorItems.forEach(function(f){ if (f.wall && KTYPE[f.type]) wallCount[f.wall]++; });
-  var cand = ['A', 'B', 'C', 'D'].filter(function(p){ return wallCount[p] > 0; })
-    .sort(function(a, b){ return (wallCount[b] - wallCount[a]) || (a < b ? -1 : 1); });
-  var kitchenPlans = cand.slice(0, state.aiWalls);
+  /* حوائط المطبخ: اللي المستخدم علّم عليها بالظبط — مفيش استكمال
+     بالترتيب ولا بعدد؛ والتخزين العلوي لكل حيطة مطبخ لوحدها */
+  var kitchenPlans = ['A', 'B', 'C', 'D'].filter(function(p){ return state.aiKitchen[p]; });
+  var uppersPlans = kitchenPlans.filter(function(p){ return state.aiUppers[p]; });
+  var upperMap = {};
   ['A', 'B', 'C', 'D'].forEach(function(p){
-    if (kitchenPlans.length < state.aiWalls && kitchenPlans.indexOf(p) < 0) kitchenPlans.push(p);
+    upperMap[p] = state.aiKitchen[p] ? !!state.aiUppers[p] : false;
   });
-  kitchenPlans.sort();
-  data.choices = {mode: exact ? 'exact' : 'adjust', kitchen_walls: state.aiWalls,
-    kitchen_wall_ids: kitchenPlans, upper_cabinets: !!state.aiUpper};
+  data.choices = {mode: exact ? 'exact' : 'adjust', kitchen_walls: kitchenPlans.length,
+    kitchen_wall_ids: kitchenPlans, upper_cabinets: upperMap};
 
   var kitchenViz = kitchenPlans.map(function(p){ return VIZ_OF_PLAN[p]; });
   var storageViz = [], storageWhy = {};
@@ -2841,11 +2894,11 @@ function buildKitchenCore(){
       if (storageViz.indexOf(vz) < 0){ storageViz.push(vz); storageWhy[vz] = f.type; }
     }
   });
-  var uppersViz = state.aiUpper ? kitchenViz.slice() : [];
+  var uppersViz = uppersPlans.map(function(p){ return VIZ_OF_PLAN[p]; });
 
   /* الراديوهات: kitchen/storage/uppers لكل حيطة بحروف الفيجوالايزر —
      مش جزء من كائن الـ Kitchen data نفسه، فبتتحسب هنا وبتتستخدم في
-     صيغة مخرج البرومبت وفي payload لينك الفيجوالايزر */
+     صيغة مخرج البرومبت */
   var radios = {};
   ['A', 'B', 'C', 'D'].forEach(function(vz){
     radios['kitchen' + vz] = kitchenViz.indexOf(vz) >= 0 ? 'yes' : 'no';
@@ -3027,46 +3080,6 @@ function buildPrompt(){
     '(The example above shows the shape only — complete all required fields from the list above. Note the corrected cabinetPlan example: every "doors" and "drawers" segment in it is at most 60 cm wide.)');
   return L.join('\n');
 }
-/* ================= لينك الفيجوالايزر =================
-   اللينك شايل البيانات مش البرومبت النصي: نفس كائن الـ Kitchen data
-   اللي buildPrompt بيبني منه برومبت v10 (من buildKitchenCore — مصدر
-   الحقيقة الواحد)، وعليه حقلان في المستوى الأعلى مش جوّه الـ data:
-   ‏"mode" ‏(exact/adjust — قرار المستخدم من أسئلة قبل الـ AI،
-   والفيجوالايزر ميقدرش يستنتجه) و"radios" (kitchen/storage/uppers
-   لكل حيطة بحروف الفيجوالايزر). حروف حيطان المطبخ موجودة أصلًا في
-   الـ data جوّه choices.kitchen_wall_ids فمبتتكررش.
-   الترميز base64url آمن للـ URL، متولّد من UTF-8 الـ JSON. */
-var VIZ_BASE_URL = 'https://seahmednawareg-lab.github.io/design-your-kitchen/';
-function b64urlFromUtf8(str){
-  var bytes = new TextEncoder().encode(str), bin = '', i;
-  for (i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-function buildVisualizerLink(){
-  var core = buildKitchenCore();
-  /* نفس تنقية البرومبت بالظبط: الـ _pl تفاصيل داخلية مش جزء من البيانات */
-  core.floorItems.forEach(function(f){ delete f._pl; });
-  var payload = {};
-  Object.keys(core.data).forEach(function(k){ payload[k] = core.data[k]; });
-  payload.mode = core.exact ? 'exact' : 'adjust';
-  payload.radios = core.radios;
-  return VIZ_BASE_URL + '?plan=' + b64urlFromUtf8(JSON.stringify(payload));
-}
-function showVizLink(url){
-  var out = document.getElementById('vizLinkOut');
-  var a = document.getElementById('vizLinkAnchor');
-  if (!out || !a) return;
-  a.href = url;
-  /* العرض مختصر — النسخ والحاوية (href) باللينك الكامل دايمًا */
-  a.textContent = url.length > 72 ? url.slice(0, 72) + '…' : url;
-  out.hidden = false;
-}
-function hideVizLink(){
-  var out = document.getElementById('vizLinkOut');
-  if (out) out.hidden = true;
-  var st = document.getElementById('vizLinkStatus');
-  if (st) st.textContent = '';
-}
 /* ================= قيود تحقق الرسم — بوابة عند توليد البرومبت بس =================
    validatePlan(st) دالة خالصة بترجع قايمة مخالفات بالعربي (فاضية = الرسم
    سليم). مفيش أي منع أثناء الرسم — الفحص بيحصل بس عند طلب البرومبت:
@@ -3246,37 +3259,6 @@ document.getElementById('copyPromptBtn').addEventListener('click', function(){
     navigator.clipboard.writeText(ta.value).then(done, fallback);
   else fallback();
 });
-document.getElementById('vizLinkBtn').addEventListener('click', function(){
-  /* نفس شروط «طلّع البرومبت» بالظبط: الزرار ظاهر بس في حالة «جاهز للبعت
-     للـ AI» (نموذج مؤكد + السؤالين متجاوبين)، والدوسة بتعدّي على نفس
-     بوابة validatePlan — أي مخالفة توقف توليد اللينك ويظهر التحذير */
-  var errs = validatePlan(state);
-  if (errs.length){
-    showPlanWarnings(errs);
-    hideVizLink();
-    return;
-  }
-  hidePlanWarnings();
-  var url = buildVisualizerLink();
-  showVizLink(url);
-  var st = document.getElementById('vizLinkStatus');
-  function done(){ st.textContent = '✓ اتنسخ لينك الفيجوالايزر — اللينك الكامل بقى في الحافظة'; }
-  function fallback(){
-    var tmp = document.createElement('textarea');
-    tmp.value = url;
-    tmp.style.position = 'fixed'; tmp.style.opacity = '0';
-    document.body.appendChild(tmp);
-    tmp.focus(); tmp.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(tmp);
-    if (ok) done();
-    else st.textContent = 'اللينك ظاهر تحت الزرار — انسخه من هناك';
-  }
-  if (navigator.clipboard && navigator.clipboard.writeText)
-    navigator.clipboard.writeText(url).then(done, fallback);
-  else fallback();
-});
 function bindWallParam(id, key, lo, hi){
   var inp = document.getElementById(id);
   inp.addEventListener('change', function(){
@@ -3305,13 +3287,13 @@ document.getElementById('zoomFit').addEventListener('click', function(){
 });
 document.getElementById('resetBtn').addEventListener('click', function(){
   var walls = state.walls, wh = state.wallHeight, wt = state.wallThick, bf = state.builtFp;
-  var aiMode = state.aiMode, aiWalls = state.aiWalls, aiUpper = state.aiUpper;
+  var aiMode = state.aiMode, aiKitchen = state.aiKitchen, aiUppers = state.aiUppers;
   state = freshState();
   state.walls = walls;
   state.wallHeight = wh;
   state.wallThick = wt;
   state.builtFp = bf; /* النموذج المبني يفضل باين بس هيتعلّم «قديم» لحد التحديث */
-  state.aiMode = aiMode; state.aiWalls = aiWalls; state.aiUpper = aiUpper; /* إجابات أسئلة الـ AI تفضل محفوظة */
+  state.aiMode = aiMode; state.aiKitchen = aiKitchen; state.aiUppers = aiUppers; /* إجابات أسئلة الـ AI تفضل محفوظة */
   document.getElementById('snapToggle').checked = true;
   render();
 });
@@ -3422,8 +3404,35 @@ function loadPlanV9(d){
   });
   if (d.choices){
     state.aiMode = d.choices.mode === 'adjust' ? 'adjust' : 'asis';
-    state.aiWalls = d.choices.kitchen_walls || 2;
-    state.aiUpper = d.choices.upper_cabinets !== false;
+    /* حوائط المطبخ: شكل الـ state الجديد خريطة aiKitchen لكل حرف.
+       لو kitchen_wall_ids موجودة تتاخد زي ما هي؛ ولو مش موجودة
+       بتتشتق من floor_items: الحوائط اللي عليها عناصر الأول (الأكثر
+       عناصر أولًا)، ناخد kitchen_walls عدد، ونكمّل بالترتيب A,B,C,D */
+    if (d.choices.kitchen_wall_ids){
+      state.aiKitchen = {A: false, B: false, C: false, D: false};
+      d.choices.kitchen_wall_ids.forEach(function(L){
+        if (Object.prototype.hasOwnProperty.call(state.aiKitchen, L)) state.aiKitchen[L] = true;
+      });
+    } else {
+      var cnt = {};
+      (d.floor_items || []).forEach(function(f){
+        if (f.wall) cnt[f.wall] = (cnt[f.wall] || 0) + 1;
+      });
+      var withItems = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; });
+      var want = d.choices.kitchen_walls || 2, picked = withItems.slice(0, want);
+      ['A', 'B', 'C', 'D'].forEach(function(L){
+        if (picked.length < want && picked.indexOf(L) < 0) picked.push(L);
+      });
+      state.aiKitchen = {A: false, B: false, C: false, D: false};
+      picked.forEach(function(L){ state.aiKitchen[L] = true; });
+    }
+    /* التخزين العلوي: aiUppers خريطة لكل حرف — boolean يعمّم على
+       الكل، وخريطة تتاخد لكل حرف قيمته، وغيابها يعني الكل أيوه */
+    var uc = d.choices.upper_cabinets;
+    if (uc === true) state.aiUppers = {A: true, B: true, C: true, D: true};
+    else if (uc === false) state.aiUppers = {A: false, B: false, C: false, D: false};
+    else if (uc && typeof uc === 'object') state.aiUppers = {A: !!uc.A, B: !!uc.B, C: !!uc.C, D: !!uc.D};
+    else state.aiUppers = {A: true, B: true, C: true, D: true};
   }
   ['top', 'bottom', 'right', 'left'].forEach(function(wall){
     var inp = document.getElementById('w-' + wall);
