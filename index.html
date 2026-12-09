@@ -1070,6 +1070,7 @@
 #mkResult{max-width:1240px;margin:14px auto 30px}
 #mkResult .mk-iso-grid{margin-top:10px}
 #mkToDetailsBtn{margin-top:14px}
+#mkEnterDetailsBtn{font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:1.5px solid var(--teal);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 14px;white-space:nowrap}
 
 </style>
 </head>
@@ -1090,6 +1091,7 @@
       <li class="on">٤ · نموذج الحوائط والتأكيد</li>
       <li>٥ · صمّم لي</li>
     </ol>
+    <button type="button" id="mkEnterDetailsBtn">التفاصيل والتعديل اليدوي</button>
   </header>
 
   <!-- ======= الخطوة ١: الحوائط ======= -->
@@ -25911,9 +25913,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         if (mkToDet) mkToDet.addEventListener('click', function () { mkShowView(true); });
         var mkBack = document.getElementById('mkBackBtn');
         if (mkBack) mkBack.addEventListener('click', function () { mkShowView(false); });
+        document.getElementById('mkEnterDetailsBtn').addEventListener('click', function(){ mkShowView(true); });
         mkKeyRefresh();
 
         setupStartGate(restoredOnLoad);
+        if (restoredOnLoad) mkShowView(true);
       })();
     </script>
   </div>
