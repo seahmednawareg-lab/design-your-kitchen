@@ -1034,6 +1034,27 @@
     padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);
     color:var(--ink);resize:vertical}
 #mkhtt .aiq-extra textarea:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+#mkhtt .dict-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:8px}
+#mkhtt .dict-btn{font:inherit;font-size:15px;font-weight:800;cursor:pointer;border-radius:10px;
+    padding:10px 18px;min-height:48px;border:1.5px solid var(--teal);background:var(--teal-soft);
+    color:var(--ink);display:inline-flex;align-items:center;gap:8px}
+#mkhtt .dict-btn[hidden]{display:none}
+#mkhtt .dict-btn:hover{border-color:var(--teal);background:var(--card)}
+#mkhtt .dict-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+#mkhtt .dict-mic{flex:none;color:var(--teal)}
+#mkhtt .dict-stop{font-size:13px;font-weight:800;border:1.5px solid currentColor;border-radius:999px;padding:1px 10px}
+#mkhtt .dict-stop[hidden]{display:none}
+#mkhtt .dict-btn.listening{background:var(--danger);border-color:var(--danger);color:#fff;
+    animation:dictPulse 1.2s ease-in-out infinite}
+@media (prefers-color-scheme: dark){#mkhtt .dict-btn.listening{color:#2a0f0c}}
+#mkhtt .dict-btn.listening .dict-mic{color:inherit}
+@keyframes dictPulse{0%,100%{box-shadow:0 0 0 0 rgba(179,55,44,.45)}50%{box-shadow:0 0 0 9px rgba(179,55,44,0)}}
+@media (prefers-reduced-motion: reduce){#mkhtt .dict-btn.listening{animation:none}}
+#mkhtt .dict-note{margin:0;font-size:13px;color:var(--ink2);flex:1;min-width:200px}
+#mkhtt .dict-note:empty{display:none}
+#mkhtt .dict-note.err{color:var(--danger);font-weight:700}
+#mkhtt .dict-privacy{margin:6px 0 0;font-size:12px;color:var(--ink2)}
+#mkhtt .dict-privacy[hidden]{display:none}
 #mkhtt .aiq-ready{margin-top:18px;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;
     display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 #mkhtt .aiq-ready.ok{border-color:var(--teal);background:var(--teal-soft)}
@@ -1085,9 +1106,92 @@
 .wish-summary .wish-conflict-line{color:#8a3b12}
 #mkEnterDetailsBtn{font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;border:1.5px solid var(--teal);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 14px;white-space:nowrap}
 
+/* R23: sticky next-step bar — planner only, so the «التالي» button is
+   always in reach instead of buried at the bottom of a ~5,500px page.
+   Hidden with #viewPlanner in details/manual view, where #dockBar owns
+   the bottom. Pure navigation chrome: the button delegates to the
+   existing in-page buttons. */
+#viewPlanner{padding-bottom:calc(var(--mk-next-bar-h,84px) + 16px)}
+#mkNextBar{position:fixed;inset-inline:0;bottom:0;z-index:60;background:var(--surface);
+  border-top:1.5px solid var(--line);box-shadow:0 -3px 14px rgba(20,40,50,.16);
+  padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#mkNextBar[hidden]{display:none!important}
+.mk-next-inner{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#mkNextNote{flex:1 1 260px;margin:0;font-size:14px;font-weight:700;line-height:1.55;color:var(--danger-ink)}
+#mkNextNote:empty{display:none}
+#mkNextBtn{flex:1 1 240px;min-height:52px;font:inherit;font-size:17px;font-weight:800;cursor:pointer;
+  border:1.5px solid #0e6b62;border-radius:11px;background:#0e6b62;color:#fff;padding:10px 22px}
+#mkNextBtn:hover{background:#0a574f}
+#mkNextBtn:focus-visible{outline:2px solid #0e6b62;outline-offset:2px}
+#mkNextBtn:disabled{opacity:.6;cursor:default}
+@media (prefers-color-scheme:dark){
+  #mkNextBar{box-shadow:0 -3px 14px rgba(0,0,0,.5)}
+  #mkNextBtn{background:#3db3a4;border-color:#3db3a4;color:#0c2422}
+  #mkNextBtn:hover{background:#35a191}
+  #mkNextBtn:focus-visible{outline-color:#3db3a4}
+}
+#confirmBox,#wmBody,.aiq-extra,#mkDesignStatus,#mkResult{scroll-margin-top:12px}
+
+/* R24/R26: two tabs at the very top of the page, visible in both
+   views from the first screen — «المخطط — ارسم وكلم الـ AI» and
+   «التفاصيل والتعديل» — so the way to the drawing planner and the
+   AI words box is never buried. R26: the bar is IN FLOW
+   (position:sticky), not position:fixed. On the owner's phone the
+   fixed bar never appeared on the first screen at all — the page
+   opened on the details hero with no tabs anywhere — while the
+   reserved body padding still pushed the content down. An in-flow
+   bar is part of the document's first paint: it cannot be painted
+   outside the visible frame, hidden under host chrome, or lost to
+   scroll restoration, and sticky keeps it pinned while scrolling
+   either view. No body padding is reserved for it any more; the
+   measured height (--mk-tab-bar-h, kept in sync by the tab script;
+   the 88px default covers the two-line mobile label before it
+   runs) only feeds scroll-padding and the details view's own
+   sticky bars, which stick below it. The bar's top padding honours
+   a shell-injected --top-padding (the top counterpart of
+   --bottom-padding) and the safe-area inset, so host chrome
+   overlaying the frame can never sit on the tab buttons. Pure
+   navigation chrome: taps delegate to the existing view-switch
+   buttons (#mkEnterDetailsBtn / #mkBackBtn). */
+html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
+/* R27: the tabs are on EVERY screen and in EVERY state, no exceptions
+   — start («منين تبدأ؟»), planner, details, design result, scrolled
+   anywhere. The bar lives outside both views as body's first child,
+   and these !important visibility rules plus the topmost z-index mean
+   no view state, sticky bar, dock or overlay in the page can hide it
+   or paint over it. The tab script also guards the node itself
+   (re-inserts it first in body, clears any hidden/inline hiding). */
+#mkTabBar{position:sticky;top:max(env(safe-area-inset-top,0px),var(--top-padding,0px));z-index:999;background:var(--surface);
+  display:block!important;visibility:visible!important;opacity:1!important;
+  border-bottom:1.5px solid var(--line);box-shadow:0 3px 14px rgba(20,40,50,.14);
+  padding:calc(8px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) 12px 8px}
+#mkTabBar .mk-tab{visibility:visible!important;opacity:1!important}
+.mk-tab-inner{max-width:1240px;margin:0 auto;display:flex;gap:8px}
+.mk-tab{flex:1 1 0;min-height:52px;font:inherit;font-size:clamp(15px,4.2vw,17px);
+  font-weight:800;line-height:1.4;cursor:pointer;border:1.5px solid var(--line);
+  border-radius:11px;background:var(--surface-2);color:var(--ink);padding:8px 10px}
+.mk-tab:hover{border-color:#0e6b62}
+.mk-tab[aria-selected="true"]{background:#0e6b62;border-color:#0e6b62;color:#fff}
+.mk-tab:focus-visible{outline:2px solid #0e6b62;outline-offset:2px}
+#viewDetails .preset-tools{top:calc(var(--mk-tab-bar-h,88px) + 6px)}
+#viewDetails .plan-bar{top:calc(var(--mk-tab-bar-h,88px) + 8px)}
+@media (prefers-color-scheme:dark){
+  #mkTabBar{box-shadow:0 3px 14px rgba(0,0,0,.5)}
+  .mk-tab:hover{border-color:#3db3a4}
+  .mk-tab[aria-selected="true"]{background:#3db3a4;border-color:#3db3a4;color:#0c2422}
+  .mk-tab:focus-visible{outline-color:#3db3a4}
+}
+@media print{#mkNextBar,#mkTabBar{display:none!important}body{padding-top:0}}
+
 </style>
 </head>
   <body>
+<nav id="mkTabBar" aria-label="التنقل بين المخطط والتفاصيل">
+  <div class="mk-tab-inner" role="tablist" aria-label="المخطط أو التفاصيل">
+    <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner">المخطط — ارسم وكلم الـ AI</button>
+    <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1">التفاصيل والتعديل</button>
+  </div>
+</nav>
 <div id="viewPlanner">
 <div id="mkhtt">
 <div class="wrap">
@@ -1339,6 +1443,15 @@
     <div class="aiq-extra">
       <label for="aiExtraInstructions">تعليمات إضافية للـ AI (اختياري)</label>
       <textarea id="aiExtraInstructions" rows="3" maxlength="500" placeholder="مثال: وقف المطبخ لغاية الباب"></textarea>
+      <div class="dict-row">
+        <button type="button" class="dict-btn" id="dictBtn" aria-pressed="false" aria-label="اتكلم — إملاء صوتي لتعليمات الـ AI" hidden>
+          <svg class="dict-mic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="11" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></svg>
+          <span id="dictBtnLabel">اتكلم</span>
+          <span class="dict-stop" id="dictStop" hidden>خلاص</span>
+        </button>
+        <p class="dict-note" id="dictNote" role="status" aria-live="polite"></p>
+      </div>
+      <p class="dict-privacy" id="dictPrivacy" hidden>الصوت بيتحول لكلام بخدمة المتصفح</p>
     </div>
 
     <div class="aiq-ready" id="aiqReady">
@@ -2764,6 +2877,187 @@ if (aiExtraTa) ['input', 'change'].forEach(function(ev){
     if (out && !out.hidden) syncAiSection();
   });
 });
+/* الإملاء الصوتي في صندوق التعليمات الإضافية (R22): زرار مايك واحد
+   جنب الصندوق، بيستخدم خدمة التعرف على الكلام بتاعة المتصفح بالعربي
+   المصري. الكلام بيتلحق بعد اللي مكتوب أصلًا — مبيتمسحش حاجة —
+   والنتيجة المؤقتة بتظهر لايف وهي بتتقال، والنهائية بتتثبت.
+   كل تحديث بيطلق نفس حدث input بتاع الكتابة عشان الحالة والحفظ
+   التلقائي يشتغلوا زي الكتابة بالظبط. لو المتصفح مش بيدعم الإملاء،
+   الزرار بيختفي وتظهر ملحوظة واحدة والكتابة شغالة زي ما هي. */
+(function initDictation(){
+  var btn = document.getElementById('dictBtn');
+  var label = document.getElementById('dictBtnLabel');
+  var stopPill = document.getElementById('dictStop');
+  var note = document.getElementById('dictNote');
+  var privacy = document.getElementById('dictPrivacy');
+  if (!btn || !label || !aiExtraTa) return;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    btn.hidden = true;
+    if (privacy) privacy.hidden = true;
+    if (note) note.textContent = 'الإملاء الصوتي مش شغال في المتصفح ده — اكتب طلبك عادي';
+    return;
+  }
+  btn.hidden = false;
+  if (privacy) privacy.hidden = false;
+  var MAX = (aiExtraTa.maxLength && aiExtraTa.maxLength > 0) ? aiExtraTa.maxLength : 500;
+  var FULL_MSG = 'الصندوق اتملى — ده أقصى طول (500 حرف). امسح حتة لو عايز تزود.';
+  var rec = null;
+  var listening = false;
+  var stopping = false;
+  var session = 0;
+  var committed = '';      /* النص المثبت: اللي كان مكتوب + النهائيات */
+  var finalUpTo = -1;      /* آخر نتيجة نهائية اتلحقت خلاص */
+  var gotFinal = false;
+  var userStopped = false;
+  var fullStopped = false;
+  var selfRender = false;  /* حدث input اللي إحنا مطلقينه، مش كتابة يدوية */
+  var forceTimer = null;
+
+  function showNote(msg, isErr){
+    if (!note) return;
+    note.textContent = msg || '';
+    note.classList.toggle('err', !!isErr && !!msg);
+  }
+  function setIdle(){
+    listening = false;
+    stopping = false;
+    btn.classList.remove('listening');
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'اتكلم — إملاء صوتي لتعليمات الـ AI');
+    label.textContent = 'اتكلم';
+    if (stopPill) stopPill.hidden = true;
+  }
+  function setListening(){
+    listening = true;
+    stopping = false;
+    btn.classList.add('listening');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-label', 'خلاص — وقّف الإملاء الصوتي');
+    label.textContent = 'بيسمعك… اتكلم';
+    if (stopPill) stopPill.hidden = false;
+  }
+  /* إلحاق من غير مسح: مسافة فاصلة لو لزم، وقص عند حد الصندوق */
+  function appendText(base, add){
+    add = String(add || '').replace(/\s+/g, ' ').trim();
+    if (!add) return base;
+    if (base && !/\s$/.test(base)) base += ' ';
+    return (base + add).slice(0, MAX);
+  }
+  function render(interim){
+    var text = interim ? appendText(committed, interim) : committed.slice(0, MAX);
+    if (aiExtraTa.value === text) return;
+    selfRender = true;
+    aiExtraTa.value = text;
+    aiExtraTa.dispatchEvent(new Event('input', {bubbles: true}));
+    selfRender = false;
+  }
+  function finish(mySession){
+    if (mySession !== session || !listening) return;
+    if (forceTimer){ clearTimeout(forceTimer); forceTimer = null; }
+    rec = null;
+    render('');            /* المؤقت بيروح، والمثبت بس اللي يفضل */
+    setIdle();
+  }
+  /* شبكة أمان: لو المتصفح مابعتش end بعد وقف أو خطأ، الزرار
+     ميفضلش معلق — بيرجع لوضعه الطبيعي لوحده */
+  function armForceFinish(mySession, ms){
+    if (forceTimer) clearTimeout(forceTimer);
+    forceTimer = setTimeout(function(){ finish(mySession); }, ms);
+  }
+  function requestStop(mySession){
+    if (!rec || stopping) return;
+    stopping = true;
+    try { rec.stop(); } catch (e) { /* end أو شبكة الأمان هيخلصوا */ }
+    armForceFinish(mySession, 1500);
+  }
+  function start(){
+    if (aiExtraTa.value.length >= MAX){
+      showNote(FULL_MSG, true);
+      return;
+    }
+    showNote('', false);
+    committed = aiExtraTa.value;
+    finalUpTo = -1;
+    gotFinal = false;
+    userStopped = false;
+    fullStopped = false;
+    session++;
+    var mySession = session;
+    rec = new SR();
+    rec.lang = 'ar-EG';
+    rec.interimResults = true;
+    rec.continuous = true;
+    rec.maxAlternatives = 1;
+    rec.onresult = function(e){
+      if (mySession !== session) return;
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++){
+        var r = e.results[i];
+        var t = (r && r[0] && r[0].transcript) || '';
+        if (r && r.isFinal){
+          if (i > finalUpTo){
+            finalUpTo = i;
+            if (String(t).trim()) gotFinal = true;
+            committed = appendText(committed, t);
+          }
+        } else {
+          interim += t;
+        }
+      }
+      render(interim);
+      if (committed.length >= MAX && !fullStopped){
+        fullStopped = true;
+        showNote(FULL_MSG, true);
+        requestStop(mySession);
+      }
+    };
+    rec.onerror = function(e){
+      if (mySession !== session) return;
+      var err = (e && e.error) || '';
+      if (err === 'aborted' && (userStopped || fullStopped)) return;
+      if (err === 'no-speech' && gotFinal){
+        /* اتكلم وخلص وبعدين سكت: ده وقف طبيعي، مش خطأ */
+      } else if (err === 'not-allowed' || err === 'service-not-allowed'){
+        showNote('المتصفح منع الميكروفون — اسمح بيه من إعدادات المتصفح أو اكتب طلبك', true);
+      } else if (err === 'no-speech'){
+        showNote('ما سمعتش حاجة — قرّب من الموبايل وجرّب تاني أو اكتب', true);
+      } else if (err === 'network'){
+        showNote('النت قطع — جرّب تاني أو اكتب طلبك', true);
+      } else {
+        showNote('الإملاء وقف — جرّب تاني أو اكتب طلبك عادي', true);
+      }
+      armForceFinish(mySession, 800);
+    };
+    rec.onend = function(){ finish(mySession); };
+    try {
+      rec.start();
+    } catch (err2) {
+      rec = null;
+      showNote('الإملاء وقف — جرّب تاني أو اكتب طلبك عادي', true);
+      setIdle();
+      return;
+    }
+    setListening();
+  }
+  btn.addEventListener('click', function(){
+    if (listening){
+      if (stopping) return;
+      userStopped = true;
+      requestStop(session);
+    } else {
+      start();
+    }
+  });
+  /* كتابة يدوية وهي بيسمع: اليوزر خد التحكم — نثبت اللي في الصندوق
+     زي ما هو ونوقف، عشان الإملاء ميكتبش فوق تعديله */
+  aiExtraTa.addEventListener('input', function(){
+    if (!listening || selfRender) return;
+    committed = aiExtraTa.value.slice(0, MAX);
+    userStopped = true;
+    requestStop(session);
+  });
+})();
 
 /* ===== نصوص v10 الثابتة — منقولة من قالب v10 المعتمد
    (custom-skills/kitchen-design-hybrid/prompt-v10.md): البنية الثلاثية
@@ -3864,6 +4158,12 @@ render();
   </div>
   <button type="button" class="export-btn" id="mkToDetailsBtn">اذهب للتفاصيل</button>
 </section>
+<div id="mkNextBar" role="region" aria-label="الخطوة الجاية">
+  <div class="mk-next-inner">
+    <p id="mkNextNote" role="status" aria-live="polite"></p>
+    <button type="button" id="mkNextBtn">ابنِ نموذج الحوائط</button>
+  </div>
+</div>
 </div>
 <div id="viewDetails" hidden>
 <div class="mk-backbar"><button type="button" class="mk-back-btn" id="mkBackBtn">رجوع للمخطط</button></div>
@@ -29111,7 +29411,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             render();
           });
         });
-        var restoredOnLoad = loadDesignFromHash() || restoreAutosaveOnLoad();
+        var mkFromLink = loadDesignFromHash();
+        var restoredOnLoad = mkFromLink || restoreAutosaveOnLoad();
         syncOpenFields();
         syncIsland(); syncPeninsula();
         syncKitchen();
@@ -32741,9 +33042,211 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         mkKeyRefresh();
 
         setupStartGate(restoredOnLoad);
-        if (restoredOnLoad) mkShowView(true);
+        // R24/R26: the planner is the landing view ALWAYS — fresh
+        // load, autosave restore and share links alike land where the
+        // user draws and talks to the AI, saved/shared design intact
+        // in the details view one tap away on the top tabs. The call
+        // is explicit (not just the markup default) so no earlier
+        // init step or restored scroll position can leave the first
+        // screen on «منين تبدأ؟» without the planner.
+        mkShowView(false);
       })();
     </script>
   </div>
+<script>
+/* R23: sticky next-step bar (planner only). The bar button mirrors the
+   current stage and delegates to the existing in-page button's click()
+   — no duplicate logic. After a bar action the result is scrolled into
+   view; blocked states (stale model, missing sink/stove/fridge, no API
+   key, design running) show the plain-Arabic reason in the bar instead
+   of a dead tap. */
+(function(){
+"use strict";
+var bar=document.getElementById('mkNextBar'), btn=document.getElementById('mkNextBtn'),
+    note=document.getElementById('mkNextNote');
+if(!bar||!btn||!note) return;
+function $(id){return document.getElementById(id);}
+function txt(id){var e=$(id);return e?e.textContent.trim():'';}
+function missingEssentials(){
+  var names={sink:'حوض',stove:'بوتاجاز',fridge:'ثلاجة'}, miss=[];
+  try{
+    var list=(window.__mkhtt&&window.__mkhtt.getState)?window.__mkhtt.getState().list:[];
+    ['sink','stove','fridge'].forEach(function(base){
+      if(!list.some(function(it){return it.base===base;})) miss.push(names[base]);
+    });
+  }catch(e){}
+  return miss;
+}
+function hasKey(){
+  var inp=$('mkKey');
+  return !!((inp&&inp.value.trim())||txt('mkKeyNote'));
+}
+function stage(){
+  var wm=$('wmBody'), build=$('buildModelBtn'), confirm=$('confirmBtn'), prompt=$('aiqPrompt');
+  if(!wm||wm.hidden) return 'build';
+  if(build&&build.textContent.indexOf('حدّث')>-1) return 'stale';
+  if(prompt&&!prompt.hidden) return 'design';
+  if(confirm&&!confirm.disabled) return 'confirm';
+  if(confirm&&confirm.textContent.indexOf('مؤكد')>-1) return 'design';
+  return 'stale';
+}
+var LABELS={build:'ابنِ نموذج الحوائط',stale:'حدّث نموذج الحوائط',
+            confirm:'أكّد نموذج الحوائط',design:'صمّم لي'};
+function sync(){
+  var vp=$('viewPlanner');
+  bar.hidden=!!(vp&&vp.hidden);
+  if(bar.hidden) return;
+  var s=stage(), designBtn=$('mkDesignBtn'), msg='';
+  btn.textContent=LABELS[s];
+  btn.disabled=(s==='design'&&!!(designBtn&&designBtn.disabled));
+  if(s==='stale'){
+    msg=txt('confirmStatus')||'المخطط اتغيّر بعد آخر بناء — حدّث النموذج الأول وبعدين راجع وأكّد.';
+  }else if(s==='design'){
+    var miss=missingEssentials(), st=$('mkDesignStatus');
+    if(designBtn&&designBtn.disabled) msg=txt('mkDesignStatus')||'بنبعت بيانات المطبخ وبنستنى التصميم…';
+    else if(miss.length) msg='ناقص على المخطط: '+miss.join(' و')+' — ضيفه من قايمة المكونات الأول وبعدين صمّم.';
+    else if(st&&st.style.color&&txt('mkDesignStatus')) msg=txt('mkDesignStatus');
+    else if(!hasKey()) msg='لسه محتاج مفتاح Gemini API عشان «صمّم لي» يشتغل — دوس وهوديك لخانة المفتاح.';
+  }
+  if(note.textContent!==msg) note.textContent=msg;
+  var h=bar.offsetHeight;
+  if(h) document.documentElement.style.setProperty('--mk-next-bar-h',h+'px');
+}
+var queued=false;
+function queueSync(){
+  if(queued) return; queued=true;
+  requestAnimationFrame(function(){queued=false;sync();});
+}
+function scrollToEl(el){
+  if(!el) return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+}
+btn.addEventListener('click',function(){
+  var s=stage();
+  if(s==='build'||s==='stale'){
+    var b=$('buildModelBtn'); if(b) b.click();
+    sync(); scrollToEl($('confirmBox')||$('wmBody'));
+  }else if(s==='confirm'){
+    var c=$('confirmBtn'); if(c) c.click();
+    sync(); scrollToEl(document.querySelector('#mkhtt .aiq-extra')||$('aiqSection'));
+  }else{
+    if(missingEssentials().length){
+      sync(); scrollToEl($('compList'));
+      return;
+    }
+    var d=$('mkDesignBtn'); if(d) d.click();
+    sync();
+    var res=$('mkResult');
+    if(res&&!res.hidden) scrollToEl(res);
+    else scrollToEl($('mkDesignStatus')||d);
+  }
+  queueSync();
+});
+/* Keep the label/note in step when the in-page buttons (or edits that
+   stale the model) change the stage — watch only the stage signals. */
+if(window.MutationObserver){
+  var obs=new MutationObserver(queueSync);
+  ['viewPlanner','wmBody','aiqSection','aiqPrompt','planWarn','buildModelBtn',
+   'confirmBtn','mkDesignBtn','confirmStatus','wmGateMsg','mkDesignStatus',
+   'mkKeyNote','summaryList','mkResult'].forEach(function(id){
+    var e=$(id); if(e) obs.observe(e,{attributes:true,childList:true,characterData:true,subtree:true});
+  });
+}
+var keyInp=$('mkKey');
+if(keyInp){keyInp.addEventListener('input',queueSync);keyInp.addEventListener('change',queueSync);}
+window.addEventListener('resize',queueSync);
+sync();
+})();
+</script>
+<script>
+/* R24: two top tabs — «المخطط — ارسم وكلم الـ AI» / «التفاصيل
+   والتعديل». Taps delegate to the existing view-switch buttons
+   (#mkBackBtn / #mkEnterDetailsBtn, both wired to mkShowView) — no
+   duplicate view logic. The active tab mirrors whichever view is
+   actually showing, so the in-page entry/back buttons and the tabs
+   can never disagree. Tapping the already-active tab scrolls back
+   to the top of its view instead of doing nothing. */
+(function(){
+"use strict";
+var bar=document.getElementById('mkTabBar'),
+    tabP=document.getElementById('mkTabPlanner'),
+    tabD=document.getElementById('mkTabDetails'),
+    vp=document.getElementById('viewPlanner'),
+    vd=document.getElementById('viewDetails');
+if(!bar||!tabP||!tabD||!vp||!vd) return;
+function sync(){
+  var details=!vd.hidden;
+  tabP.setAttribute('aria-selected',details?'false':'true');
+  tabD.setAttribute('aria-selected',details?'true':'false');
+  tabP.tabIndex=details?-1:0;
+  tabD.tabIndex=details?0:-1;
+  var h=bar.offsetHeight;
+  if(h) document.documentElement.style.setProperty('--mk-tab-bar-h',h+'px');
+}
+function toTop(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+tabP.addEventListener('click',function(){
+  if(vp.hidden){
+    var b=document.getElementById('mkBackBtn');
+    if(b) b.click();
+  }else toTop();
+  sync();
+});
+tabD.addEventListener('click',function(){
+  if(vd.hidden){
+    var b=document.getElementById('mkEnterDetailsBtn');
+    if(b) b.click();
+  }else toTop();
+  sync();
+});
+bar.addEventListener('keydown',function(e){
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight') return;
+  var other=(document.activeElement===tabP)?tabD:tabP;
+  other.focus();
+  other.click();
+  e.preventDefault();
+});
+/* Stay in sync when the in-page buttons (or a share-link landing)
+   flip the view — watch only the two views' hidden state. */
+if(window.MutationObserver){
+  var obs=new MutationObserver(sync);
+  obs.observe(vp,{attributes:true,attributeFilter:['hidden']});
+  obs.observe(vd,{attributes:true,attributeFilter:['hidden']});
+}
+/* R27 guard: the tab bar must never disappear, in any screen or
+   state. If anything ever hides it (hidden attribute, inline
+   display/visibility) or moves it out of first place in body, put
+   it back immediately. Acts only when something is actually wrong,
+   so it cannot loop with its own observer. */
+var guarding=false;
+function ensureBar(){
+  if(guarding) return;
+  var wrong=false;
+  if(bar.hidden) wrong=true;
+  if(bar.style&&(bar.style.display==='none'||bar.style.visibility==='hidden')) wrong=true;
+  if(document.body&&document.body.firstElementChild!==bar) wrong=true;
+  if(!wrong) return;
+  guarding=true;
+  bar.hidden=false;
+  if(bar.style){bar.style.display='';bar.style.visibility='';}
+  if(document.body&&document.body.firstElementChild!==bar)
+    document.body.insertBefore(bar,document.body.firstChild);
+  guarding=false;
+  sync();
+}
+if(window.MutationObserver){
+  var gobs=new MutationObserver(ensureBar);
+  gobs.observe(bar,{attributes:true,attributeFilter:['hidden','style','class']});
+  if(document.body) gobs.observe(document.body,{childList:true});
+}
+window.addEventListener('resize',sync);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sync);
+ensureBar();
+sync();
+})();
+</script>
   </body>
 </html>
