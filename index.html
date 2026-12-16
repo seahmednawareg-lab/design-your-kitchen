@@ -763,7 +763,7 @@
       .dock-bar {
         position: fixed; inset-inline: 0; bottom: 0; z-index: 50;
         display: flex; gap: 10px; flex-wrap: wrap;
-        padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+        padding: 8px 12px calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         background: var(--surface); border-top: 1.5px solid var(--line);
         box-shadow: 0 -3px 12px rgba(62, 48, 20, .14);
       }
@@ -1153,7 +1153,26 @@
    overlaying the frame can never sit on the tab buttons. Pure
    navigation chrome: taps delegate to the existing view-switch
    buttons (#mkEnterDetailsBtn / #mkBackBtn). */
-html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
+/* R28: the host app's top bar (back / title / …) floats OVER the
+   page frame on the phone — measured on the owner's screenshot it
+   covers roughly the first 96 CSS px, status bar included. The
+   shell only documents a --bottom-padding counterpart; no
+   --top-padding ever arrives, so every earlier variant (fixed,
+   sticky, in-flow) parked the tabs at viewport y=0, underneath
+   that chrome, and sticky kept them trapped under it at every
+   scroll position — present in the DOM, never visible. Fix: on
+   phone widths reserve the chrome's height unconditionally
+   (--mk-chrome-top, at least 96px, more when the safe-area inset
+   says the status area is taller), push the whole document down
+   by it, and stick the tab bar at that same offset. The tabs are
+   then the first thing under the app bar on the first screen and
+   stay pinned right under it while scrolling, in every view. */
+:root{--mk-chrome-top:max(env(safe-area-inset-top,0px),var(--top-padding,0px))}
+@media (max-width:820px){
+  :root{--mk-chrome-top:max(calc(env(safe-area-inset-top,0px) + 64px),var(--top-padding,0px),96px)}
+}
+body{padding-top:var(--mk-chrome-top)}
+html{scroll-padding-top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 12px)}
 /* R27: the tabs are on EVERY screen and in EVERY state, no exceptions
    — start («منين تبدأ؟»), planner, details, design result, scrolled
    anywhere. The bar lives outside both views as body's first child,
@@ -1161,10 +1180,12 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
    no view state, sticky bar, dock or overlay in the page can hide it
    or paint over it. The tab script also guards the node itself
    (re-inserts it first in body, clears any hidden/inline hiding). */
-#mkTabBar{position:sticky;top:max(env(safe-area-inset-top,0px),var(--top-padding,0px));z-index:999;background:var(--surface);
+#mkTabBar{position:sticky;top:var(--mk-chrome-top);z-index:999;background:var(--surface);
   display:block!important;visibility:visible!important;opacity:1!important;
   border-bottom:1.5px solid var(--line);box-shadow:0 3px 14px rgba(20,40,50,.14);
-  padding:calc(8px + max(env(safe-area-inset-top,0px),var(--top-padding,0px))) 12px 8px}
+  padding:8px 12px}
+.mk-ver{display:block;text-align:center;font-size:11px;line-height:1.5;
+  color:var(--ink-soft);margin-top:4px}
 #mkTabBar .mk-tab{visibility:visible!important;opacity:1!important}
 .mk-tab-inner{max-width:1240px;margin:0 auto;display:flex;gap:8px}
 .mk-tab{flex:1 1 0;min-height:52px;font:inherit;font-size:clamp(15px,4.2vw,17px);
@@ -1173,8 +1194,8 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
 .mk-tab:hover{border-color:#0e6b62}
 .mk-tab[aria-selected="true"]{background:#0e6b62;border-color:#0e6b62;color:#fff}
 .mk-tab:focus-visible{outline:2px solid #0e6b62;outline-offset:2px}
-#viewDetails .preset-tools{top:calc(var(--mk-tab-bar-h,88px) + 6px)}
-#viewDetails .plan-bar{top:calc(var(--mk-tab-bar-h,88px) + 8px)}
+#viewDetails .preset-tools{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 20px)}
+#viewDetails .plan-bar{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 20px)}
 @media (prefers-color-scheme:dark){
   #mkTabBar{box-shadow:0 3px 14px rgba(0,0,0,.5)}
   .mk-tab:hover{border-color:#3db3a4}
@@ -1182,6 +1203,51 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
   .mk-tab:focus-visible{outline-color:#3db3a4}
 }
 @media print{#mkNextBar,#mkTabBar{display:none!important}body{padding-top:0}}
+
+/* R30 UI cleanup. (a) The مخطط/3D toggle used to sit below the whole
+   form (~800 lines under the plan it switches), so the 3D model was
+   effectively unreachable; it now sits at the top of the plan card,
+   big and plainly labelled «الشكل ثلاثي الأبعاد». (b) Duplicate
+   navigation removed from sight: the planner-header «التفاصيل
+   والتعديل اليدوي» button and the details «رجوع للمخطط» backbar
+   repeat the always-visible top tabs — the nodes stay in the DOM
+   (the tab script delegates its taps to them), only their duplicate
+   on-screen presence goes. (c) No fixed bottom bar may cover a
+   tappable control: every control reserves scroll-margin-bottom
+   equal to its view's bar height, scroll-padding-bottom backs it
+   up, and the details wrap pads by the measured dock height. */
+#mkEnterDetailsBtn,.mk-backbar{display:none!important}
+.plan-view-toggle{margin:0 0 14px}
+.plan-view-toggle .vt-btn{min-height:54px;font-size:1.08rem;padding:10px 12px}
+.mk-iso-h{margin:16px 0 6px;font-size:1.15rem}
+.dock-btn{min-width:0;padding-inline:6px}
+.dock-iso{flex:1.4 1 0}
+html{scroll-padding-bottom:140px}
+#viewDetails button,#viewDetails input,#viewDetails select,
+#viewDetails textarea,#viewDetails summary{
+  scroll-margin-bottom:calc(var(--mk-dock-h,104px) + 18px)}
+#viewPlanner button,#viewPlanner input,#viewPlanner select,
+#viewPlanner textarea,#viewPlanner summary{
+  scroll-margin-bottom:calc(var(--mk-next-bar-h,84px) + 18px)}
+body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
+/* R30 fix (floor verification): preset buttons scrolled into view
+   landed UNDER the sticky .preset-tools search/filter bar, so the
+   tap hit the bar, not the preset (13/30 clicks blocked on mobile).
+   scroll-padding-top alone only clears the chrome + tab bar; the
+   preset list has a second sticky bar of its own. Every preset —
+   and the similar tappable cards that can pass under a sticky bar
+   (start choices, wall cards, the plan/3D toggle and plan chips
+   under the sticky .plan-bar) — now reserves scroll-margin-top of
+   at least the sticky preset-tools height plus the top tab bar
+   height, so after any scroll-into-view the control sits clear
+   below both bars and the tap lands on it. --mk-preset-tools-h is
+   the bar's measured height (kept in sync by the script at the end
+   of body, like --mk-tab-bar-h); the 240px default covers the
+   wrapped mobile filter rows before the first measurement, while
+   the panel is still hidden. */
+:root{--mk-preset-tools-h:240px}
+.preset,.start-opt,.wall,.vt-btn,.chip-nav{
+  scroll-margin-top:calc(var(--mk-preset-tools-h,240px) + var(--mk-tab-bar-h,88px) + 12px)}
 
 </style>
 </head>
@@ -1191,6 +1257,7 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
     <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner">المخطط — ارسم وكلم الـ AI</button>
     <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1">التفاصيل والتعديل</button>
   </div>
+  <span class="mk-ver">نسخة R32</span>
 </nav>
 <div id="viewPlanner">
 <div id="mkhtt">
@@ -1198,7 +1265,7 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
 
   <header class="top">
     <div>
-      <h1>مخطط المطبخ — مرحلة الحوائط والمكونات</h1>
+      <h1>مخطط المطبخ</h1>
       <p class="sub">المستطيل جاهز قدامك بكل مكوناته. ظبّط مقاسات الحوائط الأربع، وبعدين حرّك كل حاجة مكانها على المخطط نفسه — شدّ وحط، من غير ما تنزل وتطلع في فورم طويل. وبعدين انزل للمرحلة ٢ تحت: المخطط بيتحوّل بضغطة زر لنموذج حوائط حقيقي بسماكة وارتفاع، الفتحات فيه فراغات حقيقية في الحيطة، والأجهزة داخلة فيه بمقاساتها وأماكنها بالظبط، وتراجعه وتأكّده قبل أي تصميم.</p>
     </div>
     <ol class="steps">
@@ -1247,7 +1314,7 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
   <div class="layout">
     <!-- ======= المخطط ======= -->
     <section class="card plan-card" aria-labelledby="plan-h">
-      <h2 id="plan-h">المخطط — شدّ أي حاجة وحطها مكانها</h2>
+      <h2 id="plan-h">المخطط</h2>
       <p class="hint">الجريد متقسم كل مربع ١٠ سم، والخط الأتخن كل متر. الباب والشباك وباب البلكونة مرسومين في الحيطة وبيتشدوا بإيدك على كل الحيطان — اسحب الفتحة ولف بيها حوالين أي زاوية وهتنتقل لوحدها للحيطة اللي تقرّب منها، من غير ما تختار الحيطة من قايمة. ونقط السباكة والغاز لازقة في الحيطان وبتتشد بنفس الطريقة بالظبط. السباكة مابتقفش في نص الأوضة أبدًا — والبوتاجاز والحوض على الأرض قدام الحيطة، فعادي يبقوا فوق بعض زي المطابخ الحقيقية. ومفيش أي عنصر بيخرج بره حدود الأوضة مهما كانت الشطرات: العناصر الأرضية محبوسة جوه الشكل الرباعي نفسه، ولو صغّرت حيطة هتلاقي اللي بقى بره اتزحلق ودخل جوّه لوحده. والقطعة اللي تقرّب من حيطة مايلة بتاخد ميلها وتلزق فيها لوحدها — ولو وقفت في زاوية، من محررها تحت تختار تتساوى على أنهي حيطة من الاتنين. وسماكة الحيطة مرسومة برّه الشكل — اللي جوّه هو الصافي اللي قسته من وش الحيطة لوش اللي قصادها، والسماكة مابتاكلش منه حاجة.</p>
 
       <div class="toolbar">
@@ -1387,7 +1454,7 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
 
     <div id="wmBody" hidden>
     <div class="iso-box">
-      <h3>منظر النموذج — الحوائط واقفة بارتفاعها والفتحات مفتوحة فيها</h3>
+      <h3>منظر النموذج</h3>
       <p class="eh">نفس أرقام المخطط بالظبط: الحوائط بالسماكة والارتفاع اللي فوق، والسماكة طالعة لبرّه فالمساحة الصافية جوّه زي ما هي، وكل فتحة فراغ مفتوح في الحيطة من جلسة لارتفاعها — وبصمات الأجهزة مرسومة على الأرضية بمقاساتها وأماكنها وميلها زي المخطط بالظبط.</p>
       <svg id="isoView" role="img" aria-label="منظر أيزومتري لنموذج حوائط المطبخ بالفتحات والأجهزة"></svg>
     </div>
@@ -1395,7 +1462,7 @@ html{scroll-padding-top:calc(var(--mk-tab-bar-h,88px) + 12px)}
     <div class="elev-grid" id="elevGrid"></div>
 
     <div class="confirm" id="confirmBox">
-      <h3>شاشة التأكيد — راجع الحوائط حيطة حيطة قبل أي تصميم</h3>
+      <h3>شاشة التأكيد</h3>
       <p class="chint">دي الأرقام اللي هيتبني عليها تصميم الدواليب والتصدير بعد كده — بما فيها الأجهزة بمقاساتها وأماكنها زي ما حطيتها على المخطط بالظبط. لو أي رقم مش مظبوط، ارجع عدّله من المخطط أو من خانات الحوائط فوق، وبعدين حدّث النموذج وأكّد.</p>
       <ul id="confirmList"></ul>
       <div class="confirm-foot">
@@ -4146,6 +4213,7 @@ render();
     <div id="mkMoveBannerLines"></div>
   </div>
   <div class="wish-summary" id="mkWishSummary" hidden></div>
+  <h3 class="mk-iso-h">الشكل ثلاثي الأبعاد</h3>
   <div class="iso-grid mk-iso-grid">
     <figure class="iso-view">
       <figcaption>المنظر الأول</figcaption>
@@ -4156,7 +4224,7 @@ render();
       <div id="mkIso2"></div>
     </figure>
   </div>
-  <button type="button" class="export-btn" id="mkToDetailsBtn">اذهب للتفاصيل</button>
+  <button type="button" class="export-btn" id="mkToDetailsBtn">التفاصيل والتعديل</button>
 </section>
 <div id="mkNextBar" role="region" aria-label="الخطوة الجاية">
   <div class="mk-next-inner">
@@ -4168,11 +4236,6 @@ render();
 <div id="viewDetails" hidden>
 <div class="mk-backbar"><button type="button" class="mk-back-btn" id="mkBackBtn">رجوع للمخطط</button></div>
     <div class="wrap">
-      <header class="hero">
-        <h1>صمّم مطبخك بالكلام</h1>
-        <p>قول أبعاد الحوائط الأربع وكل حيطة عليها إيه، والنظام يصمم لك المطبخ — من غير تصوير.</p>
-      </header>
-
       <div class="card start-card" id="startCard" style="margin-bottom:18px">
         <div id="startChoices">
           <h2>منين تبدأ؟</h2>
@@ -4275,14 +4338,18 @@ render();
       </div>
 
       <div class="layout pre-start" id="layoutWrap">
-        <div class="card plan-card">
+        <div class="card plan-card" id="mkResultArea">
           <div class="plan-bar">
-            <h2 id="planTitle">المخطط من فوق</h2>
+            <h2 id="planTitle">نتيجة التصميم</h2>
             <span class="model-now" id="modelNow" hidden></span>
             <button type="button" class="change-model-btn" id="changeModelBtn" aria-controls="presetsPanel">غيّر النموذج</button>
           </div>
+          <div class="view-toggle plan-view-toggle" role="group" aria-label="نتيجة التصميم: المخطط أو الشكل ثلاثي الأبعاد">
+            <button type="button" id="viewPlanBtn" class="vt-btn active" aria-pressed="true">المخطط</button>
+            <button type="button" id="viewIsoBtn" class="vt-btn" aria-pressed="false">الشكل ثلاثي الأبعاد</button>
+          </div>
           <details class="fold">
-            <summary>شرح المخطط: ملكية الركن وحساب علبة الركن وقاعدة الحركة</summary>
+            <summary>ⓘ شرح المخطط</summary>
             <p class="hint">كل حيطة مرسومة بالتوزيع اللي اخترته لها في مكانها: حيطة تحت مرسومة تحت، وحيطة فوق فوق، وحيطة شمال على الشمال، وحيطة يمين على اليمين — والأرقام على كل حيطة بتجمع لطولها. الباب وباب الدخول بيحجزوا مكانهم وبيمنعوا العلب، والشباك بيترسم على الحيطة والكاونتر بيكمل تحته. وفي كل ركن بين حيطتين شغالين، مربع الركن (٦٠×٦٠) بيبقى ملك حيطة واحدة بس — اللي معالجة ركنها أقوى (قطرية أو دوّارة قبل العمياء، و«بلا معالجة» بتسيب الركن للي جنبها) وعند التعادل الحيطة الأفقية هي اللي تاخده — والحيطة التانية بتقف بعلبها قبل الركن (بـ ٦٠ سم للعمياء، وبنصف مقاس الدوّارة، وبرجل القطرية على حيطتها)، فالواجهتين بيتقابلوا وش في وش في المخطط والـ 3D من غير ما جنب يطلع على جنب ولا وحدة تتغطى. والركن القطري استثناء: واجهته الـ ٤٥° لازم توصل لمستوى واجهات العلب اللي جنبها بالظبط، فحجزه بيكبر لرجلها على كل حيطة (المتعارف عليه ٩٥ سم = ٦٠ عمق + ٣٥ قطع، وكل رجل من حقل مقاس ركن حيطتها) والحيطة التانية بتتقطع برجلها هي — كده مفيش مثلث فاضي قدام ضلفتها ولا جنب علبة قافل عليها، والضلفة تفتح في الأوضة على طول؛ ونفس الحكاية فوق: العلوي القطري منشور واحد بنفس الرجلين هو كمان، فواجهته بتتحسب من نفس القاعدة (حوالي ٨٦ سم عند الرجلين المتعارف عليهم) وبابها واحد، والعلب العلوية اللي جنبه على الحيطتين بتكمل لحدّه — فالمستويات التلاتة (السفلي والعلوي والتخزين) بتقرأ عمود قطري واحد متصل. وعلبة الركن العمياء علبة واحدة بتحجز مقاسها اللي اخترته (المتعارف عليه ١٢٠ سم) حقيقية على حيطتها: الـ ٦٠ سم اللي عند الزاوية نصف ثابت بلا ضلفة (متظللة ومتسمية «ثابت» في المخطط وعلى وشها في الـ 3D، لأن رنّ الحيطة التانية واقف قدامها) والباقي البعيد عن الزاوية هو الضلفة اللي بتتفتح في فراغ حر — وبُعدها على خط أبعاد المخطط هو مقاسها نفسه زي أي وحدة، فأرقام الحيطة بتجمع لطولها بالظبط، والحيطة التانية بتقف علبها قبل الركن بـ ٦٠ سم بس. والدوّارة بتتحسب بمقاسها اللي اخترته (المتعارف عليه ١٢٠ سم = ضعف رجلها)، والقطرية برجلها على كل حيطة (المتعارف عليه ٩٥) وبُعدها على خط الأبعاد بيبان برجلها على الحيطة دي — الرقم اللي بيجمع لطول الحيطة، ونفس رقم الرجل بيبان على الأسطح الأربعة (المخطط والورشة والتصدير والـ 3D) لوش الحيطة دي. والركنة علبة زاوية على شكل حرف L: رجل على كل حيطة في منطقة الركن وضلفتين بيتقابلوا عند الزاوية — واحدة على كل وش — بتتفتح من عند الزاوية. رجلين الركنة مرنين: كل رجل بتتمد على حيطتها على قد المساحة الفاضية لحد أول وحدة مثبّتة أو فتحة، لحد الطول المفضّل (٩٠ سم عند المتعارف عليه من حقل مقاس الركن — تفضيل مش قاعدة جامدة) ومبتقلش عن ٦٠ سم (منطقة الزاوية اللي الرجلين بيتشاركوها)، وبتتحسب بمجموع رجليها ناقص منطقة الزاوية المشتركة. ومقاسات الأركان الأربعة بتتغيّر من حقل «مقاس الركن» جنب اختيار المعالجة في كارت كل حيطة، وبتوصل بنفس الرقم للرسم والجدول والتصدير. ومساحة مناورة باب الدخول وطريق باب البلكونة (لو حددتهم) بيترسموا بمستطيلات متقطعة شفافة — ولازم يفضلوا فاضيين من أي علبة أو جهاز (قاعدة الحركة R17). والجزيرة (لو فعّلتها من الفورم) بتترسم في نص الأوضة بمقاسها وموضعها الحقيقيين: صندوق واحد بمقاسها الكلي مكتوب عليها وخطوط ضلفها باينة جوّاها على الجهة اللي قصادها رن شغال، وبروز البار بمقعديه على الجهة التانية. ومفيش وحدة ركن بتتضاف من نفسها: الافتراضي «بلا معالجة»، فلو مخترتش معالجة ركن صراحةً لحيطة، مفصلها بيترسم من غير وحدة ركن — الحيطتين بيتلاقوا عادي. ولو الرن اللي على الحيطة التانية مش واصل للركن ده أصلًا، فالرن الواصل بيكمّل لآخر حيطته بعلبة عادية في آخر ٦٠ سم بدل ما تتساب فاضية — الحجز الـ ٦٠ بيبقى بس لما الرنّين الاتنين واصلين للركن.</p>
           </details>
 
@@ -4353,7 +4420,7 @@ render();
           <form id="form" autocomplete="off">
             <p class="group-title">مقاسات الوحدات وأماكنها — على كل حيطة</p>
             <details class="fold">
-              <summary>شرح: مقاسات الوحدات وأماكنها وأماكن الفتحات على كل حيطة</summary>
+              <summary>ⓘ شرح المقاسات والفتحات</summary>
               <p class="note">مقاس كل وحدة ومكانها بيتحددوا على الحيطة اللي هتتحط عليها، مش من مكان واحد عام: تحت كل حيطة، أول ما تعلّم على وحدة (حوض، بوتاجاز، تلاجة، غسالة، غسالة أطباق، دولاب أجهزة، فرن بلت-إن، ميكروويف) بيظهر سطرها — تدخل عرضها بالسم، وتختار مكانها: ثابت بمسافة من ناحية حيطة مجاورة (حيطة فوق أو تحت أو يمين أو شمال — زي ما هي في المخطط)، أو «تلقائي» والنظام يوزعها بنفسه. والتلاجة والفريزر ليهم كمان ارتفاعهم في نفس السطر على حيطتهم (الافتراضي ١٩٠ سم) — كل جهاز بارتفاعه على الحيطة اللي هو عليها، ولو فيه جهاز تاني من نفس النوع على نفس الحيطة فارتفاعه في سطر التاني. استثناء واحد بس: الفرن أو الميكروويف اللي على نفس حيطة دولاب الأجهزة بيبقى جوه الدولاب نفسه، فمكانه على الحيطة هو مكان الدولاب وعرضه مش بيتحسب لوحده (بس بيوسّع الدولاب لو أعرض منه) — ولو على حيطة تانية غير حيطة الدولاب، أو مفيش دولاب أصلًا، بيتحسب عرضه وموضعه عادي زي أي وحدة مستقلة.</p>
               <p class="note">مكان أي فتحة على الحيطة (باب، باب دخول، شباك) بيتحدد بمسافة بالسم من ناحية حيطة مجاورة — الطرف اللي لازق في حيطة فوق أو تحت أو يمين أو شمال زي ما هي مرسومة في المخطط. انت اللي تختار الاتجاه وتدخل المسافة لكل فتحة. ونفس الكلام لكل وحدة: أول ما تعلّم على وحدة بيظهر سطرها تحت الحيطة — تدخل عرضها، وتثبّتها بمسافة من ناحية حيطة مجاورة (المسافة من طرف الحيطة اللي لازق في الحيطة المجاورة دي لحد طرف الوحدة القريب منه)، أو تسيب مكانها «تلقائي» والنظام يوزعها. والحيطة اللي تختار لها «لا» في سؤال المطبخ بتفضل حيطة فاضية خالص — مفيش عليها علب ولا رخامة، فتحتها بس لو اخترت لها فتحة.</p>
             </details>
@@ -5113,10 +5180,6 @@ render();
                 </div>
               </div>
             </div>
-          <div class="view-toggle" role="group" aria-label="طريقة العرض">
-            <button type="button" id="viewPlanBtn" class="vt-btn active" aria-pressed="true">مخطط</button>
-            <button type="button" id="viewIsoBtn" class="vt-btn" aria-pressed="false">3D</button>
-          </div>
           <div class="plan-note" id="planNote" hidden></div>
           <div class="warn" id="warn" role="status"></div>
           <div class="notes-box" id="notesBox" hidden></div>
@@ -5353,7 +5416,7 @@ render();
     <div class="dock-bar" id="dockBar" hidden>
       <p class="dock-status" id="dockExportStatus" role="status" aria-live="polite"></p>
       <button type="button" class="dock-btn dock-plan" id="dockPlanBtn">المخطط ↑</button>
-      <button type="button" class="dock-btn dock-iso" id="dockIsoBtn">3D</button>
+      <button type="button" class="dock-btn dock-iso" id="dockIsoBtn">الشكل ثلاثي الأبعاد</button>
       <button type="button" class="dock-btn dock-exp" id="dockExportBtn">تصدير للحاسبة</button>
     </div>
 
@@ -6076,6 +6139,23 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   subChunks.forEach(function (ch) { chunks.push(ch); });
                 }
               } else chunks = wishRetileChunks(width, capC, exactMode);
+              // R31 (D-R31-04): shelf support is part of the
+              // split — a chunk over 90 cm is an unsupported
+              // shelf span, so when the same cap allows balanced
+              // chunks of <= 90 (155 under max-2: 77.5+77.5, two
+              // doors each, instead of 100+55) those are built.
+              // A wished-exact single door per cabinet that
+              // cannot meet both limits keeps its chunks and its
+              // honest warnings.
+              if (chunks && chunks.some(function (ch) { return ch.w > 90.01; })) {
+                var nShelf = Math.ceil(width / 90 - 1e-9), wShelf = width / nShelf;
+                var shelfChunks = [];
+                for (var si2 = 0; si2 < nShelf; si2++)
+                  shelfChunks.push({ w: wShelf, doors: exactMode ? capC : Math.min(capC, Math.ceil(wShelf / 60 - 1e-9)) });
+                if (wShelf >= 25 && shelfChunks.every(function (ch) {
+                  return ch.doors >= 1 && ch.doors <= capC && ch.w / ch.doors <= 60.01;
+                })) chunks = shelfChunks;
+              }
               if (chunks && effWidthMax !== null) {
                 var needW = Math.ceil(width / effWidthMax - 1e-9);
                 var leafBreaks = chunks.some(function (ch) { return ch.w / ch.doors > effWidthMax + 1e-9; });
@@ -7035,7 +7115,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // Wished segment (counter / drawers / empty / ...).
             if (c.wishSeg) {
               var seg = (layouts[V] && layouts[V].segs || []).filter(function (sg) { return sg.wishSeg; })[0];
-              var typeAr = { counter: 'رخامة', drawers: 'أدراج', doors: 'علبة ضلف', empty: 'فراغ فاضي',
+              var typeAr = { counter: 'رخامة', drawers: 'أدراج', doors: 'علبة ضلف', empty: 'فراغ مطلوب',
                 openShelf: 'أرفف مفتوحة', pullOut: 'سحّاب توابل' }[c.wishSeg.type] || 'وحدة';
               var kindSeg = c.wishSeg.type === 'empty' ? 'empty-segment'
                 : c.wishSeg.type === 'counter' ? 'wish-counter' : 'wish-segment';
@@ -8525,22 +8605,29 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           return ' (' + txt + ' = ' + Math.round(total) + ' سم)';
         }
         // R10-1f3: is this blank stretch really corner territory
-        // — a treated corner's arm zone on this wall, or the
-        // counted second half of a carousel corner beside its
-        // leg? Such a stretch is OCCUPIED: it must never carry
-        // a «فاضي N» label in the plan or the 3D (05's carousel
-        // half, 06's diagonal arm, W3-U's arm zone). A narrow
-        // blank under 10 cm keeps its label (the «فاضي 5»
-        // strip exception), and a blank only partly inside the
-        // territory keeps it too — the label seats in its
-        // genuinely empty part.
+        // — a corner's arm zone on this wall, or the counted
+        // second half of a carousel corner beside its leg? Such
+        // a stretch is OCCUPIED: it must never carry a «فاضي N»
+        // label in the plan or the 3D (05's carousel half, 06's
+        // diagonal arm, W3-U's arm zone). R31 fix (D-R31-01):
+        // the trim zone is corner territory whatever the corner
+        // treatment — an untreated joint («بلا معالجة» on both
+        // walls) still reserves its 60 cm square so the two runs
+        // cannot collide, and that square is a corner-arm zone
+        // labelled «منطقة ركن», never «فاضي 60». A blank only
+        // partly inside the territory keeps its own label — the
+        // label seats in its genuinely empty part.
         function occupiedBlank(wall, s, w, segs, trims, wallLen) {
-          if (!(w >= 10) || !trims) return false;
+          if (!(w > 0) || !trims) return false;
           var zones = [];
-          if (trims.trimTreat && trims.trimTreat[wall] && trims.trimTreat[wall].low && trims.low[wall] > 0)
+          if (trims.low[wall] > 0)
             zones.push([0, trims.low[wall]]);
-          if (trims.trimTreat && trims.trimTreat[wall] && trims.trimTreat[wall].high && trims.high[wall] > 0 && wallLen > 0)
+          if (trims.high[wall] > 0 && wallLen > 0)
             zones.push([wallLen - trims.high[wall], wallLen]);
+          (segs || []).forEach(function (sg) {
+            if ((sg.type === 'empty' || sg.type === 'gap') && (sg.arm || sg.emptyReason === 'corner'))
+              zones.push([sg.s, sg.s + sg.w]);
+          });
           (segs || []).forEach(function (sg) {
             if (sg.type !== 'corner' || sg.treat !== 'carousel') return;
             var extra = (sg.calcW || sg.w * 2) - sg.w;
@@ -9096,6 +9183,137 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // [otherWall, otherEnd] — the same mapping the plan's
         // CORNER_DEF and the iso view's CORNER_OTHER use.
         var CORNER_JOINT = { A: { low: ['D', 'low'], high: ['B', 'low'] }, B: { low: ['A', 'high'], high: ['C', 'high'] }, C: { low: ['D', 'high'], high: ['B', 'high'] }, D: { low: ['A', 'low'], high: ['C', 'low'] } };
+        // R29 (D-R29-01): a corner unit's top storage row follows
+        // BOTH walls at its joint — if EITHER adjacent wall has
+        // storage on, the corner gets its storage; switching storage
+        // off on one wall removes only that wall's own storage
+        // cabinets, never the shared corner's while the other wall
+        // still carries storage. The corner storage is off only
+        // when BOTH adjacent walls have storage off. The row's
+        // height/depth come from the storage-carrying wall (this
+        // wall first, so a corner whose owner already carries
+        // storage computes exactly as before; the neighbour's row
+        // otherwise, so its top aligns with that wall's storage
+        // row). Every surface (plan label, both 3D views, workshop
+        // table, export, R5) reads the corner's storage through
+        // this one rule. Returns null when neither wall carries a
+        // real row.
+        function cornerStorageRow(cfgs, key, end, ceilH, H) {
+          var oth = CORNER_JOINT[key] && CORNER_JOINT[key][end];
+          var cand = oth ? [key, oth[0]] : [key];
+          for (var i = 0; i < cand.length; i++) {
+            var c = cfgs && cfgs[cand[i]];
+            if (!c || !c.set || !c.kitchen || !c.storage) continue;
+            var tr = topRowFor(ceilH, H, c.gapAbove);
+            if (tr.rowH > 0) return { rowH: tr.rowH, topZ: tr.topZ, depth: c.storageDepth || 60, wall: cand[i] };
+          }
+          return null;
+        }
+        // R29 (D-R29-04): «الحيطة بتكمل كلها حتى لو الحيطة اللي
+        // قدامها مفيش عليها حاجة» — a kitchen wall's upper/storage
+        // run completes the FULL wall length. An empty base stretch
+        // (a flex remainder the base tiling left bare — between the
+        // fridge bridge and the corner, past a pinned unit, at the
+        // wall end beside an empty neighbouring wall) no longer
+        // stops the upper row: it carries a plain upper cabinet,
+        // and the storage row over it wherever this wall's storage
+        // is on. Storage continuity at a junction (D-R29-02): an
+        // empty stretch flanked on BOTH sides by storage-level
+        // cabinets — the fridge bridge on one side and the corner
+        // storage on the other — also carries the storage row even
+        // when this wall's own storage is off, so the bridge and
+        // the corner storage meet with no empty gap between them;
+        // that closing piece takes the corner row's height/depth,
+        // its top aligned with the corner storage. Respected
+        // always: openings/windows and stop / wished-no-upper
+        // stretches (winCarveSpans carves them), a wished empty
+        // segment, a stopped stretch, the corner arm reservation,
+        // an applied manual list (its uppers win), the owned
+        // upper corner's carve at the wall end, and the no-sliver
+        // rule (a piece under 30 cm stays bare, like every carved
+        // upper). The base stretch itself stays empty and reported
+        // (R19) — only the upper/storage levels complete.
+        function wallFillSpans(cfgs, layouts, key, ceilH, H) {
+          var c = cfgs && cfgs[key], lay = layouts && layouts[key];
+          if (!c || !c.set || !c.kitchen || !c.uppers || !lay || lay.bare || !lay.segs) return [];
+          if (manualListActive(key)) return [];
+          var hasRun = lay.segs.some(function (sg) {
+            return sg.w > 0.5 && sg.type !== 'empty' && sg.type !== 'door' && sg.type !== 'gap';
+          });
+          if (!hasRun) return [];
+          var ownRow = null;
+          if (c.storage) {
+            var trO = topRowFor(ceilH, H, c.gapAbove);
+            if (trO.rowH > 0) ownRow = { rowH: trO.rowH, topZ: trO.topZ, depth: c.storageDepth || 60, wall: key };
+          }
+          // The owned upper corner's carve at each end (K8) already
+          // owns that stretch of the upper row — a fill piece never
+          // overlaps it.
+          var upTrimsF = computeCornerTrims(cfgs, true);
+          function carveAt(end) {
+            var uInf = upEndInfo(upTrimsF, key, end);
+            if (!uInf || !carouselUpperReal(cfgs, layouts, key, end, uInf)) return 0;
+            var bSeg = baseCornerSegAt(lay, c.L, end);
+            return upEndDiffers(bSeg, uInf) ? Math.max(0, uInf.size - (bSeg ? bSeg.w : 0)) : 0;
+          }
+          var carveLoF = carveAt('low'), carveHiF = carveAt('high');
+          // The corner arm reservation at each end (the neighbour
+          // corner unit's leg standing on this wall) is occupied
+          // territory, never an empty stretch to complete over.
+          var baseTrimsF = computeCornerTrims(cfgs, false);
+          var armLoF = (baseTrimsF.low && baseTrimsF.low[key]) || 0;
+          var armHiF = (baseTrimsF.high && baseTrimsF.high[key]) || 0;
+          // Does this neighbour carry a storage-level cabinet, and
+          // at which row? A corner carries its corner storage
+          // (either wall's storage, D-R29-01); a fridge/freezer
+          // carries its bridge, whose storage row above it follows
+          // this wall's budget row.
+          function carrierRow(sg) {
+            if (!sg) return null;
+            if (sg.type === 'corner') return cornerStorageRow(cfgs, key, sg.s < 1 ? 'low' : 'high', ceilH, H);
+            if ((sg.type === 'fridge' || sg.type === 'freezer') && !sg.stopPinned
+              && bridgeHeight(applianceH(c, sg.type, sg.inst || 1), ceilH) > 0) {
+              if (ownRow) return ownRow;
+              var trB = topRowFor(ceilH, H, c.gapAbove);
+              return trB.rowH > 0 ? { rowH: trB.rowH, topZ: trB.topZ, depth: c.storageDepth || 60, wall: key } : null;
+            }
+            return null;
+          }
+          var out = [];
+          // Adjacent empty fragments are ONE stretch (the solver
+          // can split a 60 cm remainder into 28 + 2 + 30) — the
+          // completion cabinet spans the whole stretch, never a
+          // fragment of it.
+          var stretches = [], curStretch = null;
+          lay.segs.forEach(function (sg, idx) {
+            var eligible = sg.type === 'empty' && !sg.stopEmpty && !sg.wishEmpty && !sg.arm;
+            if (eligible && curStretch && Math.abs(sg.s - curStretch.b) < 0.01) {
+              curStretch.b = sg.s + sg.w; curStretch.lastIdx = idx;
+            } else if (eligible) {
+              curStretch = { a: sg.s, b: sg.s + sg.w, seg: sg, firstIdx: idx, lastIdx: idx };
+              stretches.push(curStretch);
+            } else curStretch = null;
+          });
+          stretches.forEach(function (st) {
+            if (!(st.b - st.a >= 30 - 0.01)) return;
+            var row = ownRow;
+            if (!row) {
+              var prev = null, next = null, j;
+              for (j = st.firstIdx - 1; j >= 0; j--) { if (lay.segs[j].type !== 'empty' && lay.segs[j].type !== 'gap') { prev = lay.segs[j]; break; } }
+              for (j = st.lastIdx + 1; j < lay.segs.length; j++) { if (lay.segs[j].type !== 'empty' && lay.segs[j].type !== 'gap') { next = lay.segs[j]; break; } }
+              var rPrev = carrierRow(prev), rNext = carrierRow(next);
+              // Both sides must carry storage level; the closing
+              // piece aligns with the corner's row when one side is
+              // the corner, else with the bridge side's row.
+              if (rPrev && rNext) row = (prev.type === 'corner' ? rPrev : next.type === 'corner' ? rNext : rPrev);
+            }
+            winCarveSpans(c, lay, st.a, st.b).forEach(function (sp) {
+              var a = Math.max(sp[0], carveLoF, armLoF), b = Math.min(sp[1], c.L - carveHiF, c.L - armHiF);
+              if (b - a >= 30 - 0.01) out.push({ a: a, b: b, seg: st.seg, row: row });
+            });
+          });
+          return out;
+        }
         // A carousel UPPER corner exists only where the plan
         // draws the carousel's circle — where the joint carries
         // a base corner segment treated as a carousel on one of
@@ -9193,7 +9411,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               return;
             }
             var sg = out[idx], repl = [];
-            if (sg.s < sq[0] - 0.01) repl.push({ type: 'empty', s: sg.s, w: sq[0] - sg.s });
+            if (sg.s < sq[0] - 0.01) repl.push({ type: 'empty', s: sg.s, w: sq[0] - sg.s, fridgeClear: sg.fridgeClear, stopEmpty: sg.stopEmpty, arm: sg.arm });
             // Counted size: a blind corner's span IS its size
             // (its chosen width of real wall), while a diagonal
             // counts the sum of its two legs and a carousel its
@@ -9201,7 +9419,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // the total per end (the csz * 2 fallback keeps any
             // caller without totals on the classic convention).
             repl.push({ type: 'corner', s: sq[0], w: csz, calcW: pr[1] === 'blind' ? csz : (ctot !== null && ctot !== undefined ? ctot : csz * 2), treat: pr[1] });
-            if (sg.s + sg.w > sq[1] + 0.01) repl.push({ type: 'empty', s: sq[1], w: sg.s + sg.w - sq[1] });
+            if (sg.s + sg.w > sq[1] + 0.01) repl.push({ type: 'empty', s: sq[1], w: sg.s + sg.w - sq[1], fridgeClear: sg.fridgeClear, stopEmpty: sg.stopEmpty, arm: sg.arm });
             out.splice.apply(out, [idx, 1].concat(repl));
           });
           return out;
@@ -9311,9 +9529,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var acct = wallAcct(list, trimLo, trimHi,
               trims && trims.trimTreat && trims.trimTreat[key] && trims.trimTreat[key].low,
               trims && trims.trimTreat && trims.trimTreat[key] && trims.trimTreat[key].high, c.L);
+            // R31: cornerUnits() runs BEFORE this is evaluated in
+            // the return expression and mutates the same list, so
+            // the corner segment may already be counted in
+            // acct.total — adding its reservation again invented
+            // a whole corner of overflow (Ahmed's wall تحت: need
+            // 377 on a 340 wall) and the safety net then shrank
+            // and dropped real counters and slid the pinned
+            // fridge off its place. Add a reservation only while
+            // no corner segment stands at that end yet.
+            var hasLoCorner = list.some(function (sg) { return sg.type === 'corner' && sg.s < 1; });
+            var hasHiCorner = list.some(function (sg) { return sg.type === 'corner' && sg.s + sg.w > c.L - 1; });
             return acct.total
-              + (ownLo ? (ownLo === 'carousel' ? (totLo || szLo * 2) : szLo) : 0)
-              + (ownHi ? (ownHi === 'carousel' ? (totHi || szHi * 2) : szHi) : 0);
+              + (ownLo && !hasLoCorner ? (ownLo === 'carousel' ? (totLo || szLo * 2) : szLo) : 0)
+              + (ownHi && !hasHiCorner ? (ownHi === 'carousel' ? (totHi || szHi * 2) : szHi) : 0);
           }
           function stopGapRem(list) {
             var g = 0;
@@ -9552,13 +9781,16 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var ABSORB = { drawers: 1, counter: 1, doorunit: 1, deep: 1, shallow: 1, narrow: 1 };
             var TALL_ABSORB = { appl: 1, pantry: 1 };
             function pickCand(cands) {
-              var j;
+              var j, best = -1;
+              // R31: the largest adjacent flexible unit absorbs
+              // first (D-R31-01), not whichever side comes first.
               for (j = 0; j < cands.length; j++) {
                 var candSg = list[cands[j]];
                 if (candSg.wishSeg) continue; // R14: the wished segment never grows
                 if (stopInfo && stopZoneOverlap(stopInfo, candSg.s, candSg.w) > 0.01) continue;
-                if (ABSORB[candSg.type]) return cands[j];
+                if (ABSORB[candSg.type] && (best < 0 || candSg.w > list[best].w)) best = cands[j];
               }
+              if (best >= 0) return best;
               // Tall cabinets absorb only in the automatic layout:
               // in the pinned layout their typed width is final (see
               // the PINNED EXCEPTION note above), so a pinned tower /
@@ -9577,7 +9809,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               for (var i = 0; i < list.length; i++) {
                 var sg = list[i];
                 if (sg.wishSeg) continue; // R14: exact width, even under 30
-                if ((sg.type !== 'drawers' && sg.type !== 'counter') || sg.w <= 0.01 || sg.w >= 30) continue;
+                // R31 (D-R31-01): a remainder under 40 cm inside
+                // the run is not a unit of its own — it absorbs
+                // into the adjacent flexible cabinet (largest
+                // first below). A 30–39 cm strip standing beside
+                // an appliance is landing counter, not remainder:
+                // it stays and the landing pass widens it instead.
+                if ((sg.type !== 'drawers' && sg.type !== 'counter') || sg.w <= 0.01 || sg.w >= 40) continue;
+                if (sg.w >= 30) {
+                  var nbA = list[i - 1], nbB = list[i + 1];
+                  var landNb = { sink: 1, stove: 1, fridge: 1, freezer: 1, oven: 1, micro: 1, dish: 1, washer: 1 };
+                  if ((nbA && landNb[nbA.type]) || (nbB && landNb[nbB.type])) continue;
+                }
                 var limR = list.length - 1 - i, limL = i, j;
                 if (scan) {
                   for (j = i + 1; j < list.length; j++) { if (list[j].type === 'door') { limR = j - i - 1; break; } }
@@ -9621,6 +9864,34 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                     if (okCands.length) tIdx = pickCand(okCands);
                   }
                 }
+                if (tIdx < 0) {
+                  // R31: the remainder at the END of a run —
+                  // appliance on one side, corner-arm zone /
+                  // opening / wall end on the other (Ahmed's
+                  // فاضي 25 beside the sink, فاضي 28 beside the
+                  // fridge) — absorbs into the flexible cabinet
+                  // on the appliance's far side; the appliance
+                  // slides by the remainder, its width never
+                  // changes (the sink above all never grows).
+                  // A 15–25 cm strip beside the stove is the
+                  // spice pull-out's pinned gap, never absorbed.
+                  var spiceStrip = sg.w >= 14.99 && sg.w <= 25.01
+                    && ((list[i - 1] && list[i - 1].type === 'stove') || (list[i + 1] && list[i + 1].type === 'stove'));
+                  if (!spiceStrip) {
+                    [[-1, i - 1, i + 1], [1, i + 1, i - 1]].forEach(function (pr) {
+                      if (tIdx >= 0) return;
+                      var appl = list[pr[1]], far = list[pr[2]];
+                      var endSide = !far || far.type === 'empty' || far.type === 'gap' || far.type === 'corner' || far.type === 'door';
+                      if (!endSide || !appl) return;
+                      if (['sink', 'stove', 'fridge', 'freezer', 'dish', 'washer', 'oven', 'micro'].indexOf(appl.type) < 0) return;
+                      if (appl.wishSeg || appl.stopPinned) return;
+                      var cand = list[pr[1] + pr[0]];
+                      if (!cand || cand.wishSeg || !ABSORB[cand.type]) return;
+                      if (stopInfo && stopZoneOverlap(stopInfo, cand.s, cand.w) > 0.01) return;
+                      tIdx = pr[1] + pr[0];
+                    });
+                  }
+                }
                 if (tIdx >= 0) {
                   for (var mw = Math.min(i, tIdx) + 1; mw < Math.max(i, tIdx); mw++)
                     if (list[mw].wishSeg) { tIdx = -1; break; }
@@ -9637,6 +9908,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   break;
                 }
                 var tg = list[tIdx], k;
+                tg.absorbedRemainder = true; // R31: recognised split / shelf support downstream
                 if (tIdx > i) {
                   for (k = i + 1; k < tIdx; k++) list[k].s -= sg.w;
                   tg.s -= sg.w; tg.w += sg.w;
@@ -9703,6 +9975,123 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               filled += sg.w;
             }
             return filled;
+          }
+          // R31 (D-R31-03/05): no sliver landing. A counter
+          // beside a work centre that falls short of its landing
+          // minimum (stove/fridge 38, sink 46 on the short side)
+          // is widened from the flexible space on its other
+          // side — a neighbouring flexible cabinet that stays
+          // >= 30, or a genuinely empty stretch (never a corner
+          // arm, a stopped stretch or the spice pull-out, which
+          // stays spice and is never landing). Where no flexible
+          // space exists (Ahmed's يمين wall is full: corner arms
+          // 95+95 + counter 30 + stove 60 + spice 20 = 300) the
+          // counter stays and R3 states the shortfall with its
+          // numbers — never fake compliance.
+          function widenLandingSlivers(list) {
+            var NEED = { stove: 38, fridge: 38, freezer: 38, sink: 46, oven: 38, micro: 38 };
+            var FLEXW = { counter: 1, drawers: 1, doorunit: 1, deep: 1, shallow: 1, narrow: 1 };
+            for (var i = 0; i < list.length; i++) {
+              var sg = list[i];
+              if (!FLEXW[sg.type] || sg.wishSeg || sg.spiceGap) continue;
+              var pv = list[i - 1], nx = list[i + 1];
+              var need = 0, applSide = 0;
+              if (pv && NEED[pv.type] && NEED[pv.type] > need) { need = NEED[pv.type]; applSide = -1; }
+              if (nx && NEED[nx.type] && NEED[nx.type] > need) { need = NEED[nx.type]; applSide = 1; }
+              if (!need || sg.w >= need - 0.01 || sg.w < 29.99) continue;
+              var donor = applSide < 0 ? nx : pv;
+              if (!donor || donor.wishSeg || donor.stopEmpty || donor.arm || donor.cornerFill) continue;
+              // A corner-arm / reservation stretch is occupied
+              // territory, not flexible space (widening from it
+              // double-counts the corner arm).
+              var inCornerZone = (donor.s < Math.max(trimLo, resLo) - 0.01)
+                || (donor.s + donor.w > c.L - Math.max(trimHi, resHi) + 0.01);
+              if (donor.type === 'empty' && inCornerZone) continue;
+              var take = need - sg.w;
+              if (FLEXW[donor.type]) {
+                if (donor.w - take < 30 - 0.01) continue;
+                if (applSide < 0) { donor.s += take; donor.w -= take; sg.w += take; }
+                else { donor.w -= take; sg.s -= take; sg.w += take; }
+              } else if (donor.type === 'empty' && donor.w > take + 0.01) {
+                if (applSide < 0) { donor.s += take; donor.w -= take; sg.w += take; }
+                else { donor.w -= take; sg.s -= take; sg.w += take; }
+              }
+            }
+            return list;
+          }
+          // R31 (D-R31-02): fridge door clearance. A fridge at
+          // the end of a run — against a corner, an opening or
+          // the wall end — reserves >= 7 cm of side clearance
+          // from the flexible counter on its other side (that
+          // counter keeps its 38 cm landing where it had it),
+          // and its hinge is stamped on the side AWAY from the
+          // obstruction so the door opens clear of it. Clearance
+          // already standing there is recognised, never doubled.
+          // Where no flexible space can give the clearance, the
+          // layout is left exactly as built and a summary line
+          // says so plainly; the R22 warning stays honest.
+          function fridgeClearance(list) {
+            for (var i = 0; i < list.length; i++) {
+              var sg = list[i];
+              if (sg.type !== 'fridge' && sg.type !== 'freezer') continue;
+              if (sg.stopPinned) continue;
+              function obstruct(side) {
+                var j = i + side, clear = 0;
+                while (j >= 0 && j < list.length && (list[j].type === 'empty' || list[j].type === 'gap')) {
+                  var esg = list[j];
+                  // The corner reservation / arm zone is the
+                  // obstruction itself, not clearance in front
+                  // of it (the corner segment is not inserted
+                  // yet at this pass).
+                  var zoneLo = Math.max(trimLo, resLo), zoneHi = Math.max(trimHi, resHi);
+                  if (esg.arm || (side < 0 && zoneLo > 0 && esg.s < zoneLo - 0.01)
+                    || (side > 0 && zoneHi > 0 && esg.s + esg.w > c.L - zoneHi + 0.01))
+                    return { obs: true, clear: clear, at: j };
+                  clear += esg.w; j += side;
+                }
+                if (j < 0 || j >= list.length) return { obs: true, clear: clear, at: j };
+                var t = list[j].type;
+                return { obs: t === 'corner' || t === 'door', clear: clear, at: j };
+              }
+              var lo = obstruct(-1), hi = obstruct(1);
+              var side = hi.obs && !lo.obs ? 1 : lo.obs && !hi.obs ? -1 : 0;
+              if (!side) continue;
+              sg.fridgeHinge = side > 0 ? 'low' : 'high'; // hinge away from the obstruction
+              var have = side > 0 ? hi.clear : lo.clear;
+              if (have >= 6.4) continue;
+              var need = 7 - have;
+              var donor = list[i - side];
+              var FLEXD = { counter: 1, drawers: 1, doorunit: 1, deep: 1, shallow: 1, narrow: 1 };
+              var donorOk = donor && FLEXD[donor.type] && !donor.wishSeg && !donor.spiceGap
+                && donor.w - need >= 30 - 0.01
+                && !(donor.w >= 38 && donor.w - need < 38 - 0.01);
+              if (!donorOk) {
+                notes.push('خلوص باب التلاجة على حيطة ' + name + ' مش متاح: التلاجة في آخر الصف ومفيش رخامة مرنة جنبها تدي ٧ سم خلوص، فالباب محتاج يفتح بعيد عن الركن/الحيطة — راجع الخلوص قبل التنفيذ.');
+                continue;
+              }
+              donor.w -= need;
+              if (side < 0) donor.s += need;
+              sg.s -= side * need;
+              // The clearance stretch itself, labelled by its
+              // reason everywhere — never a naked «فاضي».
+              var adj = list[i + side];
+              var adjZone = adj && (adj.arm
+                || (side > 0 && Math.max(trimHi, resHi) > 0 && adj.s + adj.w > c.L - Math.max(trimHi, resHi) + 0.01)
+                || (side < 0 && Math.max(trimLo, resLo) > 0 && adj.s < Math.max(trimLo, resLo) - 0.01));
+              if (adj && !adjZone && (adj.type === 'empty' || adj.type === 'gap')) {
+                adj.w += need;
+                if (side > 0) adj.s -= need;
+                adj.fridgeClear = true;
+              } else {
+                list.splice(i + (side > 0 ? 1 : 0), 0, {
+                  type: 'empty', fridgeClear: true,
+                  s: side > 0 ? sg.s + sg.w : sg.s - need, w: need
+                });
+                if (side < 0) i++;
+              }
+              notes.push('حجزنا ٧ سم خلوص لباب التلاجة على حيطة ' + name + ' من الرخامة اللي جنبها، ومفصلة الباب بعيد عن الركن/الحيطة عشان يفتح براحته.');
+            }
+            return list;
           }
           // G-R1-2 — live overflow guard for the AUTOMATIC layout
           // (the manual-list layout keeps its own refusal error and
@@ -9999,7 +10388,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             if (!wishHit && stopInfo && stopZoneOverlap(stopInfo, wishS0, c.wishSeg.w) > 0.01)
               wishHit = 'الجزء الموقوف عند باب الدخول';
             var wishTypeMap = { counter: 'counter', drawers: 'drawers', doors: 'doorunit', empty: 'empty', openShelf: 'openshelf', pullOut: 'spice' };
-            var wishLabel = { counter: counterType, drawers: 'أدراج', doors: 'ضلف', empty: 'فراغ فاضي', openShelf: 'أرفف مفتوحة', pullOut: 'سحّاب توابل' }[c.wishSeg.type] || counterType;
+            var wishLabel = { counter: counterType, drawers: 'أدراج', doors: 'ضلف', empty: 'فراغ مطلوب', openShelf: 'أرفف مفتوحة', pullOut: 'سحّاب توابل' }[c.wishSeg.type] || counterType;
             if (wishHit) {
               warns.push((c.wishSeg.type === 'counter' ? 'ال' + counterType + ' المطلوبة' : 'المقطع المطلوب (' + wishLabel + ')') + ' ' + Math.round(c.wishSeg.w) + ' سم عند ' + Math.round(wishU0)
                 + ' سم على حيطة ' + name + ' بتتعارض مع ' + wishHit + ' — ما اتبنتش زي ما اتطلبت، ومفيش حاجة اتحرّكت أو اتغيّر مقاسها مكانها. غيّر مكانها أو عرضها عشان تتنفّذ.');
@@ -10549,6 +10938,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var filledP = fillCornerZones(outP);
             absorbNarrow(outP, false);
             filledP += spiceFromStoveGap(outP, fixedP);
+            widenLandingSlivers(outP);
+            fridgeClearance(outP);
             shrinkFiller(outP);
             for (pi = 0; pi < outP.length; pi++) {
               var q = outP[pi];
@@ -10642,15 +11033,44 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // a door / fixed appliance), so no sliver ever remains
           // for anyone to complain about.
           if (fills.length) {
-            var each = Math.max(0, rem) / fills.length, used = 0;
+            // R31 (D-R31-03): the flexible remainder is tiled
+            // landing-first, not split equally — each flex block
+            // first takes the landing its neighbouring work
+            // centre needs (sink 61/46, stove 38/30, fridge 38;
+            // a counter shared by two centres takes the shared
+            // rule, longest + 30), and only the surplus beyond
+            // every landing is shared out. Pinned plumbing/gas/
+            // appliances never move for this: it only sizes the
+            // generated flex blocks of the automatic layout.
+            var LAND_NEXT = { sink: 61, stove: 38, fridge: 38, freezer: 38, oven: 38, micro: 38 };
+            var LAND_PREV = { sink: 46, stove: 30, fridge: 38, freezer: 38, oven: 38, micro: 38 };
+            var targets = fills.map(function (f) {
+              var bi = blocks.indexOf(f), prev = blocks[bi - 1], next = blocks[bi + 1];
+              var t = 30;
+              if (prev && LAND_PREV[prev.type]) t = Math.max(t, LAND_PREV[prev.type]);
+              if (next && LAND_NEXT[next.type]) t = Math.max(t, LAND_NEXT[next.type]);
+              if (prev && LAND_PREV[prev.type] && next && LAND_NEXT[next.type])
+                t = Math.max(t, Math.max(LAND_PREV[prev.type], LAND_PREV[next.type] || 0) + 30);
+              return t;
+            });
+            var plainFills = fills.filter(function (f) { return !f.afterDoor; });
+            var targetSum = plainFills.reduce(function (a, f) { return a + targets[fills.indexOf(f)]; }, 0);
+            var avail = Math.max(0, rem), used = 0;
             for (i = 0; i < fills.length; i++) {
               if (fills[i].afterDoor) {
                 var adW = Math.max(0, c.L - trimHi - resHi - doorPos - doorW);
                 if (wishSeg) adW = Math.max(0, adW - Math.max(0, Math.min(wishSeg.s + wishSeg.w, c.L - trimHi - resHi) - Math.max(wishSeg.s, doorPos + doorW)));
                 fills[i].fillW = adW; continue;
               }
-              if (i === fills.length - 1) fills[i].fillW = Math.max(0, rem) - used;
-              else { fills[i].fillW = Math.floor(each); used += fills[i].fillW; }
+              var isLast = plainFills[plainFills.length - 1] === fills[i];
+              if (isLast) fills[i].fillW = Math.max(0, avail - used);
+              else if (avail >= targetSum) {
+                fills[i].fillW = Math.floor(targets[i] + (avail - targetSum) / plainFills.length);
+                used += fills[i].fillW;
+              } else {
+                fills[i].fillW = Math.floor(avail * targets[i] / Math.max(1, targetSum));
+                used += fills[i].fillW;
+              }
             }
           }
 
@@ -10738,6 +11158,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // stove still converts here.
           absorbNarrow(out, true);
           filledA += spiceFromStoveGap(out, fixed + filledA, true);
+          widenLandingSlivers(out);
+          fridgeClearance(out);
           shrinkFiller(out);
 
           for (i = 0; i < out.length; i++) {
@@ -10773,7 +11195,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         }
 
         function segLabel(sg, counterType) {
-          if (sg.type === 'gap') return sg.rem ? 'رخامة فاضية' : 'فاصل';
+          if (sg.type === 'gap') return sg.rem ? 'باقي القايمة' : 'فاصل';
           if (sg.type === 'counter') return counterType;
           if (sg.type === 'door') return OPEN_LABEL[sg.openType] || 'باب';
           var base;
@@ -11367,6 +11789,265 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // The wall fits now: the overfull warning clears, the
             // same restatement the net performs.
             lay.warns = lay.warns.filter(function (w) { return w.indexOf('أكبر من طول الحيطة') < 0; });
+          });
+        }
+
+        // R31 fix (D-R31-01/02) — the shared empty-zone pass. The
+        // layout paths each handled their own leftovers (absorbNarrow
+        // folds in-run remainders, fridgeClearance reserves the
+        // fridge door clearance, stopPartition stamps the stopped
+        // stretch), but states built through other entries — a
+        // preset whose fridge sits between a door and the corner
+        // zone, a manual list, a share/autosave/hybrid restore, a
+        // segment re-type or the overfull net sliding a run back —
+        // still reached the plan with naked «فاضي N» stretches and
+        // an R19 warning for zones that are empty for a reason.
+        // This pass runs in render() on the finished layouts,
+        // whatever entry path built them, after segOverrides +
+        // relWish + the overfull net + the decision ladder and
+        // before every consumer (plan, both 3D views, checks,
+        // summary, workshop, export):
+        //   1. a fridge/freezer against an obstruction (corner-arm
+        //      zone, opening, wall end) reserves >= 7 cm of door
+        //      clearance from the flexible space on its other side
+        //      — a flexible cabinet that keeps its landing, or the
+        //      empty corner-zone stretch itself;
+        //   2. an in-run remainder absorbs into the adjacent
+        //      flexible unit (largest first; across an appliance
+        //      only for a sub-40 strip, the appliance sliding);
+        //   3. every empty stretch that legitimately stays is
+        //      stamped with its reason — corner-arm (منطقة ركن),
+        //      stop-at-door (وقف عند الباب), opening (فتحة),
+        //      fridge clearance (خلوص), a wished empty stretch, the
+        //      manual list's remainder — never «فاضي», and R19
+        //      does not warn for a reason-labelled zone.
+        function emptyReasonName(sg) {
+          var r = sg && sg.emptyReason;
+          if (!r && sg) {
+            if (sg.stopEmpty) r = 'stop';
+            else if (sg.fridgeClear) r = 'fridge';
+            else if (sg.arm) r = 'corner';
+            else if (sg.wishEmpty || sg.wishSeg) r = 'wish';
+            else if (sg.type === 'gap') r = sg.rem ? 'manual' : 'gap';
+          }
+          return { corner: 'منطقة ركن', stop: 'وقف عند الباب', opening: 'فتحة', fridge: 'خلوص',
+            wish: 'فراغ مطلوب', manual: 'باقي القايمة', gap: 'فاصل', pinned: 'مسافة مثبتة',
+            leftover: 'فراغ بلا علبة' }[r] || 'فراغ بلا علبة';
+        }
+        function emptyReasonLabel(sg) {
+          var nm = emptyReasonName(sg);
+          if (nm === 'منطقة ركن' || nm === 'وقف عند الباب') return nm;
+          return nm + ' ' + Math.round(sg.w);
+        }
+        function applyEmptyZoneReasons(cfgs, layouts, trims) {
+          KEYS.forEach(function (key) {
+            var c = cfgs[key], lay = layouts[key];
+            if (!lay || !c || !c.set || !c.kitchen || !lay.segs || !(c.L > 0)) return;
+            if (!lay.notes) lay.notes = [];
+            var segs = lay.segs;
+            if (!segs.some(function (sg) { return sg.type !== 'empty' && sg.type !== 'door' && sg.type !== 'gap' && sg.w > 0.5; })) return;
+            segs.sort(function (a, b) { return a.s - b.s; });
+            var trimLo = (trims && trims.low[key]) || 0;
+            var trimHi = (trims && trims.high[key]) || 0;
+            var stopInfo = c.stopInfo || (trims && trims.stop && trims.stop[key]) || null;
+            function inTrimZone(sg) {
+              return (trimLo > 0 && sg.s < trimLo - 0.01) || (trimHi > 0 && sg.s + sg.w > c.L - trimHi + 0.01);
+            }
+            function inStopZone(sg) {
+              return !!(stopInfo && stopZoneOverlap(stopInfo, sg.s, sg.w) > 0.01);
+            }
+            // Split empty stretches at corner-zone / stop-zone
+            // boundaries, so each piece carries exactly one reason
+            // (a 65 cm stretch at a treated corner is the 60 cm
+            // corner zone plus a 5 cm remainder, not one zone).
+            var pts = [];
+            if (trimLo > 0.01 && trimLo < c.L - 0.01) pts.push(trimLo);
+            if (trimHi > 0.01 && c.L - trimHi > 0.01) pts.push(c.L - trimHi);
+            if (stopInfo) stopInfo.zonesS.forEach(function (z) { pts.push(z[0]); pts.push(z[1]); });
+            for (var si = segs.length - 1; si >= 0; si--) {
+              var s0 = segs[si];
+              if ((s0.type !== 'empty' && s0.type !== 'gap') || s0.wishSeg) continue;
+              var cuts = pts.filter(function (p) { return p > s0.s + 0.01 && p < s0.s + s0.w - 0.01; })
+                .sort(function (a, b) { return a - b; });
+              if (!cuts.length) continue;
+              var pieces = [], prev = s0.s;
+              cuts.concat([s0.s + s0.w]).forEach(function (p) {
+                var cp = {}; for (var kk in s0) cp[kk] = s0[kk];
+                cp.s = prev; cp.w = p - prev; pieces.push(cp); prev = p;
+              });
+              segs.splice.apply(segs, [si, 1].concat(pieces));
+            }
+            // 1. Fridge door clearance, every path (D-R31-02).
+            var FLEXD = { counter: 1, drawers: 1, doorunit: 1, deep: 1, shallow: 1, narrow: 1, combo: 1 };
+            function fridgeSide(i, side) {
+              var j = i + side, clear = 0, clearSegs = [];
+              while (j >= 0 && j < segs.length && (segs[j].type === 'empty' || segs[j].type === 'gap')) {
+                if (segs[j].arm || inTrimZone(segs[j])) break;
+                clear += segs[j].w; clearSegs.push(segs[j]); j += side;
+              }
+              var obsSeg = (j >= 0 && j < segs.length) ? segs[j] : null;
+              var obs = !obsSeg || obsSeg.type === 'corner' || obsSeg.type === 'door'
+                || ((obsSeg.type === 'empty' || obsSeg.type === 'gap') && (obsSeg.arm || inTrimZone(obsSeg)));
+              return { obs: obs, clear: clear, clearSegs: clearSegs };
+            }
+            for (var fi = 0; fi < segs.length; fi++) {
+              var fsg = segs[fi];
+              if ((fsg.type !== 'fridge' && fsg.type !== 'freezer') || fsg.stopPinned) continue;
+              [-1, 1].forEach(function (side) {
+                var sd = fridgeSide(segs.indexOf(fsg), side);
+                if (!sd.obs) return;
+                sd.clearSegs.forEach(function (es) {
+                  if (!es.stopEmpty && !es.wishEmpty && !es.wishSeg) { es.fridgeClear = true; es.emptyReason = 'fridge'; }
+                });
+                if (sd.clear >= 6.99) return;
+                var need = 7 - sd.clear, i = segs.indexOf(fsg), done = false;
+                function growClearance(move) {
+                  var cs = sd.clearSegs[0];
+                  if (cs) {
+                    if (side > 0) cs.s += move > 0 ? need : -need;
+                    else if (move < 0) cs.s -= need;
+                    cs.w += need;
+                    if (!cs.stopEmpty && !cs.wishEmpty) { cs.fridgeClear = true; cs.emptyReason = 'fridge'; }
+                  } else {
+                    segs.splice(side > 0 ? i + 1 : i, 0, {
+                      type: 'empty', fridgeClear: true, emptyReason: 'fridge',
+                      s: side > 0 ? fsg.s + fsg.w : fsg.s - need, w: need
+                    });
+                  }
+                }
+                // Donor: the nearest flexible cabinet on the
+                // other side — not only the immediate neighbour,
+                // so a fridge closing the run behind an appliance
+                // tower still reserves its clearance from the
+                // run's counter, the units between sliding by the
+                // same centimetres (the preset path) — or the
+                // empty stretch there: the corner zone itself
+                // gives the centimetres when the fridge is wedged
+                // between a door and the corner. The donor keeps
+                // its landing where it had one; a pinned, wished
+                // or opening segment in between blocks the chain.
+                var donorIdx = -1;
+                for (var dj = i - side; dj >= 0 && dj < segs.length; dj -= side) {
+                  var ds = segs[dj];
+                  if (ds.type === 'door' || ds.type === 'corner' || ds.wishSeg || ds.stopPinned) break;
+                  if (FLEXD[ds.type] && !ds.spiceGap) { donorIdx = dj; break; }
+                  if ((ds.type === 'empty' || ds.type === 'gap')
+                      && !ds.stopEmpty && !ds.wishEmpty && !ds.fridgeClear) { donorIdx = dj; break; }
+                  if (ds.pinnedFlag) break;
+                }
+                if (donorIdx >= 0) {
+                  var donor = segs[donorIdx];
+                  var pathManual = false;
+                  for (var pj = Math.min(i, donorIdx); pj <= Math.max(i, donorIdx); pj++)
+                    if (segs[pj].manualList) pathManual = true;
+                  var donorOk = !pathManual || donorIdx === i - side;
+                  if (donorOk && FLEXD[donor.type]) {
+                    var landNeed = 30;
+                    [segs[donorIdx - 1], segs[donorIdx + 1]].forEach(function (nb) {
+                      if (!nb) return;
+                      var ln = { sink: 61, stove: 38, fridge: 38, freezer: 38, oven: 38, micro: 38 }[nb.type];
+                      if (ln) landNeed = Math.max(landNeed, Math.min(donor.w, ln));
+                    });
+                    donorOk = donor.w - need >= landNeed - 0.01;
+                  } else if (donorOk) donorOk = donor.w >= need - 0.01;
+                  if (donorOk) {
+                    donor.w -= need;
+                    if (side < 0) donor.s += need;
+                    for (var sj = Math.min(i, donorIdx) + (side > 0 ? 1 : 0);
+                         sj <= Math.max(i, donorIdx) - (side > 0 ? 0 : 1); sj++)
+                      segs[sj].s -= side * need;
+                    growClearance(-side);
+                    if ((donor.type === 'empty' || donor.type === 'gap') && donor.w <= 0.01)
+                      segs.splice(segs.indexOf(donor), 1);
+                    done = true;
+                  }
+                }
+                if (done) {
+                  fsg.fridgeHinge = side > 0 ? 'low' : 'high';
+                  lay.notes.push('حجزنا ٧ سم خلوص لباب التلاجة على حيطة ' + WNAME[key] + '، ومفصلة الباب بعيد عن الركن/الحيطة عشان يفتح براحته.');
+                } else if (!lay.notes.some(function (n) { return n.indexOf('خلوص باب التلاجة على حيطة ' + WNAME[key]) >= 0; })) {
+                  lay.notes.push('خلوص باب التلاجة على حيطة ' + WNAME[key] + ' مش متاح: التلاجة في آخر الصف ومفيش مساحة مرنة جنبها تدي ٧ سم خلوص، فالباب محتاج يفتح بعيد عن الركن/الحيطة — راجع الخلوص قبل التنفيذ.');
+                }
+              });
+            }
+            // 2. In-run remainders absorb into the adjacent
+            // flexible unit (D-R31-01) — the stretches the layout
+            // paths left empty beside a door/appliance or the
+            // overfull net left before an anchor.
+            var ABSORB = { counter: 1, drawers: 1, doorunit: 1, deep: 1, shallow: 1, narrow: 1, combo: 1, openshelf: 1 };
+            var APPL = { sink: 1, stove: 1, fridge: 1, freezer: 1, dish: 1, washer: 1, oven: 1, micro: 1, appl: 1, pantry: 1 };
+            function absorberOk(sg) { return !!sg && ABSORB[sg.type] && !sg.wishSeg && !sg.manualList && !sg.spiceGap; }
+            var changed = true, guard = 0;
+            while (changed && guard++ < 24) {
+              changed = false;
+              for (var ai = 0; ai < segs.length; ai++) {
+                var es = segs[ai];
+                if (es.type !== 'empty' || es.w <= 0.5) continue;
+                if (es.stopEmpty || es.wishEmpty || es.wishSeg || es.fridgeClear || es.arm) continue;
+                if (inTrimZone(es) || inStopZone(es)) continue;
+                var pv = segs[ai - 1], nx = segs[ai + 1];
+                // A 15–25 cm strip beside the stove is the spice
+                // pull-out's pinned gap, never absorbed.
+                if (es.w >= 14.99 && es.w <= 25.01 && ((pv && pv.type === 'stove') || (nx && nx.type === 'stove'))) continue;
+                var cands = [];
+                if (absorberOk(pv)) cands.push(pv);
+                if (absorberOk(nx)) cands.push(nx);
+                if (cands.length) {
+                  cands.sort(function (a, b) { return b.w - a.w; });
+                  var tg = cands[0];
+                  tg.absorbedRemainder = true; // D-R31-04: middle upright recognised downstream
+                  if (tg === pv) tg.w += es.w;
+                  else { tg.s -= es.w; tg.w += es.w; }
+                  segs.splice(ai, 1); changed = true; break;
+                }
+                if (es.w >= 40) continue;
+                var doneA = false;
+                [[pv, segs[ai - 2], -1], [nx, segs[ai + 2], 1]].forEach(function (pr) {
+                  if (doneA) return;
+                  var ap = pr[0], far = pr[1], dir = pr[2];
+                  if (!ap || !APPL[ap.type] || ap.wishSeg || ap.stopPinned || ap.pinnedFlag) return;
+                  if (!absorberOk(far)) return;
+                  far.absorbedRemainder = true;
+                  if (dir > 0) { ap.s -= es.w; far.s -= es.w; far.w += es.w; }
+                  else { ap.s += es.w; far.w += es.w; }
+                  doneA = true;
+                });
+                if (doneA) { segs.splice(ai, 1); changed = true; break; }
+              }
+            }
+            // 3. Every stretch that stays empty is stamped with
+            // its reason, so no surface ever labels it «فاضي».
+            segs.forEach(function (sg, idx) {
+              if (sg.type !== 'empty' && sg.type !== 'gap') return;
+              var pv = segs[idx - 1], nx = segs[idx + 1], r;
+              if (sg.stopEmpty || inStopZone(sg)) r = 'stop';
+              else if (sg.wishEmpty || sg.wishSeg) r = 'wish';
+              else if (sg.fridgeClear) r = 'fridge';
+              else if (sg.arm || inTrimZone(sg)) r = 'corner';
+              else if (sg.type === 'gap') r = sg.rem ? 'manual' : 'gap';
+              else if ((pv && pv.type === 'door') || (nx && nx.type === 'door')) r = 'opening';
+              else if ((pv && (pv.type === 'fridge' || pv.type === 'freezer'))
+                    || (nx && (nx.type === 'fridge' || nx.type === 'freezer'))) r = 'fridge';
+              else if ((sg.s < 1 || sg.s + sg.w > c.L - 1) && (function () {
+                var oth = CORNER_JOINT[key] && CORNER_JOINT[key][sg.s < 1 ? 'low' : 'high'];
+                var oc = oth && cfgs[oth[0]];
+                return !!(oc && oc.set && oc.kitchen);
+              })()) r = 'corner';
+              else if ((pv && APPL[pv.type]) || (nx && APPL[nx.type])) r = 'pinned';
+              else if (pv && nx && !ABSORB[pv.type] && !ABSORB[nx.type]) r = 'pinned';
+              else r = 'leftover';
+              sg.emptyReason = r;
+              if (r === 'corner') sg.arm = true;
+              if (r === 'stop') sg.stopEmpty = true;
+              if (r === 'fridge') sg.fridgeClear = true;
+            });
+            for (var mi = segs.length - 2; mi >= 0; mi--) {
+              var ma = segs[mi], mb = segs[mi + 1];
+              if (ma.type === 'empty' && mb.type === 'empty' && ma.emptyReason
+                  && ma.emptyReason === mb.emptyReason && Math.abs(ma.s + ma.w - mb.s) < 0.01) {
+                ma.w += mb.w; segs.splice(mi + 1, 1);
+              }
+            }
           });
         }
 
@@ -13821,8 +14502,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               h += fl(wall, v, sm2 - 9, hHi0, sm2 - 9, hHi1, '#7d8387', 2.6);
               h += fl(wall, v, sm2 + 9, hHi0, sm2 + 9, hHi1, '#7d8387', 2.6);
             } else {
-              h += fl(wall, v, s0 + 9, 30, s0 + 9, hLo1, '#7d8387', 2.6);
-              h += fl(wall, v, s0 + 9, hHi0, s0 + 9, hHi1, '#7d8387', 2.6);
+              // R31: handle opposite the stamped hinge — the
+              // hinge sits away from the corner/wall obstruction.
+              var hxF = (sg && sg.fridgeHinge === 'low') ? s1 - 9 : s0 + 9;
+              h += fl(wall, v, hxF, 30, hxF, hLo1, '#7d8387', 2.6);
+              h += fl(wall, v, hxF, hHi0, hxF, hHi1, '#7d8387', 2.6);
             }
             // P1-4: the Side-by-Side label is the short «S×S» form
             // (the same shortening the plan uses) — the full
@@ -14460,8 +15144,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               var ar = 0; poly.forEach(function (p, i) { var q = poly[(i + 1) % poly.length]; ar += p[0] * q[1] - q[0] * p[1]; });
               return Math.abs(ar) / 2;
             }
-            function storageJointDep(a0, a1) {
-              if (!hasTopRow || !(stoDep > 16)) return stoDep;
+            function storageJointDep(a0, a1, rowDep, rowTopZ) {
+              // R29: a corner/fill storage box may ride the neighbour wall's row — its own depth/top join the same joint test.
+              var depJ = rowDep || stoDep, topJ = rowTopZ || topZ;
+              if ((!hasTopRow && !rowDep) || !(depJ > 16)) return depJ;
               // R8b-f4 (DR-03): F2's C–D joint still never
               // inset (0 px four rounds) — the «تخزين 45»
               // box is a plain storageDetail box, so it WAS
@@ -14498,13 +15184,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               // cap faces away from the fridge keeps its
               // exact geometry.
               var capHighJ = ((wall === 'A' || wall === 'C') !== flip);
-              if (stoDep > 32 && lay.segs) {
+              if (depJ > 32 && lay.segs) {
                 for (var siJ = 0; siJ < lay.segs.length; siJ++) {
                   var sfrJ = lay.segs[siJ];
                   if ((sfrJ.type !== 'fridge' && sfrJ.type !== 'freezer') || sfrJ.stopPinned) continue;
                   var sfhJ = applianceH(c, sfrJ.type, sfrJ.inst || 1);
                   var capTouchJ = capHighJ ? Math.abs(a1 - sfrJ.s) < 0.01 : Math.abs(a0 - (sfrJ.s + sfrJ.w)) < 0.01;
-                  if (capTouchJ && bridgeHeight(sfhJ, ceilH) > 0 && sfhJ + bridgeHeight(sfhJ, ceilH) > upperTop && sfhJ < topZ) return stoDep - 8;
+                  if (capTouchJ && bridgeHeight(sfhJ, ceilH) > 0 && sfhJ + bridgeHeight(sfhJ, ceilH) > upperTop && sfhJ < topJ) return depJ - 8;
                 }
               }
               var endsJ = ['low', 'high'];
@@ -14517,11 +15203,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   if ((frJ.type !== 'fridge' && frJ.type !== 'freezer') || frJ.stopPinned) continue;
                   var fhJ = applianceH(oCfgJ, frJ.type, frJ.inst || 1);
                   var frNearJ = othJ[1] === 'low' ? frJ.s < 170 : frJ.s + frJ.w > oCfgJ.L - 170;
-                  var oldFire = spanNearJ && frNearJ && bridgeHeight(fhJ, ceilH) > 0 && stoDep > 32 &&
+                  var oldFire = spanNearJ && frNearJ && bridgeHeight(fhJ, ceilH) > 0 && depJ > 32 &&
                     (endsJ[eiJ] === 'low' ? a0 < 98 : a1 > c.L - 98) &&
                     (othJ[1] === 'low' ? frJ.s < 98 : frJ.s + frJ.w > oCfgJ.L - 98) &&
-                    fhJ + bridgeHeight(fhJ, ceilH) > upperTop && fhJ < topZ;
-                  if (oldFire) return stoDep - 8;
+                    fhJ + bridgeHeight(fhJ, ceilH) > upperTop && fhJ < topJ;
+                  if (oldFire) return depJ - 8;
                   // Current view only: a silhouette overlap
                   // in the OTHER view, where this box or the
                   // bridge is not even drawn, must not step
@@ -14534,12 +15220,12 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // at). A real corner joint overlaps in the
                   // view that draws both walls.
                   var ovA = polyOverlapJ(
-                    projPolyJ(wall, a0, a1, 0, stoDep, upperTop, topZ, flip),
+                    projPolyJ(wall, a0, a1, 0, depJ, upperTop, topJ, flip),
                     projPolyJ(othJ[0], frJ.s, frJ.s + frJ.w, 0, 60, fhJ, fhJ + bridgeHeight(fhJ, ceilH), flip));
-                  if (ovA > 4) return stoDep - 8;
+                  if (ovA > 4) return depJ - 8;
                 }
               }
-              return stoDep;
+              return depJ;
             }
             // The depth-key compensation for an inset box:
             // stepping the front 8 cm back moves the centre
@@ -14548,8 +15234,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // shift that let the cream upper cover the tan
             // box in lux view 2. Cancelling it keeps the
             // box's paint order identical to before the inset.
-            function storageJointBoost(a0, a1) {
-              if (!(storageJointDep(a0, a1) < stoDep)) return 0;
+            function storageJointBoost(a0, a1, rowDep, rowTopZ) {
+              if (!(storageJointDep(a0, a1, rowDep, rowTopZ) < (rowDep || stoDep))) return 0;
               return ((wall === 'A' || wall === 'B') ? -4 : 4) * (flip ? -1 : 1);
             }
             var capHigh = ((wall === 'A' || wall === 'C') !== flip);
@@ -14568,6 +15254,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               // corner follows the base control and the corner above
               // it follows the upper corner's own control.
               mode = mode || 'all';
+              // R29 (D-R29-01): the corner's storage row follows BOTH adjacent
+              // walls — either wall's storage carries it, at that row's
+              // height/depth, so it meets the neighbour's storage row and
+              // the fridge bridge with no empty gap (D-R29-02).
+              var cRowU2 = cornerStorageRow(cfgs, wall, end, ceilH, H);
+              var cHasTop = !!cRowU2, cTopZ = cRowU2 ? cRowU2.topZ : topZ;
+              var cStoDep = cRowU2 ? cRowU2.depth : stoDep, cStoDepV = cStoDep + 0.7;
               // The corner's legs come from the layout itself (G-R3-7/8):
               // legHere is the leg along THIS wall (the segment's own
               // span), legOther the leg along the neighbouring wall —
@@ -14731,8 +15424,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // number, no handle. With no arm (the other leg
                   // is the square itself) the old band form stands.
                   if (lowR !== capHigh) return '';
-                  if (!(legOthR > 60.01)) return rkSide(stoDep, z0, z1, z0 + 9, true);
-                  var e = sEdgeR, v0 = stoDep, v1 = legOthR, vm = (v0 + v1) / 2, h = '';
+                  if (!(legOthR > 60.01)) return rkSide(cStoDep, z0, z1, z0 + 9, true);
+                  var e = sEdgeR, v0 = cStoDep, v1 = legOthR, vm = (v0 + v1) / 2, h = '';
                   if (v1 - v0 > 10) h += line(wp(wall, e, v0 + 3, z1 - 5), wp(wall, e, v1 - 3, z1 - 5), LN, 1.1);
                   var hx0 = Math.max(v0 + 3, vm - 8), hx1 = Math.min(v1 - 3, vm + 8);
                   if (hx1 > hx0) h += line(wp(wall, e, hx0, z0 + 9), wp(wall, e, hx1, z0 + 9), BRASS, 2.2);
@@ -14877,9 +15570,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // across its strip at their natural depth keys).
                   lateTags.push(rkUpperSide(upperBot, upperTop) + rkSideOpp(upperBot, upperTop, upperBot + 9, false, true, 'ضلفة ' + fmtW(legOthR))); // R8b-f (DR-03): each leg's door width once, on its own face — front leg on the front, other leg here
                   if (legOthR > 60.01) addBox(wall, lowR ? qs0 : qs1 - uDep, lowR ? qs0 + uDep : qs1, uDep, legOthR, upperBot, upperTop, ISO_PAL.cream, capHigh, '');
-                  if (hasTopRow) {
-                    addBox(wall, qs0, qs1, 0, stoDep, upperTop, topZ, ISO_PAL.topst, capHigh, '');
-                    if (legOthR > 60.01) addBox(wall, lowR ? qs0 : qs1 - 60, lowR ? qs0 + 60 : qs1, stoDep, legOthR, upperTop, topZ, ISO_PAL.topst, capHigh, '');
+                  if (cHasTop) {
+                    addBox(wall, qs0, qs1, 0, cStoDep, upperTop, cTopZ, ISO_PAL.topst, capHigh, '');
+                    if (legOthR > 60.01) addBox(wall, lowR ? qs0 : qs1 - 60, lowR ? qs0 + 60 : qs1, cStoDep, legOthR, upperTop, cTopZ, ISO_PAL.topst, capHigh, '');
                     // The storage row's flap details ride in the
                     // second pass (lateTags), like the base corner's
                     // tag: at this corner the rukna's own arm box and
@@ -14913,12 +15606,12 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                     // read as clipped by the box beside it — the
                     // halo masks the line and the whole number
                     // reads, centred on its face.
-                    var rkStoFront = storageDetail(wall, qs0, qs1, upperTop, topZ, stoDepV, qs0, qs1, true, false, { kind: 'storage', hard: true });
+                    var rkStoFront = storageDetail(wall, qs0, qs1, upperTop, cTopZ, cStoDepV, qs0, qs1, true, false, { kind: 'storage', hard: true });
                     // R8b-f (DR-03): no bare width number on the
                     // storage front — it duplicated the upper
                     // door's «ضلفة 85» directly below it, so the
                     // same width read twice in one column.
-                    lateTags.push(rkStoFront + rkStorageSide(upperTop, topZ) + rkSideOpp(upperTop, topZ, upperTop + 9, true, false));
+                    lateTags.push(rkStoFront + rkStorageSide(upperTop, cTopZ) + rkSideOpp(upperTop, cTopZ, upperTop + 9, true, false));
                   }
                   winSq = true; // upper + top drawn here — skip the shared block below
                 }
@@ -15124,20 +15817,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // in its middle — the single flap the export
                   // sends for that cabinet. Its prism follows the
                   // storage depth (P0-8), not the base's 60.
-                  var shT = shape(R, RO, stoDep);
-                  var tp = prism(shT, upperTop, topZ, ISO_PAL.topst, true);
+                  var shT = shape(R, RO, cStoDep);
+                  var tp = prism(shT, upperTop, cTopZ, ISO_PAL.topst, true);
                   var tm = [(shT.D1[0] + shT.D2[0]) / 2, (shT.D1[1] + shT.D2[1]) / 2];
                   var tvx = shT.D2[0] - shT.D1[0], tvy = shT.D2[1] - shT.D1[1];
-                  tp += line(wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, topZ - 5), wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, topZ - 5), LN, 1.1);
+                  tp += line(wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, cTopZ - 5), wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, cTopZ - 5), LN, 1.1);
                   tp += line(wp(wall, tm[0] - tvx * 0.17, tm[1] - tvy * 0.17, upperTop + 9), wp(wall, tm[0] + tvx * 0.17, tm[1] + tvy * 0.17, upperTop + 9), BRASS, 2.2);
-                  tp += line(wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, upperTop + 6), wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, topZ - 5), LN, 1.1);
-                  tp += line(wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, upperTop + 6), wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, topZ - 5), LN, 1.1);
+                  tp += line(wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, upperTop + 6), wp(wall, shT.D1[0] + tvx * 0.06, shT.D1[1] + tvy * 0.06, cTopZ - 5), LN, 1.1);
+                  tp += line(wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, upperTop + 6), wp(wall, shT.D1[0] + tvx * 0.94, shT.D1[1] + tvy * 0.94, cTopZ - 5), LN, 1.1);
                   var dgT = diagGroup(shT);
                   // P1-6: the face width prints at the export's own
                   // half-centimetre precision (49.5), not whole-rounded
                   // (49) — the same rounding the export's door face
                   // itself carries (Math.round(face × 2) / 2).
-                  tp += dgT.open + '<text x="' + dgT.mid.toFixed(1) + '" y="-' + Math.round((upperTop + topZ) / 2 - 3) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + (Math.round(dgT.mid * 4) / 2) + '</text></g>';
+                  tp += dgT.open + '<text x="' + dgT.mid.toFixed(1) + '" y="-' + Math.round((upperTop + cTopZ) / 2 - 3) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + (Math.round(dgT.mid * 4) / 2) + '</text></g>';
                   return tp;
                 };
                 // The upper above the corner is a diagonal prism too
@@ -15172,7 +15865,15 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // at the face's opening end (0.78–0.94) while the
                   // number sat in the middle, so the pair read as
                   // two unrelated marks.
-                  uh += line(wp(wall, shU.D1[0] + dvx * 0.42, shU.D1[1] + dvy * 0.42, upperBot + 9), wp(wall, shU.D1[0] + dvx * 0.58, shU.D1[1] + dvy * 0.58, upperBot + 9), BRASS, 2.2);
+                  var doorU0 = Math.sqrt(Math.pow(Math.max(R - uDep, 0), 2) + Math.pow(Math.max(RO - uDep, 0), 2));
+                  var nDoorU = doorCountFor(doorU0); // R31: a face over 60 is two leaves, drawn and exported alike
+                  if (nDoorU > 1) {
+                    uh += line(wp(wall, shU.D1[0] + dvx * 0.5, shU.D1[1] + dvy * 0.5, upperBot + 6), wp(wall, shU.D1[0] + dvx * 0.5, shU.D1[1] + dvy * 0.5, upperTop - 6), LN, 1.2);
+                    uh += line(wp(wall, shU.D1[0] + dvx * 0.38, shU.D1[1] + dvy * 0.38, upperBot + 9), wp(wall, shU.D1[0] + dvx * 0.47, shU.D1[1] + dvy * 0.47, upperBot + 9), BRASS, 2.2);
+                    uh += line(wp(wall, shU.D1[0] + dvx * 0.53, shU.D1[1] + dvy * 0.53, upperBot + 9), wp(wall, shU.D1[0] + dvx * 0.62, shU.D1[1] + dvy * 0.62, upperBot + 9), BRASS, 2.2);
+                  } else {
+                    uh += line(wp(wall, shU.D1[0] + dvx * 0.42, shU.D1[1] + dvy * 0.42, upperBot + 9), wp(wall, shU.D1[0] + dvx * 0.58, shU.D1[1] + dvy * 0.58, upperBot + 9), BRASS, 2.2);
+                  }
                   var dgU = diagGroup(shU);
                   // DR-20: the upper carries the SAME single number
                   // as the base below it — the cabinet width (this
@@ -15233,7 +15934,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // covers no other label (the storage number and
                   // dash sit a full row above it).
                   lateTags.push(dgU.open + '<text x="' + (dgU.mid + dgUOff).toFixed(1) + '" y="-' + Math.round((upperBot + upperTop) / 2 + 20) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">ركنة قطرية</text>'
-                    + '<text x="' + (dgU.mid + dgUOff).toFixed(1) + '" y="-' + Math.round((upperBot + upperTop) / 2 - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">ضلفة ' + (Math.round(doorU * 10) / 10) + '</text></g>');
+                    + '<text x="' + (dgU.mid + dgUOff).toFixed(1) + '" y="-' + Math.round((upperBot + upperTop) / 2 - 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + (nDoorU > 1 ? 'ضلفتين ' + (Math.round(doorU / nDoorU * 10) / 10) : 'ضلفة ' + (Math.round(doorU * 10) / 10)) + '</text></g>');
                   return uh;
                 };
               }
@@ -15267,9 +15968,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 // both walls itself, and the neighbouring upper runs
                 // (trimmed at 95 by the layout, like every level)
                 // butt directly against its side faces.
-                if (hasTopRow) {
+                if (cHasTop) {
                   if (topPrism) boxes.push({ key: ckey, seq: seq++, html: topPrism(), cornerPanel: true, wall: wall });
-                  else { var stoDepJ3 = storageJointDep(qs0, qs1); addBox(wall, qs0, qs1, 0, stoDepJ3, upperTop, topZ, ISO_PAL.topst, capHigh, storageDetail(wall, qs0, qs1, upperTop, topZ, stoDepJ3 + 0.7, qs0, qs1, false, false, { kind: 'storage', hard: true }), storageJointBoost(qs0, qs1)); if (end === 'low') addBox(wall, qs0, qs0 + stoDepJ3, 0, RO, upperTop, topZ, ISO_PAL.topst, capHigh, ''); else addBox(wall, qs1 - stoDepJ3, qs1, 0, RO, upperTop, topZ, ISO_PAL.topst, capHigh, ''); } // R8b-f3 joint inset; R8c second-leg storage box
+                  else { var stoDepJ3 = storageJointDep(qs0, qs1, cStoDep, cTopZ); addBox(wall, qs0, qs1, 0, stoDepJ3, upperTop, cTopZ, ISO_PAL.topst, capHigh, storageDetail(wall, qs0, qs1, upperTop, cTopZ, stoDepJ3 + 0.7, qs0, qs1, false, false, { kind: 'storage', hard: true }), storageJointBoost(qs0, qs1, cStoDep, cTopZ)); if (end === 'low') addBox(wall, qs0, qs0 + stoDepJ3, 0, RO, upperTop, cTopZ, ISO_PAL.topst, capHigh, ''); else addBox(wall, qs1 - stoDepJ3, qs1, 0, RO, upperTop, cTopZ, ISO_PAL.topst, capHigh, ''); } // R8b-f3 joint inset; R8c second-leg storage box
                 }
               }
               clipExempt = false; // R10-1f5: the rukna exemption ends with the unit
@@ -15307,7 +16008,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 if (winFullCover(c, lay, a, a + uInf.size)) return;
                 var fakeSg = { s: a, w: uInf.size, type: 'corner', treat: 'blind' };
                 addBox(wall, a, a + uInf.size, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, blindCornerUpperDetail(wall, fakeSg, a, a + uInf.size, upperBot, upperTop, uDepV));
-                if (hasTopRow) addBox(wall, a, a + uInf.size, 0, stoDep, upperTop, topZ, ISO_PAL.topst, capHigh, blindCornerStorageDetail(wall, fakeSg, a, a + uInf.size, upperTop, topZ, stoDepV));
+                var cRowBI = cornerStorageRow(cfgs, wall, end, ceilH, H); // R29: either adjacent wall's storage
+                if (cRowBI) addBox(wall, a, a + uInf.size, 0, cRowBI.depth, upperTop, cRowBI.topZ, ISO_PAL.topst, capHigh, blindCornerStorageDetail(wall, fakeSg, a, a + uInf.size, upperTop, cRowBI.topZ, cRowBI.depth + 0.7));
               } else if (uInf.treat === 'openshelf') {
                 // P1-3 (Batch F): «رف مفتوح» — NO upper box and NO
                 // storage box at this corner: two bare shelf boards
@@ -15347,12 +16049,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // the other three surfaces listed an upper and a
             // storage cabinet there).
             function drawUpperCornerAtI(end, uInf, baseSeg, bs0, bs1) {
+              var cRowAI = cornerStorageRow(cfgs, wall, end, ceilH, H); // R29: storage over the corner span follows both walls
               if (uInf) {
                 drawUpperCornerFreeI(end, uInf);
                 if (baseSeg && (baseSeg.treat || c.corner) === 'blind' && baseSeg.w - uInf.size > 0.5) {
                   var ps0 = end === 'low' ? bs0 + uInf.size : bs0, ps1 = end === 'low' ? bs1 : bs1 - uInf.size;
                   addBox(wall, ps0, ps1, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, upperDetail(wall, ps0, ps1, upperBot, upperTop, uDepV, undefined, undefined, false, false, { kind: 'upper', seg: baseSeg }));
-                  if (hasTopRow) { var stoDepJ2 = storageJointDep(ps0, ps1); addBox(wall, ps0, ps1, 0, stoDepJ2, upperTop, topZ, ISO_PAL.topst, capHigh, storageDetail(wall, ps0, ps1, upperTop, topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(ps0, ps1)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
+                  if (cRowAI) { var stoDepJ2 = storageJointDep(ps0, ps1, cRowAI.depth, cRowAI.topZ); addBox(wall, ps0, ps1, 0, stoDepJ2, upperTop, cRowAI.topZ, ISO_PAL.topst, capHigh, storageDetail(wall, ps0, ps1, upperTop, cRowAI.topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(ps0, ps1, cRowAI.depth, cRowAI.topZ)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
                 }
                 return;
               }
@@ -15361,7 +16064,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 // «بلا معالجة» on this wall: a plain upper over the
                 // whole span, whatever the base corner's treatment.
                 addBox(wall, bs0, bs1, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, upperDetail(wall, bs0, bs1, upperBot, upperTop, uDepV, undefined, undefined, false, false, { kind: 'upper', seg: baseSeg }));
-                if (hasTopRow) { var stoDepJ2 = storageJointDep(bs0, bs1); addBox(wall, bs0, bs1, 0, stoDepJ2, upperTop, topZ, ISO_PAL.topst, capHigh, storageDetail(wall, bs0, bs1, upperTop, topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(bs0, bs1)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
+                if (cRowAI) { var stoDepJ2 = storageJointDep(bs0, bs1, cRowAI.depth, cRowAI.topZ); addBox(wall, bs0, bs1, 0, stoDepJ2, upperTop, cRowAI.topZ, ISO_PAL.topst, capHigh, storageDetail(wall, bs0, bs1, upperTop, cRowAI.topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(bs0, bs1, cRowAI.depth, cRowAI.topZ)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
                 return;
               }
               // The neighbour owns the upper corner: its unit fills
@@ -15372,7 +16075,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (end === 'low') ns0 = Math.min(bs1, bs0 + 60); else ns1 = Math.max(bs0, bs1 - 60);
               if (ns1 - ns0 > 0.5) {
                 addBox(wall, ns0, ns1, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, upperDetail(wall, ns0, ns1, upperBot, upperTop, uDepV, undefined, undefined, false, false, { kind: 'upper', seg: baseSeg }));
-                if (hasTopRow) { var stoDepJ2 = storageJointDep(ns0, ns1); addBox(wall, ns0, ns1, 0, stoDepJ2, upperTop, topZ, ISO_PAL.topst, capHigh, storageDetail(wall, ns0, ns1, upperTop, topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(ns0, ns1)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
+                if (cRowAI) { var stoDepJ2 = storageJointDep(ns0, ns1, cRowAI.depth, cRowAI.topZ); addBox(wall, ns0, ns1, 0, stoDepJ2, upperTop, cRowAI.topZ, ISO_PAL.topst, capHigh, storageDetail(wall, ns0, ns1, upperTop, cRowAI.topZ, stoDepJ2 + 0.7, undefined, undefined, false, false, { kind: 'storage', seg: baseSeg }), storageJointBoost(ns0, ns1, cRowAI.depth, cRowAI.topZ)); } // R8b-f2 (DR-03): the joint inset reaches these plain storage boxes too
               }
             }
             lay.segs.forEach(function (sg) {
@@ -15664,7 +16367,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // stays fixed at every height, only the far 60 cm
                   // is a door — the column reads as one corner unit.
                   addBox(wall, s0, s1, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, blindCornerUpperDetail(wall, sg, s0, s1, upperBot, upperTop, uDepV));
-                  if (hasTopRow) addBox(wall, s0, s1, 0, stoDep, upperTop, topZ, ISO_PAL.topst, capHigh, blindCornerStorageDetail(wall, sg, s0, s1, upperTop, topZ, stoDepV));
+                  var cRowSI = cornerStorageRow(cfgs, wall, endCI, ceilH, H); if (cRowSI) addBox(wall, s0, s1, 0, cRowSI.depth, upperTop, cRowSI.topZ, ISO_PAL.topst, capHigh, blindCornerStorageDetail(wall, sg, s0, s1, upperTop, cRowSI.topZ, cRowSI.depth + 0.7)); // R29: either adjacent wall's storage
                 }
                 return;
               }
@@ -15794,7 +16497,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 // spot on the wall, the appliance drawn in its front —
                 // oven niche low (35..95), microwave niche at 95..140.
                 addBox(wall, s0, s1, 0, 60, 0, tTop, ISO_PAL.sage, capSeg, builtInDetail(wall, sg, s0, s1, tTop));
-              } else if (sg.type === 'gap' || (sg.type === 'empty' && !sg.stopEmpty && !sg.wishEmpty && !cornersOnly && c.kitchen && (function () {
+              } else if (sg.type === 'gap' || (sg.type === 'empty' && !sg.stopEmpty && !sg.wishEmpty && !sg.fridgeClear && !cornersOnly && c.kitchen && (function () {
                 // R8d (DR-08): an empty remainder strip in the base
                 // run (F1's 25 cm — between two units, or between
                 // a unit and the entry door) used to draw nothing
@@ -15987,16 +16690,17 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   eDet += line(wp(wall, s0 + 3, 60.7, 6), wp(wall, s0 + 3, 60.7, H.base - 6), '#7a6c4e', 1.4, '5 4');
                   eDet += line(wp(wall, s1 - 3, 60.7, 6), wp(wall, s1 - 3, 60.7, H.base - 6), '#7a6c4e', 1.4, '5 4');
                 }
-                // The «فاضي» tag stays inside its dashed inset
-                // (s0+3..s1-3), so it is drawn only on a strip
-                // wide enough for the word. A narrower strip gets
-                // NO tag in the 3D views: the bare size number
-                // that used to seat there («5» beside the sink,
-                // «10» beside the diagonal corner) read as a
+                // The reason tag (D-R31-01: منطقة ركن / فتحة /
+                // باقي القايمة — never «فاضي») stays inside its
+                // dashed inset (s0+3..s1-3), so it is drawn only
+                // on a strip wide enough for the word. A narrower
+                // strip gets NO tag in the 3D views: the bare size
+                // number that used to seat there («5» beside the
+                // sink, «10» beside the diagonal corner) read as a
                 // cabinet size. The plan still labels the strip
-                // «فاضي N», which is where its size belongs.
+                // by its reason, which is where its size belongs.
                 if (tagE && s1 - s0 >= 36)
-                  eDet += tagUnit(wall, s0, s1, 60.7, 'فاضي', 'فاضي', sg.w, '#5c4a1e', 'rgba(255,253,247,.85)');
+                  eDet += tagUnit(wall, s0, s1, 60.7, emptyReasonName(sg), emptyReasonName(sg), sg.w, '#5c4a1e', 'rgba(255,253,247,.85)');
                 if (!cornerDeadE)
                   addBox(wall, s0, s1, 0, 60, 0, H.base, { f: '#d8c9a3', t: '#e6dcc0', c: '#c9b98f' }, capSeg, eDet, boostE);
                 // Worktop slab over the strip — except a terminal
@@ -16466,6 +17170,21 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 drawUpperCornerFreeI(pr[0], pr[1]);
               });
             }
+            // R29 (D-R29-04): the wall completes — the plain upper
+            // (and storage row) over every empty base stretch draws
+            // exactly as listed/exported, so the run reads
+            // continuous to the wall end and the fridge bridge
+            // meets the corner storage with no empty gap between
+            // them (D-R29-02). Near (corners-only) walls keep the
+            // dollhouse rule: their upper row stays hidden here and
+            // reads whole in the other view.
+            if (!cornersOnly) wallFillSpans(cfgs, layouts, wall, ceilH, H).forEach(function (fs) {
+              addBox(wall, fs.a, fs.b, 0, uDep, upperBot, upperTop, ISO_PAL.cream, capHigh, upperDetail(wall, fs.a, fs.b, upperBot, upperTop, uDepV, fs.a, fs.b, false, false, { kind: 'upper', seg: fs.seg }));
+              if (fs.row) {
+                var stoDepJF = storageJointDep(fs.a, fs.b, fs.row.depth, fs.row.topZ);
+                addBox(wall, fs.a, fs.b, 0, stoDepJF, upperTop, fs.row.topZ, ISO_PAL.topst, capHigh, storageDetail(wall, fs.a, fs.b, upperTop, fs.row.topZ, stoDepJF + 0.7, fs.a, fs.b, false, false, { kind: 'storage', seg: fs.seg }), storageJointBoost(fs.a, fs.b, fs.row.depth, fs.row.topZ));
+              }
+            });
           });
           // Island (R13): a freestanding unit in the middle of the
           // room — its real cabinets under a countertop slab that
@@ -17545,7 +18264,12 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // neighbours only, so the standard sink→dishwasher and
         // stove→washer adjacencies always measured 0 on that side
         // even though the surface is really there.)
-        function isWorktop(sg) { return !!sg && (!!FLEX_TYPES[sg.type] || sg.type === 'gap' || sg.type === 'dish' || sg.type === 'washer'); }
+        function isWorktop(sg) {
+          // R31 (D-R31-05): the spice pull-out is a pinned-gap
+          // unit, never landing counter — it does not count as
+          // worktop beside a work centre however wide it is.
+          return !!sg && sg.type !== 'spice' && (!!FLEX_TYPES[sg.type] || sg.type === 'gap' || sg.type === 'dish' || sg.type === 'washer');
+        }
         // Landing width next to a segment on its own wall (worktop
         // neighbours, per isWorktop).
         function landing(lay, sg) {
@@ -17977,12 +18701,26 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // (isWorktop): it runs over the under-counter dishwasher and
           // washer too, and the prep run turns over a base corner unit.
           var r3 = [];
+          // R31: when the wall is already full to its last
+          // centimetre, a landing shortfall is geometry, not a
+          // tiling choice — say so with the numbers instead of
+          // implying a wider counter could simply be chosen.
+          function wallFullNote(k) {
+            var segsF = layouts[k].segs || [], sumF = 0, emptyF = 0;
+            segsF.forEach(function (sg) {
+              sumF += sg.w;
+              if (sg.type === 'empty' && !sg.stopEmpty && !sg.arm && !sg.fridgeClear && !((sg.s < 1 || sg.s + sg.w > cfgs[k].L - 1) && sg.w >= 60)) emptyF += sg.w;
+            });
+            return (sumF >= cfgs[k].L - 0.5 && emptyF < 10)
+              ? ' — الحيطة مليانة على آخرها، فده أقصى رخامة ممكنة من غير ما نحرّك جهاز مثبّت أو نصغّر ركنة'
+              : '';
+          }
           // Every instance is checked on its own: with two sinks on a
           // wall, EACH sink needs its landing and its prep area — the
           // first sink passing no longer covers the second.
-          sinksF.forEach(function (f) { var ls = landing(layouts[f.wall], f.sg); if (!(Math.max(ls[0], ls[1]) >= 61 && Math.min(ls[0], ls[1]) >= 46)) r3.push('جنب الحوض' + qual(f, sinksF.length) + ' رخامة ' + ls[0] + ' / ' + ls[1] + ' سم (المطلوب ٦١ + ٤٦)'); });
-          stovesF.forEach(function (f) { var lt = landing(layouts[f.wall], f.sg); if (!(Math.max(lt[0], lt[1]) >= 38 && Math.min(lt[0], lt[1]) >= 30)) r3.push('جنب البوتاجاز' + qual(f, stovesF.length) + ' رخامة ' + lt[0] + ' / ' + lt[1] + ' سم (المطلوب ٣٨ + ٣٠)'); });
-          fridgesF.forEach(function (f) { var lf = landing(layouts[f.wall], f.sg); if (Math.max(lf[0], lf[1]) < 38) r3.push('جنب ' + (f.sg.type === 'freezer' ? 'الفريزر' : 'التلاجة') + qual(f, fridgesF.length) + ' رخامة ' + Math.max(lf[0], lf[1]) + ' سم بس (المطلوب ٣٨ على جهة المقبض)'); });
+          sinksF.forEach(function (f) { var ls = landing(layouts[f.wall], f.sg); if (!(Math.max(ls[0], ls[1]) >= 61 && Math.min(ls[0], ls[1]) >= 46)) r3.push('جنب الحوض' + qual(f, sinksF.length) + ' رخامة ' + ls[0] + ' / ' + ls[1] + ' سم (المطلوب ٦١ + ٤٦)' + wallFullNote(f.wall)); });
+          stovesF.forEach(function (f) { var lt = landing(layouts[f.wall], f.sg); if (!(Math.max(lt[0], lt[1]) >= 38 && Math.min(lt[0], lt[1]) >= 30)) r3.push('جنب البوتاجاز' + qual(f, stovesF.length) + ' رخامة ' + lt[0] + ' / ' + lt[1] + ' سم (المطلوب ٣٨ + ٣٠)' + wallFullNote(f.wall)); });
+          fridgesF.forEach(function (f) { var lf = landing(layouts[f.wall], f.sg); if (Math.max(lf[0], lf[1]) < 38) r3.push('جنب ' + (f.sg.type === 'freezer' ? 'الفريزر' : 'التلاجة') + qual(f, fridgesF.length) + ' رخامة ' + Math.max(lf[0], lf[1]) + ' سم بس (المطلوب ٣٨ على جهة المقبض)' + wallFullNote(f.wall)); });
           dishesF.forEach(function (df) {
             if (!sinksF.length) return;
             var sameWall = sinksF.filter(function (f) { return f.wall === df.wall; });
@@ -18009,7 +18747,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               var isOm = sg.type === 'oven' || sg.type === 'micro' || (sg.type === 'appl' && (sg.hasOven || sg.hasMicro));
               if (!isOm) return;
               var nb = neighboursOf(layouts[k], sg), mx = 0;
-              nb.forEach(function (x) { if (x && (FLEX_TYPES[x.type] || x.type === 'gap')) mx = Math.max(mx, x.w); });
+              nb.forEach(function (x) { if (x && x.type !== 'spice' && (FLEX_TYPES[x.type] || x.type === 'gap')) mx = Math.max(mx, x.w); });
               if (mx < 38) r3.push('جنب ' + (sg.type === 'appl' ? 'دولاب الأجهزة اللي فيه الفرن/الميكروويف' : LABEL[sg.type]) + ' على حيطة ' + WNAME[k] + ' رخامة ' + Math.round(mx) + ' سم بس — المطلوب هبوط ٣٨ سم جنب الفرن/الميكروويف');
             });
           });
@@ -18022,7 +18760,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (!LAND_REQ[segs[i3].type]) continue;
               var j3 = -1, shared = -1;
               if (i3 + 1 < segs.length && LAND_REQ[segs[i3 + 1].type]) { j3 = i3 + 1; shared = 0; }
-              else if (i3 + 2 < segs.length && (FLEX_TYPES[segs[i3 + 1].type] || segs[i3 + 1].type === 'gap') && LAND_REQ[segs[i3 + 2].type]) { j3 = i3 + 2; shared = segs[i3 + 1].w; }
+              else if (i3 + 2 < segs.length && segs[i3 + 1].type !== 'spice' && (FLEX_TYPES[segs[i3 + 1].type] || segs[i3 + 1].type === 'gap') && LAND_REQ[segs[i3 + 2].type]) { j3 = i3 + 2; shared = segs[i3 + 1].w; }
               if (j3 < 0) continue;
               var need = Math.max(LAND_REQ[segs[i3].type], LAND_REQ[segs[j3].type]) + 30;
               if (shared < need) r3.push('بين ' + LABEL[segs[i3].type] + ' و' + LABEL[segs[j3].type] + ' على حيطة ' + WNAME[k] + ' رخامة مشتركة ' + Math.round(shared) + ' سم — منطقتا هبوط متجاورتان بيتحسبوا الأطول + ٣٠ = ' + need + ' سم، مش المجموع');
@@ -18116,10 +18854,22 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               }
               if ((sg.type === 'fridge' || sg.type === 'freezer') && cfgs[k].uppers && !sg.stopPinned) uppC += 1 * sg.w;
               if (stoWalls.indexOf(k) >= 0 && wallTR[k].rowH > 0 && (carrier || ((sg.type === 'fridge' || sg.type === 'freezer') && !sg.stopPinned))) uppC += 1 * Math.max(0, sg.w - stopOv5);
+              // R29: a corner's storage counts when EITHER adjacent
+              // wall carries storage, even if this wall's is off.
+              else if (sg.type === 'corner' && cfgs[k].uppers && cornerStorageRow(cfgs, k, sg.s < 1 ? 'low' : 'high', ceil, H)) uppC += 1 * Math.max(0, sg.w - stopOv5);
               contrib += uppC;
               if (contrib <= 0) return;
               totSto += contrib;
               stoSegs.push({ wall: k, sg: sg, contrib: contrib, upp: uppC });
+            });
+          });
+          // R29 (D-R29-04): the fill uppers/storage completing each
+          // wall count in the storage frontage like any upper row.
+          KEYS.forEach(function (k) {
+            wallFillSpans(cfgs, layouts, k, ceil, H).forEach(function (fs) {
+              var contribF = 3 * (fs.b - fs.a) + (fs.row ? (fs.b - fs.a) : 0);
+              totSto += contribF;
+              stoSegs.push({ wall: k, sg: fs.seg, contrib: contribF, upp: contribF });
             });
           });
           var areaFt = (W * Dp) / 929.03;
@@ -18520,8 +19270,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (sg.type === 'fridge') {
                 var nbL = segs[i - 1], nbR = segs[i + 1];
                 if (isHeat(nbL) || isHeat(nbR)) r21.push('التلاجة على حيطة ' + WNAME[k] + ' لازقة في ' + (isHeat(nbL) ? LABEL[nbL.type] || 'بوتاجاز/فرن' : LABEL[nbR.type] || 'بوتاجاز/فرن') + ' مباشرة — مصنّعو التلاجات (KitchenAid وJennAir) بيمنعوا التلاجة جنب البوتاجاز أو الفرن مباشرة: حرارة الفرن بتجهد التلاجة وبتزوّد استهلاكها. سيب بينهم علبة فاصلة (١٥ سم على الأقل) أو بدّل أماكنهم');
-                var atEnd = i === 0 || i === segs.length - 1 || (segs[i - 1] && segs[i - 1].type === 'corner') || (segs[i + 1] && segs[i + 1].type === 'corner') || (segs[i - 1] && segs[i - 1].type === 'door') || (segs[i + 1] && segs[i + 1].type === 'door');
-                if (atEnd) r22.push('التلاجة على حيطة ' + WNAME[k] + ' في آخر الصف جنب حيطة أو ركن: بابها محتاج خلوص ٦٫٤ سم على الأقل جنب الحيطة عشان يفتح براحته ويتشال درج الخضار (KitchenAid) — اتأكد إن الخلوص ده موجود بره مقاس التلاجة نفسه');
+                // R31: the warning fires only when the clearance
+                // beside the obstruction (corner / opening / wall
+                // end, past any empty stretch) is really under
+                // 6.4 cm — a reserved or standing clearance
+                // stretch silences it, exactly as built.
+                function fridgeObs(side) {
+                  var j = i + side, clear = 0;
+                  while (j >= 0 && j < segs.length && (segs[j].type === 'empty' || segs[j].type === 'gap')) { clear += segs[j].w; j += side; }
+                  if (j < 0 || j >= segs.length) return clear;
+                  return (segs[j].type === 'corner' || segs[j].type === 'door') ? clear : null;
+                }
+                var clearLo = fridgeObs(-1), clearHi = fridgeObs(1);
+                var tightSide = (clearHi !== null && clearHi < 6.4) || (clearLo !== null && clearLo < 6.4);
+                if (tightSide) r22.push('التلاجة على حيطة ' + WNAME[k] + ' في آخر الصف جنب حيطة أو ركن: بابها محتاج خلوص ٦٫٤ سم على الأقل جنب الحيطة عشان يفتح براحته ويتشال درج الخضار (KitchenAid) — اتأكد إن الخلوص ده موجود بره مقاس التلاجة نفسه');
                 var sandL = nbL && nbL.type !== 'empty' && nbL.type !== 'gap' && nbL.type !== 'door';
                 var sandR = nbR && nbR.type !== 'empty' && nbR.type !== 'gap' && nbR.type !== 'door';
                 if (sandL && sandR) r22.push('التلاجة على حيطة ' + WNAME[k] + ' محصورة بين علبتين من الناحيتين بلا أي خلوص: التلاجة محتاجة ١٫٣ سم فاضي على كل جانب للتهوية ولسهولة التركيب (KitchenAid) — وسّع خانة التلاجة ٣ سم على الأقل');
@@ -18605,7 +19367,25 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           }
           KEYS.forEach(function (k) {
             layouts[k].segs.forEach(function (sg) {
-              if (FLEX_TYPES[sg.type] && sg.type !== 'trash' && sg.w > 90) r10.push('مقطع ' + (LABEL[sg.type] || sg.type) + ' على حيطة ' + WNAME[k] + ' عرضه ' + Math.round(sg.w) + ' سم — رف بلا دعم أطول من ٩٠ بيحتاج قائم وسط');
+              if (FLEX_TYPES[sg.type] && sg.type !== 'trash' && sg.w > 90) {
+                // R31 (D-R31-04): a segment the door wish re-tiles
+                // into cabinets of <= 90 (وحدة ضلف 130 built
+                // 90+40) already carries its middle upright at
+                // the chunk boundary — no shelf warning. R31 fix:
+                // a segment that grew past 90 by absorbing an
+                // in-run remainder (the 93 cm segment) likewise
+                // carries a recognised middle upright — the export
+                // stamps its separator — so it is correctly
+                // supported and does not warn either. Only a
+                // genuinely unsupported span over 90 warns.
+                var splitOk = !!sg.absorbedRemainder;
+                try {
+                  var resShelf = wishResolveDoor({ kind: 'base', width: sg.w, wall: k, seg: sg, cabType: 'lower', defaultCount: Math.ceil(sg.w / 60) });
+                  if (resShelf && resShelf.retile && resShelf.retile.chunks.every(function (ch) { return ch.w <= 90.01; }))
+                    splitOk = true;
+                } catch (eShelf) { /* the absorbed-remainder upright above still stands */ }
+                if (!splitOk) r10.push('مقطع ' + (LABEL[sg.type] || sg.type) + ' على حيطة ' + WNAME[k] + ' عرضه ' + Math.round(sg.w) + ' سم — رف بلا دعم أطول من ٩٠ بيحتاج قائم وسط');
+              }
               if (sg.type === 'counter' || sg.type === 'doorunit' || sg.type === 'narrow' || sg.type === 'sink') leaf(sg.w, H.base); // DA-38: the export's base doors are H.base tall, not H.base − 4
               else if (sg.type === 'corner') {
                 // P1-5: the corner's REAL doors, at the export's own
@@ -19148,9 +19928,27 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               baseTrims19.trimTreat && baseTrims19.trimTreat[k] && baseTrims19.trimTreat[k].low,
               baseTrims19.trimTreat && baseTrims19.trimTreat[k] && baseTrims19.trimTreat[k].high, cfgs[k].L);
             var gap = Math.max(0, cfgs[k].L - acct19.total);
-            // R12: the stopped stretch is the user's choice —
-            // its emptiness is never leftover space.
-            layouts[k].segs.forEach(function (sg) { if ((sg.stopEmpty || sg.wishEmpty) && !sg.arm) gap -= sg.w; });
+            // R31 fix (D-R31-01): a reason-labelled empty zone —
+            // corner-arm, stop-at-door, opening, fridge clearance,
+            // a wished empty stretch, the manual remainder — is
+            // legitimately empty, never leftover space, so it
+            // leaves the gap (only the part wallAcct did not
+            // already charge as an arm/opening interval). The
+            // stopped stretch is the user's choice either way.
+            var charged19 = [];
+            if (baseTrims19.trimTreat && baseTrims19.trimTreat[k] && baseTrims19.trimTreat[k].low && baseTrims19.low[k] > 0)
+              charged19.push([0, baseTrims19.low[k]]);
+            if (baseTrims19.trimTreat && baseTrims19.trimTreat[k] && baseTrims19.trimTreat[k].high && baseTrims19.high[k] > 0)
+              charged19.push([cfgs[k].L - baseTrims19.high[k], cfgs[k].L]);
+            layouts[k].segs.forEach(function (sg) { if (sg.type === 'door') charged19.push([sg.s, sg.s + sg.w]); });
+            layouts[k].segs.forEach(function (sg) {
+              if ((sg.type === 'empty' || sg.type === 'gap') && sg.emptyReason && sg.emptyReason !== 'leftover') {
+                var ivs19 = charged19.map(function (iv) {
+                  return [Math.max(sg.s, iv[0]), Math.min(sg.s + sg.w, iv[1])];
+                }).filter(function (iv) { return iv[1] > iv[0]; });
+                gap -= Math.max(0, sg.w - ivUnionLen(ivs19));
+              } else if (!sg.emptyReason && (sg.stopEmpty || sg.wishEmpty || sg.fridgeClear) && !sg.arm) gap -= sg.w;
+            });
             gap = Math.max(0, gap);
             r19gap[k] = gap;
             if (!(gap >= 9.99)) return;
@@ -20024,10 +20822,16 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               // edge — its upper survives unless a window covers
               // (nearly) its whole span.
               function cornerUpperOK(sg) { return !!c.uppers && !winFullCover(c, lay, sg.s, sg.s + sg.w); }
-              function topRow(w, sg) {
-                push(wname, 'تخزين علوي', w, c.storageDepth || 60, topH,
+              function topRow(w, sg, row) {
+                // R29: a corner's storage row may ride the
+                // NEIGHBOUR wall's storage (cornerStorageRow) — its
+                // depth/height are that row's, not this wall's.
+                push(wname, 'تخزين علوي', w, row ? row.depth : (c.storageDepth || 60), row ? row.rowH : topH,
                   sg ? { wallKey: key, kind: 'storage', seg: sg, cabType: 'storageSingle' } : null);
               }
+              // R29 (D-R29-01): the corner storage at one end of
+              // this wall, from either adjacent wall's storage.
+              function cornerRowT(end) { return cornerStorageRow(cfgs, key, end, ceilW, H); }
               function upperRow(sg, w) {
                 var ut = upperTypeOf(sg);
                 var metaU = { wallKey: key, kind: 'upper', seg: sg,
@@ -20076,7 +20880,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 // a second, smaller cabinet beside the file's 115.
                 var cwU = (uInf.treat === 'carousel' || uInf.treat === 'rukna') ? uInf.total : uInf.size;
                 push(wname, (uInf.treat === 'carousel' ? 'ركنة دوّارة علوية' : uInf.treat === 'rukna' ? 'ركنة علوية' : uInf.treat === 'blind' ? 'ركنة عمياء علوية' : 'ركنة قطرية علوية') + cornerArmNote(uInf.treat, uInf.size, uInf.total), cwU, uDep, H.upper);
-                if (hasTopRow) topRow(cwU);
+                var cRowU = cornerRowT(uInf === uInfLoT ? 'low' : 'high'); // R29: either adjacent wall's storage
+                if (cRowU) topRow(cwU, null, cRowU);
               }
               function upperWithCarveT(sg, sIdx, w, pushPlain) {
                 var lo = carveLoT > 0 ? Math.max(0, Math.min(sg.s + sg.w, carveLoT) - sg.s) : 0;
@@ -20134,15 +20939,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                     // ruknaCornerUpper the export sends — matching
                     // its base row above, the ONE ruknaCorner.
                     if (cornerUpperOK(sg)) push(wname, (treat === 'carousel' ? 'ركنة دوّارة علوية' : treat === 'rukna' ? 'ركنة علوية' : treat === 'blind' ? 'ركنة عمياء علوية' : 'ركنة قطرية علوية') + cornerArmNote(treat, sg.w, sg.calcW), treat === 'rukna' ? (sg.calcW || cw) : cw, uDep, H.upper);
-                    if (hasTopRow && cornerUpperOK(sg)) topRow(treat === 'rukna' ? (sg.calcW || cw) : cw); // DR-22: the rukna's storage row is the same one cabinet at the same total width
+                    var cRowT = cornerRowT(sg.s < 1 ? 'low' : 'high'); // R29: either adjacent wall's storage carries the corner's
+                    if (cRowT && cornerUpperOK(sg)) topRow(treat === 'rukna' ? (sg.calcW || cw) : cw, null, cRowT); // DR-22: the rukna's storage row is the same one cabinet at the same total width
                   } else if (cornerUpperOK(sg)) {
                     if (uInfT) emitUpperCornerT(uInfT);
                     else if (upTreatOf(c) === 'none') {
                       push(wname, 'علوي', sg.w, uDep, H.upper, { wallKey: key, kind: 'upper', seg: sg, cabType: 'upper' });
-                      if (hasTopRow) topRow(sg.w, sg);
+                      var cRowT2 = cornerRowT(sg.s < 1 ? 'low' : 'high');
+                      if (cRowT2) topRow(sg.w, sg, cRowT2);
                     } else {
                       var remT = sg.w - 60;
-                      if (remT > 0.5) { push(wname, 'علوي', remT, uDep, H.upper, { wallKey: key, kind: 'upper', seg: sg, cabType: 'upper' }); if (hasTopRow) topRow(remT, sg); }
+                      var cRowT3 = cornerRowT(sg.s < 1 ? 'low' : 'high');
+                      if (remT > 0.5) { push(wname, 'علوي', remT, uDep, H.upper, { wallKey: key, kind: 'upper', seg: sg, cabType: 'upper' }); if (cRowT3) topRow(remT, sg, cRowT3); }
                     }
                   }
                   return;
@@ -20223,6 +21031,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               // table, the plan and the export agree.
               if (carveLoT > 0 && !emittedLoT) emitUpperCornerT(uInfLoT);
               if (carveHiT > 0 && !emittedHiT) emitUpperCornerT(uInfHiT);
+              // R29 (D-R29-04): the wall completes — a plain upper
+              // (and its storage row, per wallFillSpans) over every
+              // empty base stretch, listed exactly as exported.
+              wallFillSpans(cfgs, layouts, key, ceilW, H).forEach(function (fs) {
+                push(wname, 'علوي', fs.b - fs.a, uDep, H.upper);
+                if (fs.row) topRow(fs.b - fs.a, null, fs.row);
+              });
             });
             if (isl) {
               push('جزيرة', isl.peninsula ? 'شبه جزيرة' : 'جزيرة', isl.len, isl.cabDepth, H.base,
@@ -20347,6 +21162,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // R21: decision-repair ladder — protected-only overfull
           // left after the net (see applyDecisionRepairLadder).
           applyDecisionRepairLadder(cfgs, layouts, cornerTrims);
+          // R31 fix (D-R31-01/02): fridge clearance reserved and
+          // every empty stretch absorbed or reason-labelled, on
+          // the finished layouts whatever entry path built them
+          // (preset, manual, share, autosave, hybrid, manual list).
+          applyEmptyZoneReasons(cfgs, layouts, cornerTrims);
           KEYS.forEach(function (key) {
             allWarns = allWarns.concat(layouts[key].warns);
             allNotes = allNotes.concat(layouts[key].notes || []);
@@ -20779,7 +21599,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               else upPart = 'علوي ' + leg + ' عادي';
             }
             var ceilR = (function () { var r = rawNum($('inCeil')); return r === null ? 280 : r; })();
-            var hasStoR = !!(cR.storage && topRowFor(ceilR, currentHeights(), cR.gapAbove).rowH > 0);
+            var hasStoR = !!cornerStorageRow(cfgs, wall, end, ceilR, currentHeights()); // R29: either adjacent wall's storage carries the corner's
             // P1-3: at an open-shelf corner there is no storage AT
             // THE CORNER whatever the rest of the wall carries.
             var line2 = upPart === 'رف مفتوح' ? 'رف مفتوح، بلا تخزين عند الركنة' : upPart + (hasStoR ? ' + تخزين' : '، بلا تخزين');
@@ -21000,14 +21820,15 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               }
             } else if (sg.type === 'gap') {
               // R8d (DR-15): a free stretch inside the run (the
-              // manual list's رخامة فاضية / فاصل remainder) is
-              // dead space, not a cabinet — it carries the same
-              // visible marking as an empty strip: «فاضي N»
-              // whole inside its box, turned across the depth
-              // when the stretch is too narrow to hold it along
-              // the wall. (Its box paints tint + dashed border
-              // in the segment pass.)
-              textAt(center[0], center[1] + 4, 'فاضي ' + Math.round(sg.w), 11, 700, '#5c4a1e', lenPx >= 66 ? vert : !vert);
+              // manual list's remainder / فاصل) is dead space,
+              // not a cabinet — it carries the same visible
+              // marking as an empty strip, labelled by its
+              // reason (باقي القايمة / فاصل, D-R31-01) whole
+              // inside its box, turned across the depth when the
+              // stretch is too narrow to hold it along the wall.
+              // (Its box paints tint + dashed border in the
+              // segment pass.)
+              textAt(center[0], center[1] + 4, emptyReasonLabel(sg), 11, 700, '#5c4a1e', lenPx >= 66 ? vert : !vert);
             } else {
               var nm = segLabel(sg, lay.counterType);
               if (lenPx >= 62) {
@@ -21398,9 +22219,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             if (!cE.kitchen || layE.bare) return;
             if (layE.segs.every(function (sg) { return sg.type === 'empty'; })) return;
             var blanksE = [];
-            layE.segs.forEach(function (sg) { if (sg.type === 'empty' && sg.w > 0.5) blanksE.push({ s: sg.s, w: sg.w, stopEmpty: !!sg.stopEmpty }); });
+            layE.segs.forEach(function (sg) { if (sg.type === 'empty' && sg.w > 0.5) blanksE.push({ s: sg.s, w: sg.w, stopEmpty: !!sg.stopEmpty, fridgeClear: !!sg.fridgeClear, arm: !!sg.arm, emptyReason: sg.emptyReason, wishEmpty: !!sg.wishEmpty, wishSeg: !!sg.wishSeg, type: sg.type }); });
             gapsE.forEach(function (g) {
-              if (g.w > 0.5) blanksE.push({ s: g.s, w: g.w, stopEmpty: !!(cE.stopInfo && stopZoneOverlap(cE.stopInfo, g.s, g.w) >= g.w - 0.01) });
+              if (g.w > 0.5) blanksE.push({ s: g.s, w: g.w,
+                stopEmpty: !!(cE.stopInfo && stopZoneOverlap(cE.stopInfo, g.s, g.w) >= g.w - 0.01),
+                emptyReason: (cE.stopInfo && stopZoneOverlap(cE.stopInfo, g.s, g.w) >= g.w - 0.01) ? 'stop'
+                  : ((cornerTrims.low[wall] > 0 && g.s < cornerTrims.low[wall] - 0.01)
+                    || (cornerTrims.high[wall] > 0 && g.s + g.w > cE.L - cornerTrims.high[wall] + 0.01)) ? 'corner' : 'leftover' });
             });
             var widestStopE = 0;
             blanksE.forEach(function (sg) { if (sg.stopEmpty && sg.w > widestStopE) widestStopE = sg.w; });
@@ -21433,13 +22258,17 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               // never «فاضي»: the dashed rect stays, the false
               // label is deleted outright (05's carousel half,
               // 06's diagonal arm, W3-U's arm zone).
-              if (occupiedBlank(wall, sg.s, sg.w, layE.segs, cornerTrims, cE.L)) return;
+              var armZone = occupiedBlank(wall, sg.s, sg.w, layE.segs, cornerTrims, cE.L);
               // R12: the stopped stretch is the user's choice, not
               // a defect — the widest piece is named «وقف عند
               // الباب» once, the rest stay unlabelled.
               if (sg.stopEmpty && sg.w < widestStopE - 0.01) return;
               var ec = pt(wall, sg.s + sg.w / 2, 30);
-              var blankTxt = sg.stopEmpty ? 'وقف عند الباب' : (sg.w >= 5 ? 'فاضي ' + Math.round(sg.w) : String(Math.round(sg.w)));
+              // R31 fix (D-R31-01): every blank is labelled by
+              // its reason — منطقة ركن / وقف عند الباب / فتحة /
+              // خلوص — never «فاضي».
+              var blankTxt = sg.stopEmpty ? 'وقف عند الباب' : sg.fridgeClear ? 'خلوص ' + Math.round(sg.w)
+                : armZone || sg.emptyReason === 'corner' ? 'منطقة ركن' : emptyReasonLabel(sg);
               var blankRot = sg.w * k >= 66 ? VERT[wall] : !VERT[wall]; // R8d: narrow strip — label runs across the depth, whole inside the box
               var blankRescued = false; // Edit 5b: set when the label's seat is rescued outside its covered rect (below)
               if (blankTxt) {
@@ -22888,7 +23717,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 }
                 segTextsPlan(wall, sg);
               } else if (sg.type === 'fridge' || sg.type === 'freezer') {
-                var h1 = pt(wall, sg.s + 8, 10), h2 = pt(wall, sg.s + 8, 34);
+                var hxP = sg.fridgeHinge === 'low' ? sg.s + sg.w - 8 : sg.s + 8; // R31: handle opposite the hinge, away from the obstruction
+                var h1 = pt(wall, hxP, 10), h2 = pt(wall, hxP, 34);
                 parts.push('<line x1="' + h1[0].toFixed(1) + '" y1="' + h1[1].toFixed(1) + '" x2="' + h2[0].toFixed(1) + '" y2="' + h2[1].toFixed(1) + '" stroke="#5f6a72" stroke-width="3"/>');
                 if (sg.sbs) {
                   // Side-by-Side: two doors with the seam down the middle.
@@ -23532,6 +24362,12 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 winCarveSpans(cU, layU, sg.s, sg.s + sg.w).forEach(function (sp) { spansU.push(sp); });
               }
             });
+            // R29 (D-R29-04): the wall completes — the fill uppers
+            // over empty base stretches join the upper row here too,
+            // marked with their own lane + size so the plan shows
+            // the completed run exactly as listed/exported.
+            var fillSpansU = wallFillSpans(cfgs, layouts, wall, designCeil(), currentHeights());
+            fillSpansU.forEach(function (fs) { spansU.push([fs.a, fs.b]); });
             spansU.forEach(function (sp) {
               var aU = sp[0], bU = sp[1];
               if (bU - aU <= 0.5) return;
@@ -23577,6 +24413,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 annotText(wall, aU, bU, lblU, '#2e2a21');
               }
             });
+            fillSpansU.forEach(function (fs) {
+              annotLane(wall, fs.a, fs.b, ink, 'rgba(125,139,106,.16)');
+              annotText(wall, fs.a, fs.b, 'علوي ' + Math.round(fs.b - fs.a), '#2e2a21');
+            });
             // DR-14b (round R4f): the ROW-TOTAL gap — when the
             // upper row covers only part of the base row (F5: 180
             // of uppers over a 330 base row), the plan now marks
@@ -23601,6 +24441,24 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   if (sp[1] < iv[1] - 0.5) nxtU.push([sp[1], iv[1]]);
                 });
                 uncU = nxtU;
+              });
+              // R29 (D-R29-04): a stretch left bare by a window
+              // (علب فوق الشباك off), a wished no-upper span or a
+              // stop zone is a legitimate opening in the completed
+              // wall, not a missing upper — it never earns the
+              // «الباقي بلا علوي» mark.
+              var legitU = [];
+              if (!cU.winUp) winOpens(layU).forEach(function (wn) { legitU.push([wn.pos, wn.pos + wn.w]); });
+              if (cU.noUpperS) legitU.push(cU.noUpperS);
+              if (cU.stopInfo && cU.stopInfo.zonesS) cU.stopInfo.zonesS.forEach(function (z) { legitU.push(z); });
+              legitU.forEach(function (cut) {
+                var nxtL = [];
+                uncU.forEach(function (iv) {
+                  if (cut[1] <= iv[0] + 0.5 || cut[0] >= iv[1] - 0.5) { nxtL.push(iv); return; }
+                  if (cut[0] > iv[0] + 0.5) nxtL.push([iv[0], cut[0]]);
+                  if (cut[1] < iv[1] - 0.5) nxtL.push([cut[1], iv[1]]);
+                });
+                uncU = nxtL;
               });
               uncU = uncU.filter(function (iv) { return iv[1] - iv[0] >= 15; });
               var widestU = null;
@@ -24245,7 +25103,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                         txtT = (sgT.type === 'freezer' ? 'فريزر' : (sgT.sbs ? 'ثلاجة S×S' : 'ثلاجة')) + (sgT.inst === 2 ? ' 2' : '');
                         fsT = 14; rotT = vertT;
                       } else {
-                        txtT = 'فاضي ' + Math.round(sgT.w);
+                        txtT = emptyReasonLabel(sgT);
                         fsT = 11; rotT = sgT.w * k >= 66 ? vertT : !vertT;
                       }
                       var digT = (txtT.match(/[0-9]/g) || []).length;
@@ -25061,7 +25919,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 nc.doorsCount = ch.doors;
                 nc.doors = wishDoorLeaves(cab.type, kind, chRes, nc.width, cab.height);
                 nc.doorDirection = wishDoorDirection(kind, chRes);
-                if (nc.separator) nc.separator = {
+                if (nc.separator && ch.w <= 90 && seg && seg.absorbedRemainder && !SEPARATOR_TYPES[cab.type]) delete nc.separator; // a re-tiled chunk needs no middle upright
+                else if (nc.separator) nc.separator = {
                   enabled: cab.separator.enabled,
                   orientation: nc.doorDirection === 'horizontal' ? 'vertical' : 'horizontal'
                 };
@@ -25106,22 +25965,14 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // حيطة شمال, both 80) used to collide — and the export
         // carries no wall or place, so the two were impossible to
         // tell apart. dedupeCabNames renames ONLY the colliding
-        // names, telling them apart first by the base cabinet below
-        // them («علوي رخامة 80» vs «علوي كاونتر 80», «تخزين علوي
-        // رخامة 80» vs «تخزين علوي كاونتر 80»), then by their wall
-        // («… — حيطة تحت»), and only then by an instance number
-        // (« ٢»). A name that is already unique keeps its exact
+        // names, telling them apart by their wall («علوي 80 —
+        // حيطة تحت»): a cabinet name is always clean
+        // type + width + wall, never a concatenated segment name
+        // (R31 fix: «تخزين علوي كاونتر 60» / «علوي رخامة 50» read
+        // as one glued type), and only a cabinet that still
+        // collides after its wall qualifier takes an instance
+        // number. A name that is already unique keeps its exact
         // current form, so every other kitchen exports as before.
-        function isUpperRowName(n) {
-          return n.indexOf('تخزين علوي') === 0 || n.indexOf('علوي') === 0 || n.indexOf('مطبقية') === 0
-            || n.indexOf('أرفف مفتوحة') === 0 || n.indexOf('كوبري فوق') === 0
-            || n.indexOf('ركنة علوية') === 0 || n.indexOf('ركنة عمياء علوية') === 0
-            || n.indexOf('ركنة قطرية علوية') === 0 || n.indexOf('ركنة دوّارة علوية') === 0;
-        }
-        function insertNameQualifier(name, q) {
-          var m = /^(.*) (\d+(?:\.\d+)?)$/.exec(name);
-          return m ? m[1] + ' ' + q + ' ' + m[2] : name + ' — ' + q;
-        }
         // P2-14: cabinet NAMES use Western digits only — the old
         // Mashriq instance number («رخامة 110 — حيطة تحت ٢») mixed
         // two numeral systems inside one name.
@@ -25141,23 +25992,14 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             function cand(i, level) {
               var meta = cabMeta[i] || {};
               var out = cabinets[i].name;
-              // DA-41: the qualifier below carries the base
-              // cabinet's OWN instance mark («حوض 2»), so the rack
-              // over the second sink reads «مطبقية حوض 2 90» — the
-              // same Western-digit instance scheme as its base,
-              // one template for cabinets and their racks alike.
-              var below = String(meta.below || '');
-              if (level >= 1 && isUpperRowName(out) && below && meta.type !== 'corner' && out.indexOf(below) === -1) out = insertNameQualifier(out, below);
-              if (level >= 2 && meta.wall && WNAME[meta.wall]) out += ' — حيطة ' + WNAME[meta.wall];
+              if (level >= 1 && meta.wall && WNAME[meta.wall]) out += ' — حيطة ' + WNAME[meta.wall];
               return out;
             }
             // DA-53: dedupe is PER-PAIR, not group-atomic — each
-            // cabinet takes the LOWEST level whose candidate is
-            // unique for IT: a cabinet whose level-1 candidate
-            // already tells it apart keeps that candidate even
-            // when another pair in the same group needs the wall
-            // qualifier, and only a cabinet that still collides
-            // after its wall qualifier takes an instance number.
+            // cabinet takes the wall-qualified candidate when it
+            // already tells it apart, and only a cabinet that
+            // still collides after its wall qualifier takes an
+            // instance number.
             var c1 = idxs.map(function (i) { return cand(i, 1); });
             var freq1 = {};
             c1.forEach(function (cn) { freq1[cn] = (freq1[cn] || 0) + 1; });
@@ -25222,6 +26064,15 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           var rawCabPush = cabinets.push.bind(cabinets);
           cabinets.push = function (cab) {
             cabMeta.push({ wall: curCabWall, below: curCabBelow, type: curCabType, kind: curCabKind, seg: curCabSeg, spanA: curCabSpanA, manual: curCabWall ? manualListActive(curCabWall) : false });
+            // R31 fix (D-R31-04): a cabinet over a segment that
+            // grew past 90 cm by absorbing an in-run remainder
+            // (the 93 cm segment) carries its middle upright in
+            // the export — the separator the R10 shelf check
+            // recognises — on the base, upper and storage rows
+            // that mirror the segment alike.
+            if (!cab.separator && cab.width > 90 && curCabSeg && curCabSeg.absorbedRemainder
+                && ['lower', 'drawer', 'drawerOverDoor', 'upper', 'storageSingle', 'dishRackWall', 'glassWall'].indexOf(cab.type) >= 0)
+              cab.separator = { enabled: true, orientation: cab.doorDirection === 'horizontal' ? 'vertical' : 'horizontal' };
             return rawCabPush(cab);
           };
           KEYS.forEach(function (key) {
@@ -25246,7 +26097,26 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // edge — its upper survives unless a window covers
             // (nearly) its whole span.
             function cornerUpperOK(sg) { return !!c.uppers && !winFullCover(c, lay, sg.s, sg.s + sg.w); }
-            function topCab(w) { var svK = curCabKind; curCabKind = 'storage'; cabinets.push(storageCab('تخزين علوي ' + Math.round(w), w, topH)); curCabKind = svK; }
+            function topCab(w, row) {
+              // R29: a corner/fill storage cabinet may ride the
+              // NEIGHBOUR wall's storage row — height and depth are
+              // that row's (storageCab reads curStoDep).
+              var svK = curCabKind, svD = curStoDep;
+              curCabKind = 'storage'; if (row) curStoDep = row.depth;
+              cabinets.push(storageCab('تخزين علوي ' + Math.round(w), w, row ? row.rowH : topH));
+              curCabKind = svK; curStoDep = svD;
+            }
+            // R29 (D-R29-01): the corner storage at one end of this
+            // wall, from either adjacent wall's storage — exported
+            // exactly once, by the corner's owner wall.
+            function cornerRowE(end) { return cornerStorageRow(cfgs, key, end, ceilH, H); }
+            function cornerStoCabE(end, make) {
+              var row = cornerRowE(end);
+              if (!row) return;
+              var svD = curStoDep; curStoDep = row.depth;
+              cabinets.push(make(row));
+              curStoDep = svD;
+            }
             function upperCab(sg, w) {
               var svKU = curCabKind; curCabKind = 'upper';
               var ut = upperTypeOf(sg);
@@ -25312,7 +26182,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (flap) cab.doorsCount = cab.doors.length; // DR-30: a >60 leg splits, so the count follows the doors
               return cab;
             }
-            function emitUpperCornerE(uInf) {
+            function emitUpperCornerE(uInf, endE) {
               // DA-03: remember WHICH end's owned corner was emitted,
               // so the fallback after the segment loop can emit a
               // carved corner no segment branch reached.
@@ -25329,20 +26199,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               curCabType = 'corner'; curCabBelow = ''; var svKC = curCabKind; curCabKind = 'corner';
               if (uInf.treat === 'blind') {
                 var bW3 = uInf.size, bF3 = Math.min(60, bW3), bD3 = bW3 - bF3;
-                cabinets.push(exportCab('ركنة عمياء علوية ' + Math.round(bW3), 'blindCornerUpper', bW3, H.upper, c.upperDepth, 1, 1, 0, { faceWidth1: bD3, faceWidth2: bF3 }, bD3));
-                if (hasTopRow) cabinets.push(storageCab('تخزين علوي ' + Math.round(bW3), bW3, topH, [bD3], 'blindCornerUpper', { faceWidth1: bD3, faceWidth2: bF3 }));
+                cabinets.push(exportCab('ركنة عمياء علوية ' + Math.round(bW3), 'blindCornerUpper', bW3, H.upper, c.upperDepth, 1, doorCountFor(Math.max(bD3, 1)), 0, { faceWidth1: bD3, faceWidth2: bF3 }, bD3));
+                cornerStoCabE(endE, function (row) { return storageCab('تخزين علوي ' + Math.round(bW3), bW3, row.rowH, [bD3], 'blindCornerUpper', { faceWidth1: bD3, faceWidth2: bF3 }); }); // R29: either adjacent wall's storage
               } else if (uInf.treat === 'diagonal') {
                 var eL1 = uInf.size, eL2 = uInf.total - uInf.size;
                 var eUF = Math.round(Math.sqrt(Math.pow(Math.max(0, eL1 - c.upperDepth), 2) + Math.pow(Math.max(0, eL2 - c.upperDepth), 2)) * 10) / 10;
                 var eTF = Math.round(Math.sqrt(Math.pow(Math.max(0, eL1 - 60), 2) + Math.pow(Math.max(0, eL2 - 60), 2)));
-                cabinets.push(exportCab('ركنة قطرية علوية ' + Math.round(eL1), 'diagonalCornerUpper', eL1, H.upper, c.upperDepth, 1, 1, 0, { faceWidth1: eL1, faceWidth2: eL2 }, eUF));
-                if (hasTopRow) cabinets.push(storageCab('تخزين علوي ' + Math.round(eL1), eL1, topH, [eTF], 'diagonalCornerUpper', { faceWidth1: eL1, faceWidth2: eL2 }));
+                cabinets.push(exportCab('ركنة قطرية علوية ' + Math.round(eL1), 'diagonalCornerUpper', eL1, H.upper, c.upperDepth, 1, doorCountFor(eUF), 0, { faceWidth1: eL1, faceWidth2: eL2 }, eUF)); // R31: face > 60 splits into leaves <= 60
+                cornerStoCabE(endE, function (row) { return storageCab('تخزين علوي ' + Math.round(eL1), eL1, row.rowH, [eTF], 'diagonalCornerUpper', { faceWidth1: eL1, faceWidth2: eL2 }); }); // R29: either adjacent wall's storage
               } else if (uInf.treat === 'rukna') {
                 // Rukna upper: same frontage and same two doors as
                 // its base — one door per leg, each door its leg.
                 var rT3 = uInf.total, rL31 = uInf.size, rL32 = uInf.total - uInf.size + 60;
                 cabinets.push(ruknaCabE('ركنة علوية ' + Math.round(rL31), 'ruknaCornerUpper', rT3, H.upper, c.upperDepth, rL31, rL32));
-                if (hasTopRow) cabinets.push(ruknaCabE('تخزين علوي ' + Math.round(rL31), 'ruknaCornerUpper', rT3, topH, curStoDep, rL31, rL32, true));
+                cornerStoCabE(endE, function (row) { return ruknaCabE('تخزين علوي ' + Math.round(rL31), 'ruknaCornerUpper', rT3, row.rowH, row.depth, rL31, rL32, true); }); // R29: either adjacent wall's storage
               } else if (uInf.treat === 'openshelf') {
                 // P1-3 (Batch F): «رف مفتوح» — the corner's upper
                 // AND the corner's top storage are replaced together
@@ -25357,7 +26227,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 cabinets.push(exportCab('رف مفتوح ' + Math.round(uInf.size), 'openShelfUpper', uInf.size, ceilH - (H.base + H.gap), 28, 2, 0, 0));
               } else {
                 cabinets.push(exportCab('ركنة دوّارة علوية ' + Math.round(uInf.total), 'carouselCornerUpper', uInf.total, H.upper, c.upperDepth, 1, 2, 0));
-                if (hasTopRow) cabinets.push(storageCab('تخزين علوي ' + Math.round(uInf.total), uInf.total, topH, [uInf.total / 2, uInf.total / 2], 'carouselCornerUpper', { faceWidth1: uInf.total / 2, faceWidth2: uInf.total / 2 }));
+                cornerStoCabE(endE, function (row) { return storageCab('تخزين علوي ' + Math.round(uInf.total), uInf.total, row.rowH, [uInf.total / 2, uInf.total / 2], 'carouselCornerUpper', { faceWidth1: uInf.total / 2, faceWidth2: uInf.total / 2 }); }); // R29: either adjacent wall's storage
               }
               curCabType = svMetaT; curCabBelow = svMetaB; curCabKind = svKC; // DR-24: restore the triggering segment's metadata
             }
@@ -25367,17 +26237,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // neighbour owns the upper corner — a plain upper over
             // only the span beyond the corner square.
             function emitUpperOverCornerE(uInf, sg) {
-              if (uInf) { emitUpperCornerE(uInf); return; }
+              if (uInf) { emitUpperCornerE(uInf, sg.s < 1 ? 'low' : 'high'); return; }
+              var cRowOE = cornerRowE(sg.s < 1 ? 'low' : 'high'); // R29: storage over the corner span follows both walls
               if (upTreatOf(c) === 'none') {
                 curCabSpanA = sg.s;
                 curCabKind = 'upper'; cabinets.push(exportCab('علوي ' + Math.round(sg.w), 'upper', sg.w, H.upper, c.upperDepth, 1, doorCountFor(sg.w), 0)); curCabKind = '';
-                if (hasTopRow) topCab(sg.w);
+                if (cRowOE) topCab(sg.w, cRowOE);
               } else {
                 var remE = sg.w - 60;
                 if (remE > 0.5) {
                   curCabSpanA = sg.s < 1 ? sg.s + 60 : sg.s;
                   curCabKind = 'upper'; cabinets.push(exportCab('علوي ' + Math.round(remE), 'upper', remE, H.upper, c.upperDepth, 1, doorCountFor(remE), 0)); curCabKind = '';
-                  if (hasTopRow) topCab(remE);
+                  if (cRowOE) topCab(remE, cRowOE);
                 }
               }
             }
@@ -25443,20 +26314,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   var dL1 = sg.w, dL2 = (sg.calcW || sg.w * 2) - sg.w;
                   var dFace = Math.round(Math.sqrt(Math.pow(Math.max(0, dL1 - 60), 2) + Math.pow(Math.max(0, dL2 - 60), 2)) * 2) / 2;
                   var dUFace = Math.round(Math.sqrt(Math.pow(Math.max(0, dL1 - c.upperDepth), 2) + Math.pow(Math.max(0, dL2 - c.upperDepth), 2)) * 10) / 10;
-                  cabinets.push(exportCab('ركنة قطرية ' + Math.round(dL1), 'diagonalCornerBase', dL1, H.base, 60, 1, 1, 0, { faceWidth1: dL1, faceWidth2: dL2 }, dFace));
+                  cabinets.push(exportCab('ركنة قطرية ' + Math.round(dL1), 'diagonalCornerBase', dL1, H.base, 60, 1, doorCountFor(dFace), 0, { faceWidth1: dL1, faceWidth2: dL2 }, dFace));
                   if (!upDiffCE) {
-                    if (cornerUpperOK(sg)) cabinets.push(exportCab('ركنة قطرية علوية ' + Math.round(dL1), 'diagonalCornerUpper', dL1, H.upper, c.upperDepth, 1, 1, 0, { faceWidth1: dL1, faceWidth2: dL2 }, dUFace));
-                    if (hasTopRow && cornerUpperOK(sg)) cabinets.push(storageCab('تخزين علوي ' + Math.round(dL1), dL1, topH, [dFace], 'diagonalCornerUpper', { faceWidth1: dL1, faceWidth2: dL2 }));
+                    if (cornerUpperOK(sg)) cabinets.push(exportCab('ركنة قطرية علوية ' + Math.round(dL1), 'diagonalCornerUpper', dL1, H.upper, c.upperDepth, 1, doorCountFor(dUFace), 0, { faceWidth1: dL1, faceWidth2: dL2 }, dUFace)); // R31: 86.3 face = two 43.2 leaves under max-2
+                    if (cornerUpperOK(sg)) cornerStoCabE(sg.s < 1 ? 'low' : 'high', function (row) { return storageCab('تخزين علوي ' + Math.round(dL1), dL1, row.rowH, [dFace], 'diagonalCornerUpper', { faceWidth1: dL1, faceWidth2: dL2 }); }); // R29: either adjacent wall's storage, exactly once
                   } else if (cornerUpperOK(sg)) emitUpperOverCornerE(uInfCE, sg);
                 } else if (treat === 'carousel') {
                   // G-R3-8: the carousel exports its REAL counted width
                   // (120 conventional); its two legs are half of it
                   // each, and the door face is one leg wide.
                   var cTot = sg.calcW || 120, cLeg = cTot / 2;
-                  cabinets.push(exportCab('ركنة دوّارة ' + Math.round(cTot), 'carouselCorner', cTot, H.base, 60, 0, 1, 0, { faceWidth1: cLeg, faceWidth2: cLeg }, cLeg));
+                  cabinets.push(exportCab('ركنة دوّارة ' + Math.round(cTot), 'carouselCorner', cTot, H.base, 60, 0, doorCountFor(cLeg), 0, { faceWidth1: cLeg, faceWidth2: cLeg }, cLeg));
                   if (!upDiffCE) {
                     if (cornerUpperOK(sg)) cabinets.push(exportCab('ركنة دوّارة علوية ' + Math.round(cTot), 'carouselCornerUpper', cTot, H.upper, c.upperDepth, 1, 2, 0));
-                    if (hasTopRow && cornerUpperOK(sg)) cabinets.push(storageCab('تخزين علوي ' + Math.round(cTot), cTot, topH, [cLeg, cLeg], 'carouselCornerUpper', { faceWidth1: cLeg, faceWidth2: cLeg }));
+                    if (cornerUpperOK(sg)) cornerStoCabE(sg.s < 1 ? 'low' : 'high', function (row) { return storageCab('تخزين علوي ' + Math.round(cTot), cTot, row.rowH, [cLeg, cLeg], 'carouselCornerUpper', { faceWidth1: cLeg, faceWidth2: cLeg }); }); // R29: either adjacent wall's storage, exactly once
                   } else if (cornerUpperOK(sg)) emitUpperOverCornerE(uInfCE, sg);
                 } else if (treat === 'rukna') {
                   // R8h: the base rukna exports as ONE L-shaped
@@ -25475,7 +26346,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   cabinets.push(ruknaCabE('ركنة ' + Math.round(rTot), 'ruknaCorner', rTot, H.base, 60, rLeg1, rLeg2));
                   if (!upDiffCE) {
                     if (cornerUpperOK(sg)) cabinets.push(ruknaCabE('ركنة علوية ' + Math.round(rLeg1), 'ruknaCornerUpper', rTot, H.upper, c.upperDepth, rLeg1, rLeg2));
-                    if (hasTopRow && cornerUpperOK(sg)) cabinets.push(ruknaCabE('تخزين علوي ' + Math.round(rLeg1), 'ruknaCornerUpper', rTot, topH, curStoDep, rLeg1, rLeg2, true));
+                    if (cornerUpperOK(sg)) cornerStoCabE(sg.s < 1 ? 'low' : 'high', function (row) { return ruknaCabE('تخزين علوي ' + Math.round(rLeg1), 'ruknaCornerUpper', rTot, row.rowH, row.depth, rLeg1, rLeg2, true); }); // R29: either adjacent wall's storage, exactly once
                   } else if (cornerUpperOK(sg)) emitUpperOverCornerE(uInfCE, sg);
                 } else {
                   // Blind corner: ONE cabinet of its REAL chosen width
@@ -25485,10 +26356,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // only the opening face beyond it, not the cabinet's
                   // full width.
                   var bW = sg.w, bFix = Math.min(60, bW), bDoor = bW - bFix;
-                  cabinets.push(exportCab('ركنة عمياء ' + Math.round(bW), 'blindCornerBase', bW, H.base, 60, 1, 1, 0, { faceWidth1: bDoor, faceWidth2: bFix }, bDoor));
+                  cabinets.push(exportCab('ركنة عمياء ' + Math.round(bW), 'blindCornerBase', bW, H.base, 60, 1, doorCountFor(Math.max(bDoor, 1)), 0, { faceWidth1: bDoor, faceWidth2: bFix }, bDoor));
                   if (!upDiffCE) {
-                    if (cornerUpperOK(sg)) cabinets.push(exportCab('ركنة عمياء علوية ' + Math.round(bW), 'blindCornerUpper', bW, H.upper, c.upperDepth, 1, 1, 0, { faceWidth1: bDoor, faceWidth2: bFix }, bDoor));
-                    if (hasTopRow && cornerUpperOK(sg)) cabinets.push(storageCab('تخزين علوي ' + Math.round(bW), bW, topH, [bDoor], 'blindCornerUpper', { faceWidth1: bDoor, faceWidth2: bFix }));
+                    if (cornerUpperOK(sg)) cabinets.push(exportCab('ركنة عمياء علوية ' + Math.round(bW), 'blindCornerUpper', bW, H.upper, c.upperDepth, 1, doorCountFor(Math.max(bDoor, 1)), 0, { faceWidth1: bDoor, faceWidth2: bFix }, bDoor));
+                    if (cornerUpperOK(sg)) cornerStoCabE(sg.s < 1 ? 'low' : 'high', function (row) { return storageCab('تخزين علوي ' + Math.round(bW), bW, row.rowH, [bDoor], 'blindCornerUpper', { faceWidth1: bDoor, faceWidth2: bFix }); }); // R29: either adjacent wall's storage, exactly once
                   } else if (cornerUpperOK(sg)) emitUpperOverCornerE(uInfCE, sg);
                 }
                 return;
@@ -25577,13 +26448,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   var spE = stoveUpperSpan(lay.segs, sg, function (nb) { return !overWin(nb); });
                   winCarveSpans(c, lay, spE.a, spE.b).forEach(function (sp) {
                     var cvS = carveSpanE(sg, sp[0], sp[1]);
-                    if (cvS.lo > 0 && sIdx === carveLoIdxE) emitUpperCornerE(uInfLoE);
+                    if (cvS.lo > 0 && sIdx === carveLoIdxE) emitUpperCornerE(uInfLoE, 'low');
                     if (cvS.plain > 0.5) {
                       curCabSpanA = sp[0] + cvS.lo;
                       curCabKind = 'upper'; cabinets.push(exportCab('علوي ' + Math.round(cvS.plain), 'upper', cvS.plain, H.upper, c.upperDepth, 1, doorCountFor(cvS.plain), 0)); curCabKind = '';
                       if (hasTopRow) topCab(cvS.plain);
                     }
-                    if (cvS.hi > 0 && sIdx === carveHiIdxE) emitUpperCornerE(uInfHiE);
+                    if (cvS.hi > 0 && sIdx === carveHiIdxE) emitUpperCornerE(uInfHiE, 'high');
                   });
                 }
                 return;
@@ -25636,13 +26507,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                   // exported once, at the segment the scan picked.
                   winCarveSpans(c, lay, chunkS, chunkS + w).forEach(function (sp) {
                     var cvC = carveSpanE(sg, sp[0], sp[1]);
-                    if (ci === 0 && cvC.lo > 0 && sIdx === carveLoIdxE) emitUpperCornerE(uInfLoE);
+                    if (ci === 0 && cvC.lo > 0 && sIdx === carveLoIdxE) emitUpperCornerE(uInfLoE, 'low');
                     if (cvC.plain > 0.5) {
                       curCabSpanA = sp[0] + cvC.lo;
                       upperCab(sg, cvC.plain);
                       if (hasTopRow) topCab(cvC.plain);
                     }
-                    if (ci === chunks.length - 1 && cvC.hi > 0 && sIdx === carveHiIdxE) emitUpperCornerE(uInfHiE);
+                    if (ci === chunks.length - 1 && cvC.hi > 0 && sIdx === carveHiIdxE) emitUpperCornerE(uInfHiE, 'high');
                   });
                 }
                 chunkS += w;
@@ -25657,8 +26528,20 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // sees was missing from the export entirely. Emit any
             // carved corner the loop did not reach, with its real
             // type and width, exactly as drawn.
-            if (carveLoE > 0 && !emittedLoE) { curCabBelow = ''; emitUpperCornerE(uInfLoE); }
-            if (carveHiE > 0 && !emittedHiE) { curCabBelow = ''; emitUpperCornerE(uInfHiE); }
+            if (carveLoE > 0 && !emittedLoE) { curCabBelow = ''; emitUpperCornerE(uInfLoE, 'low'); }
+            if (carveHiE > 0 && !emittedHiE) { curCabBelow = ''; emitUpperCornerE(uInfHiE, 'high'); }
+            // R29 (D-R29-04): the wall completes — a plain upper
+            // (and its storage row, per wallFillSpans) over every
+            // empty base stretch, exported exactly as listed and
+            // drawn, so the bridge and the corner storage meet
+            // with no empty gap between them.
+            wallFillSpans(cfgs, layouts, key, ceilH, H).forEach(function (fs) {
+              curCabBelow = ''; curCabType = 'empty'; curCabSeg = fs.seg; curCabSpanA = fs.a;
+              curCabKind = 'upper';
+              cabinets.push(exportCab('علوي ' + Math.round(fs.b - fs.a), 'upper', fs.b - fs.a, H.upper, c.upperDepth, 1, doorCountFor(fs.b - fs.a), 0));
+              curCabKind = '';
+              if (fs.row) topCab(fs.b - fs.a, fs.row);
+            });
           });
           curCabWall = null; curCabBelow = ''; curCabType = ''; curCabSeg = null; curCabSpanA = null; curCabKind = 'base';
           var isl = lastIsl;
@@ -27528,7 +28411,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             applyPreset(PRESETS[parseInt(btn.getAttribute('data-i'), 10)]);
             // C1: the plan sits directly under the start card now, so a
             // picked preset is shown drawn right away at any width.
-            var pc = document.querySelector('.plan-card');
+            var pc = document.querySelector('#viewDetails .plan-card');
             if (pc) pc.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         });
@@ -27561,7 +28444,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           $('viewIsoBtn').classList.toggle('active', !plan);
           $('viewPlanBtn').setAttribute('aria-pressed', plan ? 'true' : 'false');
           $('viewIsoBtn').setAttribute('aria-pressed', !plan ? 'true' : 'false');
-          $('planTitle').textContent = plan ? 'المخطط من فوق' : 'المطبخ 3D — منظران أيزومتريك';
+          $('planTitle').textContent = 'نتيجة التصميم';
         }
         $('viewPlanBtn').addEventListener('click', function () { viewMode = 'plan'; applyView(); });
         $('viewIsoBtn').addEventListener('click', function () { viewMode = 'iso'; applyView(); });
@@ -29337,6 +30220,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var show = appEntered && past;
             dockBar.hidden = !show;
             document.body.classList.toggle('dock-on', show);
+            if (show && dockBar.offsetHeight) document.documentElement.style.setProperty('--mk-dock-h', dockBar.offsetHeight + 'px');
           };
           window.addEventListener('scroll', syncDock, { passive: true });
           window.addEventListener('resize', syncDock);
@@ -29348,7 +30232,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // the «مخطط» toggle button, then the jump up.
             viewMode = 'plan';
             applyView();
-            var pc = document.querySelector('.plan-card');
+            var pc = document.querySelector('#viewDetails .plan-card');
             if (!pc) return;
             var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             pc.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -29362,7 +30246,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           if ($('dockIsoBtn')) $('dockIsoBtn').addEventListener('click', function () {
             viewMode = 'iso';
             applyView();
-            var pc2 = document.querySelector('.plan-card');
+            var pc2 = document.querySelector('#viewDetails .plan-card');
             if (!pc2) return;
             var reduce2 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             pc2.scrollIntoView({ behavior: reduce2 ? 'auto' : 'smooth', block: 'start' });
@@ -29874,7 +30758,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               }
               if (cfg.wishSeg && cfg.wishSeg.w > 0) {
                 var wishAr = { counter: 'رخامة', drawers: 'أدراج', doors: 'وحدة ضلف',
-                  empty: 'فراغ فاضي', openShelf: 'أرفف مفتوحة', pullOut: 'سحّاب توابل' }[cfg.wishSeg.type] || 'وحدة';
+                  empty: 'فراغ مطلوب', openShelf: 'أرفف مفتوحة', pullOut: 'سحّاب توابل' }[cfg.wishSeg.type] || 'وحدة';
                 fixed.push({ name: 'مقطع مطلوب بعرض ثابت (' + wishAr + ')',
                   w: Math.round(cfg.wishSeg.w), pos: cfg.wishSeg.pd || 0 });
               }
@@ -32769,7 +33653,16 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
 
         // ---- Wiring + test hook ----
         var hybBtn = $('autoDesignBtn');
-        if (hybBtn) hybBtn.addEventListener('click', function () { hybRunAutoDesign({}).catch(function () {}); });
+        if (hybBtn) hybBtn.addEventListener('click', function () {
+          hybRunAutoDesign({}).then(function () {
+            var planBtn = document.getElementById('viewPlanBtn');
+            if (planBtn) planBtn.click();
+            var area = document.getElementById('mkResultArea');
+            if (area) requestAnimationFrame(function () {
+              area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          }).catch(function () {});
+        });
         var hybKeyInp = hybEl('apiKey');
         if (hybKeyInp) hybKeyInp.addEventListener('change', function () {
           var v = hybKeyInp.value.trim();
@@ -32991,7 +33884,17 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           }
           renderWishSummary(lastCfgs, lastLayouts, lastW, lastDp);
           res.hidden = false;
-          res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          /* R32: the result lives in ONE place — the details result
+             area (plan + both 3D iso views behind one toggle). Land
+             the user there first; mkResult stays populated behind
+             the planner tab. */
+          mkShowView(true);
+          var planBtn = document.getElementById('viewPlanBtn');
+          if (planBtn) planBtn.click();
+          var area = document.getElementById('mkResultArea');
+          if (area) requestAnimationFrame(function () {
+            area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
         }
         function mkRunFromPlanner() {
           var keyInp = document.getElementById('mkKey');
@@ -33035,7 +33938,13 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           if (val) { hybKeySet(val); mkKeyInp.value = ''; mkKeyRefresh(); mkDesignStatus('اتحفظ المفتاح.'); }
         });
         var mkToDet = document.getElementById('mkToDetailsBtn');
-        if (mkToDet) mkToDet.addEventListener('click', function () { mkShowView(true); });
+        if (mkToDet) mkToDet.addEventListener('click', function () {
+            mkShowView(true);
+            var area = document.getElementById('mkResultArea');
+            if (area) requestAnimationFrame(function () {
+              area.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+          });
         var mkBack = document.getElementById('mkBackBtn');
         if (mkBack) mkBack.addEventListener('click', function () { mkShowView(false); });
         document.getElementById('mkEnterDetailsBtn').addEventListener('click', function(){ mkShowView(true); });
@@ -33248,5 +34157,215 @@ ensureBar();
 sync();
 })();
 </script>
-  </body>
+<script>
+/* R30 fix: keep --mk-preset-tools-h at the sticky preset search/
+   filter bar's real height so the presets' scroll-margin-top
+   (preset-tools + tab bar) always clears it, however the filter
+   chips wrap. The bar starts hidden inside the presets panel, so
+   only a non-zero height is ever recorded — the CSS default holds
+   until the panel first opens — and a ResizeObserver re-measures
+   on open, on wrap changes and when the count/empty lines toggle. */
+(function(){
+"use strict";
+var tools=document.querySelector('.preset-tools');
+if(!tools) return;
+function sync(){
+  var h=tools.offsetHeight;
+  if(h) document.documentElement.style.setProperty('--mk-preset-tools-h',h+'px');
+}
+if(window.ResizeObserver) new ResizeObserver(sync).observe(tools);
+window.addEventListener('resize',sync);
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(sync);
+sync();
+})();
+</script>
+  
+<style id="r32Style">
+/* R32 UI/UX: every instruction/explanation folded behind a small ⓘ.
+   Visible screen = drawing / controls / one short label per section.
+   Nothing is deleted — the full text opens on tap. */
+.r32-info-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:40px;height:40px;min-width:40px;min-height:40px;padding:0;
+  margin-inline-start:8px;vertical-align:middle;
+  border-radius:50%;border:1.5px solid var(--sage-dark,#5f6f4f);
+  background:var(--sage-soft,#e4e9d8);color:var(--sage-dark,#5f6f4f);
+  font:inherit;font-size:1.05rem;font-weight:700;line-height:1;cursor:pointer;
+}
+.r32-info-btn:hover{background:var(--sage,#7d8b6a);color:#fff}
+.r32-info-btn:focus-visible{outline:2px solid var(--sage-dark,#5f6f4f);outline-offset:2px}
+.r32-info-btn[aria-expanded="true"]{background:var(--sage,#7d8b6a);color:#fff}
+.r32-panel{
+  border:1px solid var(--line,#d9cfb6);border-radius:8px;
+  background:var(--surface-2,#efe7d3);padding:10px 12px;margin:6px 0 12px;
+}
+.r32-panel[hidden]{display:none!important}
+/* the duplicate in-header details button: the tabs already do this */
+#mkEnterDetailsBtn{display:none!important}
+/* first screen: compact header so tabs + drawing + next read at once */
+#mkhtt header.top{margin-bottom:8px}
+#mkhtt header.top h1{margin:0}
+#mkhtt .steps{margin-top:6px}
+/* one obvious result toggle: المخطط / الشكل ثلاثي الأبعاد */
+#mkResultArea{scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,88px) + 10px)}
+#mkResultArea .plan-view-toggle{gap:0;border:2px solid var(--sage-dark,#5f6f4f);border-radius:12px;overflow:hidden}
+#mkResultArea .plan-view-toggle .vt-btn{
+  min-height:60px;font-size:1.2rem;font-weight:800;border:0;border-radius:0;
+}
+#mkResultArea .plan-view-toggle .vt-btn.active{background:var(--sage-dark,#5f6f4f);color:#fff}
+</style>
+<script>
+/* R32: fold ALL instruction/explanation text behind ⓘ tap targets.
+   - Static explanations (planner stages, details, result, checks)
+     get a small ⓘ beside their section heading/label; the text
+     itself becomes the hidden panel. Nothing is deleted.
+   - Existing .info-line blocks: the visible one-liner moves INTO
+     its .info-more panel, leaving heading + ⓘ only.
+   - Conditional advisories/status/results are NOT folded: adv-note
+     with an id (JS shows them only when relevant), warnings, check
+     findings, wish summary, move banners, counts.
+   - Drawing first: the planner layout (plan + components) moves
+     above the wall-size card so the landing reads tabs, drawing,
+     one next button.
+   No geometry/wish/export/prompt code is touched. */
+(function(){
+"use strict";
+var FOLD_SEL=[
+  '#viewPlanner .sub',
+  '#viewPlanner .hint',
+  '#viewPlanner .ehint',
+  '#viewPlanner .eh',
+  '#viewPlanner .chint',
+  '#viewPlanner .aiq-note',
+  '#viewPlanner .aiq-prompt-hint',
+  '#viewPlanner .dict-privacy',
+  '#viewPlanner .foot',
+  '#viewPlanner .tip',
+  '#p-wallHeight',
+  '#p-wallThick',
+  '#viewDetails .hint:not(.info-line)',
+  '#viewDetails .hint2:not(.info-line)',
+  '#viewDetails .note:not([id])',
+  '#viewDetails .adv-note:not([id]):not(.info-txt)',
+  '#viewDetails .start-bar-note',
+  '#viewDetails .iso-cap',
+  '#pageFooter'
+].join(',');
+var seq=0;
+function inFoldedZone(el){
+  return !!(el.closest && el.closest('.info-more,details,.r32-panel'));
+}
+function anchorFor(el){
+  var node=el;
+  for(var depth=0;depth<4&&node;depth++){
+    var sib=node.previousElementSibling;
+    while(sib){
+      if(sib.matches&&sib.matches('h1,h2,h3,.group-title,label'))return sib;
+      var inner=(sib.matches&&sib.matches('header,.walls-head,.plan-bar')&&sib.querySelector)
+        ?sib.querySelector('h1,h2,h3'):null;
+      if(inner)return inner;
+      sib=sib.previousElementSibling;
+    }
+    node=node.parentElement;
+    if(node&&(node.id==='viewPlanner'||node.id==='viewDetails'))break;
+  }
+  return null;
+}
+function foldOne(el){
+  if(!el||el.dataset.r32Folded)return;
+  if(inFoldedZone(el))return;
+  if(!el.textContent||!el.textContent.trim())return;
+  el.dataset.r32Folded='1';
+  el.classList.add('r32-panel');
+  el.hidden=true;
+  var anchor=anchorFor(el);
+  var btn=anchor?anchor._r32Btn:null;
+  if(!btn){
+    btn=document.createElement('button');
+    btn.type='button';
+    btn.className='r32-info-btn';
+    btn.textContent='ⓘ';
+    btn.setAttribute('aria-expanded','false');
+    btn.setAttribute('aria-label','إظهار الشرح');
+    btn._r32Panels=[];
+    btn.addEventListener('click',function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      var open=btn.getAttribute('aria-expanded')!=='true';
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      btn.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');
+      btn._r32Panels.forEach(function(p){p.hidden=!open;});
+    });
+    if(anchor&&anchor.tagName==='LABEL'){
+      /* beside the label, not inside it: keeps the field's
+         accessible name clean and label taps untouched */
+      anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+    }else if(anchor)anchor.appendChild(btn);
+    else el.parentNode.insertBefore(btn,el);
+    if(anchor)anchor._r32Btn=btn;
+  }
+  btn._r32Panels.push(el);
+}
+function foldAll(root){
+  (root||document).querySelectorAll(FOLD_SEL).forEach(foldOne);
+}
+/* Existing info-lines: visible one-liner joins the hidden panel;
+   the ⓘ moves up beside the section heading when there is one. */
+function foldInfoLines(){
+  document.querySelectorAll('.info-line').forEach(function(line){
+    if(line.dataset.r32Done)return;
+    line.dataset.r32Done='1';
+    var btn=line.querySelector('.info-btn');
+    var txt=line.querySelector('.info-txt');
+    var panel=btn?document.getElementById(btn.getAttribute('data-toggle-target')):null;
+    if(txt&&panel){
+      var p=document.createElement('p');
+      p.className='note';
+      p.textContent=txt.textContent;
+      panel.insertBefore(p,panel.firstChild);
+      txt.remove();
+    }
+    if(!btn)return;
+    var anchor=null,node=line;
+    for(var d=0;d<3&&node&&!anchor;d++){
+      var sib=node.previousElementSibling,steps=0;
+      while(sib&&steps<5){
+        if(sib.matches&&sib.matches('h1,h2,h3,.group-title')){anchor=sib;break;}
+        sib=sib.previousElementSibling;steps++;
+      }
+      node=node.parentElement;
+    }
+    if(anchor){
+      anchor.appendChild(btn);
+      line.remove();
+    }else if(line.parentElement&&line.parentElement.classList.contains('field')){
+      /* corner-size line inside a field: keep the ⓘ inline there */
+      line.style.display='inline-flex';
+    }
+  });
+}
+/* Drawing first on the planner landing. */
+function drawingFirst(){
+  var wrap=document.querySelector('#mkhtt .wrap');
+  var walls=wrap&&wrap.querySelector(':scope > section.walls');
+  var layout=wrap&&wrap.querySelector(':scope > .layout');
+  if(wrap&&walls&&layout)wrap.insertBefore(layout,walls);
+}
+function run(){drawingFirst();foldInfoLines();foldAll(document);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);
+else run();
+/* Fold explanations generated later (item fields etc.) too. */
+if(window.MutationObserver){
+  var pending=false;
+  var obs=new MutationObserver(function(muts){
+    if(pending)return;
+    var hit=muts.some(function(m){return m.addedNodes&&m.addedNodes.length;});
+    if(!hit)return;
+    pending=true;
+    requestAnimationFrame(function(){pending=false;foldInfoLines();foldAll(document);});
+  });
+  obs.observe(document.body,{childList:true,subtree:true});
+}
+})();
+</script>
+</body>
 </html>
