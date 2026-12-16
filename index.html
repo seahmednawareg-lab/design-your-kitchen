@@ -1257,7 +1257,7 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
     <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner">المخطط — ارسم وكلم الـ AI</button>
     <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1">التفاصيل والتعديل</button>
   </div>
-  <span class="mk-ver">نسخة R32</span>
+  <span class="mk-ver">نسخة R33</span>
 </nav>
 <div id="viewPlanner">
 <div id="mkhtt">
@@ -1282,29 +1282,29 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
   <section class="card walls" aria-labelledby="walls-h">
     <div class="walls-head">
       <div>
-        <h2 id="walls-h">أولاً: مقاسات الحوائط الأربع</h2>
+        <h2 id="walls-h">مقاسات الحوائط الأربع</h2>
         <p class="hint">اكتب الرقم بأي وحدة وهنفهمك: <b>3.4</b> يعني ٣٫٤ متر، و<b>340</b> يعني ٣٤٠ سم. لو حيطة أطول من اللي قصادها، الشكل هيبان فيه الشطرة الحقيقية بتاعة الأوضة. والمقاسات دي بتتقاس <b>من جوّه الحيطة</b> — من وش الحيطة لوش الحيطة اللي قصادها، يعني المسافة الصافية اللي جوّه الأوضة فعلًا، مش من برّه.</p>
       </div>
       <span class="area-badge" id="areaBadge">المساحة: —</span>
     </div>
     <div class="wall-grid">
       <div class="wall-field">
-        <label for="w-top">الحيطة اللي فوق <span class="dir">(شمال المخطط)</span></label>
+        <label for="w-top">حيطة A — فوق</label>
         <input id="w-top" data-wall="top" inputmode="decimal" value="3.4" aria-describedby="p-top" />
         <span class="parsed" id="p-top"></span>
       </div>
       <div class="wall-field">
-        <label for="w-bottom">الحيطة اللي تحت <span class="dir">(جنب المخطط)</span></label>
+        <label for="w-bottom">حيطة C — تحت</label>
         <input id="w-bottom" data-wall="bottom" inputmode="decimal" value="3.4" aria-describedby="p-bottom" />
         <span class="parsed" id="p-bottom"></span>
       </div>
       <div class="wall-field">
-        <label for="w-right">الحيطة اليمين</label>
+        <label for="w-right">حيطة B — يمين</label>
         <input id="w-right" data-wall="right" inputmode="decimal" value="300" aria-describedby="p-right" />
         <span class="parsed" id="p-right"></span>
       </div>
       <div class="wall-field">
-        <label for="w-left">الحيطة الشمال</label>
+        <label for="w-left">حيطة D — شمال</label>
         <input id="w-left" data-wall="left" inputmode="decimal" value="300" aria-describedby="p-left" />
         <span class="parsed" id="p-left"></span>
       </div>
@@ -1363,10 +1363,10 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
           <div class="ed-field" id="fWall">
             <label for="inWall">على حيطة</label>
             <select id="inWall">
-              <option value="top">اللي فوق</option>
-              <option value="bottom">اللي تحت</option>
-              <option value="right">اليمين</option>
-              <option value="left">الشمال</option>
+              <option value="top">حيطة A — فوق</option>
+              <option value="bottom">حيطة C — تحت</option>
+              <option value="right">حيطة B — يمين</option>
+              <option value="left">حيطة D — شمال</option>
             </select>
           </div>
           <div class="ed-field" id="fOffset">
@@ -1413,7 +1413,7 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
 
     <!-- ======= المكونات ======= -->
     <aside class="card side" aria-labelledby="comp-h">
-      <h2 id="comp-h">ثانياً: حط الباقي على المخطط</h2>
+      <h2 id="comp-h">حط الباقي على المخطط</h2>
       <p class="hint">كل حاجة بمقاسها الأساسي الجاهز. علّم على اللي عندك وهينزل على المخطط على طول — وبعدين شدّه لمكانه وظبّط مقاسه بإيدك. وعايز نسخة تانية من أي حاجة — سباكة تانية، تلاجة تانية…؟ دوس <b>+</b> اللي جنبها، كرر على قد ما تحتاج.</p>
       <div id="compList"></div>
       <div class="tip">
@@ -1491,18 +1491,18 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
       <h3>السؤال الثاني: أنهي حوائط عليها مطبخ؟ وأنهي حوائط عليها علب تخزين علوية؟</h3>
       <p class="aiq-sub">الحوائط اللي عليها المطبخ (بحروف المخطط):</p>
       <div class="aiq-checks" role="group" aria-label="الحوائط اللي عليها المطبخ">
-        <label class="chk"><input type="checkbox" data-aiq-k="A" /> <span><span class="wl">A</span> — اللي فوق</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-k="B" /> <span><span class="wl">B</span> — اليمين</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-k="C" /> <span><span class="wl">C</span> — اللي تحت</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-k="D" /> <span><span class="wl">D</span> — الشمال</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="A" /> <span>حيطة <span class="wl">A</span> — فوق</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="B" /> <span>حيطة <span class="wl">B</span> — يمين</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="C" /> <span>حيطة <span class="wl">C</span> — تحت</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-k="D" /> <span>حيطة <span class="wl">D</span> — شمال</span></label>
         <label class="chk chk-all"><input type="checkbox" id="kitchenAllChk" /> الكل</label>
       </div>
       <p class="aiq-sub">علب التخزين العلوية — علّم على الحوائط اللي عليها علب علوية:</p>
       <div class="aiq-checks" role="group" aria-label="الحوائط اللي عليها علب تخزين علوية">
-        <label class="chk"><input type="checkbox" data-aiq-u="A" /> <span><span class="wl">A</span> — اللي فوق</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-u="B" /> <span><span class="wl">B</span> — اليمين</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-u="C" /> <span><span class="wl">C</span> — اللي تحت</span></label>
-        <label class="chk"><input type="checkbox" data-aiq-u="D" /> <span><span class="wl">D</span> — الشمال</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="A" /> <span>حيطة <span class="wl">A</span> — فوق</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="B" /> <span>حيطة <span class="wl">B</span> — يمين</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="C" /> <span>حيطة <span class="wl">C</span> — تحت</span></label>
+        <label class="chk"><input type="checkbox" data-aiq-u="D" /> <span>حيطة <span class="wl">D</span> — شمال</span></label>
         <label class="chk chk-all"><input type="checkbox" id="upperAllChk" /> الكل</label>
       </div>
     </div>
@@ -2061,7 +2061,7 @@ function drawPlan(){
   function drawDim(wall, a, b, nx, ny){
     var mx=(a.x+b.x)/2 + nx*30, my=(a.y+b.y)/2 + ny*30;
     var vert = (wall==='left'||wall==='right');
-    var t = txt(svg, mx, my+4, fmt(state.walls[wall]) + ' سم',
+    var t = txt(svg, mx, my+4, wallLabel(wall) + ' · ' + fmt(state.walls[wall]) + ' سم',
       {'text-anchor':'middle','font-size':13,'font-weight':'bold', fill:ink});
     if (vert) t.setAttribute('transform', 'rotate(-90 '+mx+' '+my+')');
   }
@@ -2125,7 +2125,8 @@ function drawPlan(){
         el('circle', {cx:3.6, cy:0, r:3.1, fill:'#c0452f'}, pg);
       }
       txt(pg, 0, s * 22 + (s>0?4:-2), dispName(it),
-        {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: cc.id==='gas' ? amber : teal});
+        {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: cc.id==='gas' ? amber : teal,
+         'pointer-events':'none'});
       return;
     }
     it.offset = clamp(it.offset, 0, Math.max(0, geo.len - it.w));
@@ -2155,7 +2156,8 @@ function drawPlan(){
     if (sel) el('rect', {x:-3, y:-9, width:ow+6, height:18, fill:'none', stroke:amber,'stroke-width':2,'stroke-dasharray':'5 3', rx:3}, grp);
     var lx = ow/2, ly = s * 20;
     txt(grp, lx, ly + (s>0?4:-2), dispName(it) + ' ' + fmt(ow),
-      {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: sel?amber:ink});
+      {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: sel?amber:ink,
+       'pointer-events':'none'});
   });
 
   applyViewBox();
@@ -2185,6 +2187,11 @@ function syncSide(){
 }
 function wallName(wall){
   return {top:'الحيطة اللي فوق', bottom:'الحيطة اللي تحت', right:'الحيطة اليمين', left:'الحيطة الشمال'}[wall];
+}
+/* R33: one label everywhere the user picks a wall — same letters as
+   «أسئلة قبل الـ AI»: A فوق · B يمين · C تحت · D شمال. */
+function wallLabel(wall){
+  return {top:'حيطة A — فوق', right:'حيطة B — يمين', bottom:'حيطة C — تحت', left:'حيطة D — شمال'}[wall];
 }
 function posText(it){
   if (!it) return '—';
@@ -2587,7 +2594,7 @@ function modelFp(){
 function drawElevation(wall, host){
   var geo = wallGeom(wall), len = geo.len, H = state.wallHeight;
   var box = document.createElement('div'); box.className = 'elev';
-  var h3 = document.createElement('h3'); h3.textContent = 'واجهة ' + wallName(wall);
+  var h3 = document.createElement('h3'); h3.textContent = 'واجهة ' + wallLabel(wall);
   var near = itemsNearWall(wall);
   var eh = document.createElement('p'); eh.className = 'eh';
   eh.textContent = 'الطول الصافي من جوّه ' + fmt(len) + ' سم · الارتفاع ' + fmt(H) + ' سم · السماكة ' + fmt(state.wallThick) + ' سم بتتبني لبرّه — الفتحات فراغات مفتوحة في الحيطة، واللي حواليها هو اللي هيتبني' +
@@ -2597,7 +2604,7 @@ function drawElevation(wall, host){
   s.setAttribute('viewBox', '-6 -10 ' + (len + 12) + ' ' + (H + 48 + (near.length ? 16 : 0)));
   s.setAttribute('font-family', 'Tahoma, Arial, sans-serif');
   s.setAttribute('role', 'img');
-  s.setAttribute('aria-label', 'واجهة ' + wallName(wall) + ' بالفتحات');
+  s.setAttribute('aria-label', 'واجهة ' + wallLabel(wall) + ' بالفتحات');
   box.appendChild(s); host.appendChild(box);
   var wallC = cssVar('--wall'), bg = cssVar('--bg'),
       ink = cssVar('--ink'), ink2 = cssVar('--ink2'), teal = cssVar('--teal'),
@@ -2682,6 +2689,15 @@ function drawIso(){
     });
   }
   ['top', 'left', 'right', 'bottom'].forEach(wallFace);
+  /* R33: label every wall on the square model itself. */
+  ['top', 'right', 'bottom', 'left'].forEach(function(wall){
+    var geo = wallGeom(wall);
+    var mx = geo.a.x + geo.dx * geo.len / 2, my = geo.a.y + geo.dy * geo.len / 2;
+    var lp = P(mx, my, H);
+    txt(s, lp.x, lp.y - 10, wallLabel(wall),
+      {'text-anchor':'middle','font-size':15,'font-weight':'bold', fill:ink2,
+       stroke:paper,'stroke-width':3.5,'paint-order':'stroke'});
+  });
   var topPts = quad.map(function(p){ return P(p.x, p.y, H); });
   var topOut = outerQuad(state.wallThick).map(function(p){ return P(p.x, p.y, H); });
   el('polygon', {points: ptsStr(topOut), fill: wallC, opacity: '.45', stroke: wallC, 'stroke-width': 1.2, 'stroke-linejoin': 'round'}, s);
@@ -2739,7 +2755,7 @@ function renderWallModel(){
     ops.forEach(function(it){ net -= Math.min(it.w, len) * it.oh; });
     var li = document.createElement('li');
     li.className = 'wall-line';
-    li.innerHTML = wallName(wall) + ': طول صافي من جوّه <b>' + fmt(len) + '</b> سم · ارتفاع <b>' + fmt(H) + '</b> · سماكة <b>' + fmt(state.wallThick) + '</b> سم لبرّه · صافي مساحة وش الحيطة من جوّه بعد الفتحات <b>' + (net / 10000).toFixed(2) + '</b> م²';
+    li.innerHTML = wallLabel(wall) + ': طول صافي من جوّه <b>' + fmt(len) + '</b> سم · ارتفاع <b>' + fmt(H) + '</b> · سماكة <b>' + fmt(state.wallThick) + '</b> سم لبرّه · صافي مساحة وش الحيطة من جوّه بعد الفتحات <b>' + (net / 10000).toFixed(2) + '</b> م²';
     ul.appendChild(li);
     ops.forEach(function(it){
       var s2 = document.createElement('li');
@@ -26623,7 +26639,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             },
             settings: { settingsVersion: 2 }
           };
-          return { data: data, count: cabinets.length, walls: cabWalls.length, island: !!isl, fileName: fileNameFor(name), wishWarns: wishWarnsE };
+          return { data: data, count: cabinets.length, walls: cabWalls.length, island: !!isl, fileName: 'kitchen-design.json', wishWarns: wishWarnsE };
         }
 
         // ---- Info (ⓘ) + collapsible-panel toggles ----
@@ -26831,7 +26847,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               'المجموع ' + fmtCm(p.total) + ' سم' + (L !== null ? ' من طول الحيطة ' + fmtCm(L) + ' سم' + (!err && p.total < L - 0.01 ? ' — الباقي ' + fmtCm(L - p.total) + ' سم هيبقى رخامة فاضية' : '') : '');
             totEl.classList.toggle('err', !!err || !!badMsg);
           }
-          if (btn) btn.disabled = !!err || (!p.items.length && !applied);
+          if (btn) btn.disabled = !p.items.length && !applied; // R33: a valid parse always enables apply; fit problems are explained on tap
           if (st) {
             if (err) { st.textContent = err; st.classList.add('err'); }
             else if (badMsg) {
@@ -26867,7 +26883,12 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           if (!p.rows.length && !manualLists[key]) return;
           var L = rawNum($('len' + key));
           var usA = manualUsableRun(key);
-          if (p.rows.length && (L === null || p.total > L + 0.01 || (usA !== null && p.total > usA + 0.01))) return;
+          if (p.rows.length && (L === null || p.total > L + 0.01 || (usA !== null && p.total > usA + 0.01))) {
+            // R33: never a dead tap — the status line already names
+            // the fit problem (renderManualPreview above); flash it.
+            if (st) { st.classList.add('err'); st.scrollIntoView({ block: 'nearest' }); }
+            return;
+          }
           var wasClearing = !p.items.length;
           manualLists[key] = p.items;
           clearActivePreset();
@@ -26961,7 +26982,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           }
           return 'A';
         }
-        function openFirstWorkingWall() { setOpenWall(firstWorkingWallKey()); }
+        function openFirstWorkingWall() { setOpenWall(null); } // R33: wall sections closed by default; explicit jumps open their wall
         function toggleWall(key) {
           var opening = openWallKeys.indexOf(key) < 0;
           if (opening) ensureWallOpen(key);
@@ -27454,7 +27475,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             tagWallFields(key, body);
           });
           wallCollapseBuilt = true;
-          if (openWallKeys.length) applyOpenWalls(); else setOpenWall(firstWorkingWallKey());
+          applyOpenWalls(); // R33: all wall cards start folded
         }
         function wallCabinetCount(key, cfgs, layouts) {
           var c = cfgs && cfgs[key], lay = layouts && layouts[key];
@@ -28673,7 +28694,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           var wallWord = r.walls === 1 ? 'حيطة واحدة' : (r.walls === 2 ? 'حيطتين' : r.walls + ' حوائط');
-          say('اتنزّل ملف «' + r.fileName + '» — ' + r.count + ' علبة على ' + wallWord + (r.island ? '، والجزيرة آخر علبة' : '') + '. الملف في مجلد التنزيلات. عشان تدخّله الحاسبة: افتح الحاسبة ← «استيراد نسخة احتياطية» ← اختر الملف — هيتفتح كمشروع جديد (مسودة).');
+          say('اتنزّل ملف «kitchen-design.json» — ' + r.count + ' علبة على ' + wallWord + (r.island ? '، والجزيرة آخر علبة' : '') + '. الملف في مجلد التنزيلات. عشان تدخّله الحاسبة: افتح الحاسبة ← «استيراد نسخة احتياطية» ← اختر الملف — هيتفتح كمشروع جديد (مسودة).');
         }
         var exportBtn = $('exportBtn');
         if (exportBtn) exportBtn.addEventListener('click', doExport);
@@ -29736,7 +29757,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // DA-49: restore the types panel's open state with the
           // overrides (snapshots/links saved before it existed
           // carry no value and simply keep the panel closed).
-          segPanelOpen = !!snap.segPanelOpen;
+          segPanelOpen = false; // R33: «أنواع المقاطع» closed by default on every load
           // Autosave snapshots carry the extra AI instructions;
           // share-link snapshots never do — absent means leave the
           // current value exactly as it is.
@@ -30091,7 +30112,14 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // same-document navigation: only the hash changes, init does
         // not run again) loads through the same path.
         window.addEventListener('hashchange', function () {
-          if (loadDesignFromHash()) enterApp('restore');
+          if (loadDesignFromHash()) {
+            enterApp('restore');
+            mkShowView(true); // R33: link recipient lands on the result
+            var mkArea2 = document.getElementById('mkResultArea');
+            if (mkArea2) setTimeout(function () {
+              mkArea2.scrollIntoView({ block: 'start' });
+            }, 400);
+          }
         });
 
         // C1 — start gate: the page opens on the start card with two
@@ -30171,7 +30199,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // below the plan.
         function goToWallsForm() {
           // C2: land on the first working wall and open it if folded.
-          openFirstWorkingWall();
+          ensureWallOpen(firstWorkingWallKey());
           var card = $('wallCard' + firstWorkingWallKey()) || $('wallCardA') || $('formCard');
           if (!card) return;
           // block:'start', not navScroll's 'center': the wall card is
@@ -33951,6 +33979,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         mkKeyRefresh();
 
         setupStartGate(restoredOnLoad);
+        var mkLandedFromLink = !!mkFromLink; // R33
         // R24/R26: the planner is the landing view ALWAYS — fresh
         // load, autosave restore and share links alike land where the
         // user draws and talks to the AI, saved/shared design intact
@@ -33958,7 +33987,15 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // is explicit (not just the markup default) so no earlier
         // init step or restored scroll position can leave the first
         // screen on «منين تبدأ؟» without the planner.
-        mkShowView(false);
+        if (mkLandedFromLink) {
+          /* R33: a share-link recipient sees the design first —
+             details «نتيجة التصميم». Fresh/autosave still planner. */
+          mkShowView(true);
+          var mkArea = document.getElementById('mkResultArea');
+          if (mkArea) setTimeout(function () {
+            mkArea.scrollIntoView({ block: 'start' });
+          }, 400);
+        } else mkShowView(false);
       })();
     </script>
   </div>
@@ -34365,6 +34402,437 @@ if(window.MutationObserver){
   });
   obs.observe(document.body,{childList:true,subtree:true});
 }
+})();
+</script>
+<style id="r33Style">
+/* R33: scroll cut + tap fixes. Folds keep every control reachable;
+   only the current stage / the result starts expanded. */
+/* item 10: dead editor controls were visible (display:grid beat [hidden]) */
+#mkhtt .ed-grid[hidden]{display:none!important}
+#r33EdHint{margin:4px 0 2px;font-weight:700;color:var(--ink2,#5a6a72)}
+/* item 6: anchor jumps land below the sticky tabs; dock never covers
+   the bottom of the details view */
+#viewPlanner [id],#viewDetails [id]{
+  scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,88px) + 12px)}
+#viewDetails{padding-bottom:calc(var(--mk-dock-h,120px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 28px)}
+.dock-bar{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+/* folds */
+.r33-fold{border:1.5px solid var(--line,#d9cfb6);border-radius:12px;
+  background:var(--surface-2,#efe7d3);margin:10px 0;padding:0 12px}
+.r33-fold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;
+  gap:8px;min-height:52px;padding:6px 2px;font-weight:800;font-size:1.02rem}
+.r33-fold>summary::-webkit-details-marker{display:none}
+.r33-fold>summary::after{content:'▾';margin-inline-start:auto;font-size:1.1rem;
+  color:var(--sage-dark,#5f6f4f)}
+.r33-fold[open]>summary::after{content:'▴'}
+.r33-fold>summary h2,.r33-fold>summary h3,.r33-fold>summary .group-title{
+  display:inline;margin:0;font-size:1.02rem}
+.r33-fold[open]{padding-bottom:12px}
+.r33-fold .card{margin:0}
+#viewPlanner .r33-fold{background:var(--card,#fffdf6)}
+.r33-wm-summary{margin:8px 0 2px;font-weight:700;line-height:1.7}
+#r33ReviewFold{margin-top:12px}
+/* item 7: step pills are real tap targets */
+#mkhtt .steps li{cursor:pointer;min-height:40px;display:inline-flex;align-items:center}
+#mkhtt .steps li:focus-visible{outline:2px solid var(--teal,#0e6b62);outline-offset:2px}
+/* compact planner toolbar so the drawing stays high */
+#mkhtt .toolbar .tbtn{min-height:40px}
+/* R33 follow-up: confirmed state (أسئلة قبل الـ AI shown) — the plan
+   drawing and the wall-model view fold closed (stage sync in the
+   script below; step pills / stage change reopen them), and the
+   remaining sections go compact. Words box, dictation, «صمّم لي»,
+   the sticky next bar and the wall/storage toggles stay visible. */
+#viewPlanner.r33-confirmed #mkhtt .top{margin:2px 2px 8px;gap:6px}
+#viewPlanner.r33-confirmed #mkhtt .top h1{font-size:20px}
+#viewPlanner.r33-confirmed #mkhtt .steps{gap:4px}
+#viewPlanner.r33-confirmed #mkhtt .steps li{min-height:32px;padding:4px 8px;font-size:11.5px}
+#viewPlanner.r33-confirmed #mkhtt .card{padding:12px}
+#viewPlanner.r33-confirmed #mkhtt .walls{margin-bottom:10px}
+#viewPlanner.r33-confirmed #mkhtt .layout{gap:10px}
+#viewPlanner.r33-confirmed .r33-fold{margin:6px 0}
+#viewPlanner.r33-confirmed .r33-fold>summary{min-height:44px}
+#viewPlanner.r33-confirmed #mkhtt .wm-gate{margin-top:8px;padding:8px 10px;gap:6px 10px}
+#viewPlanner.r33-confirmed #mkhtt .wm-gate-msg{font-size:12.5px;min-width:170px}
+#viewPlanner.r33-confirmed #mkhtt .iso-box{margin-top:8px;padding:6px 10px}
+#viewPlanner.r33-confirmed .r33-wm-summary{margin:4px 0 0;font-size:13px;line-height:1.55}
+#viewPlanner.r33-confirmed #mkhtt .confirm{margin-top:8px;padding:10px 12px}
+#viewPlanner.r33-confirmed #mkhtt .confirm-foot{margin-top:6px;gap:8px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-q{margin-top:10px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-q h3{font-size:14px;margin-bottom:6px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-sub{margin:8px 0 4px;font-size:13px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#viewPlanner.r33-confirmed #mkhtt .opt-btn{padding:8px 6px;font-size:13px;min-height:44px;line-height:1.35}
+#viewPlanner.r33-confirmed #mkhtt .aiq-checks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#viewPlanner.r33-confirmed #mkhtt .chk{padding:6px 10px;font-size:13.5px;min-height:42px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-extra{margin-top:10px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-ready{margin-top:10px;padding:8px 12px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-prompt{margin-top:10px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-design{margin-top:8px;padding-top:8px}
+#viewPlanner.r33-confirmed #mkhtt .aiq-key{margin-top:8px}
+</style>
+<script>
+/* R33 — full-test fix round. UI only: no geometry, export, prompt,
+   F1 or wishes code is touched.
+   1. Scroll cut: wall facades + confirmation text behind ONE fold
+      «راجع الحوائط حيطة حيطة»; details groups (heights, colours,
+      island, peninsula, ceiling, auto-design, save) folded closed;
+      planner folds follow the current stage.
+   3. Every ⓘ panel is moved beside its heading so a tap always
+      shows the explanation (panels used to sit inside collapsed
+      walls / hidden fields / far below their button).
+   6/7/8/10: dock padding + scroll-margin (CSS above), tappable
+      step pills, planner autosave, one-line editor hint. */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function q(s,r){return (r||document).querySelector(s);}
+function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+
+/* ---------- planner autosave (item 8) ---------- */
+var PLAN_KEY='smwm-planner-v1', restoring=false;
+function planState(){return (window.__mkhtt&&window.__mkhtt.getState)?window.__mkhtt.getState():null;}
+function savePlanner(){
+  if(restoring) return;
+  var st=planState(); if(!st) return;
+  try{
+    localStorage.setItem(PLAN_KEY,JSON.stringify({
+      v:1,walls:st.walls,wallHeight:st.wallHeight,wallThick:st.wallThick,
+      aiMode:st.aiMode,aiKitchen:st.aiKitchen,aiUppers:st.aiUppers,
+      aiExtraInstructions:st.aiExtraInstructions,snap:st.snap,
+      list:st.list
+    }));
+  }catch(e){}
+}
+var saveTimer=null;
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(savePlanner,350);}
+function restorePlanner(){
+  var raw=null;
+  try{raw=localStorage.getItem(PLAN_KEY);}catch(e){}
+  if(!raw) return;
+  var d=null; try{d=JSON.parse(raw);}catch(e){}
+  var st=planState(); if(!d||!st||!d.walls||!Array.isArray(d.list)) return;
+  var BASES={door:1,balcony:1,window:1,plumbing:1,gas:1,stove:1,sink:1,fridge:1,
+    dishwasher:1,washer:1,oven:1,freezer:1,island:1,table:1,cabinet:1};
+  function num(v,lo,hi,def){v=parseFloat(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):def;}
+  restoring=true;
+  ['top','bottom','right','left'].forEach(function(w){
+    st.walls[w]=num(d.walls[w],80,3000,st.walls[w]);
+  });
+  st.wallHeight=num(d.wallHeight,200,450,300);
+  st.wallThick=num(d.wallThick,5,60,15);
+  if(d.aiMode==='asis'||d.aiMode==='adjust') st.aiMode=d.aiMode;
+  if(d.aiKitchen) st.aiKitchen={A:!!d.aiKitchen.A,B:!!d.aiKitchen.B,C:!!d.aiKitchen.C,D:!!d.aiKitchen.D};
+  if(d.aiUppers) st.aiUppers={A:!!d.aiUppers.A,B:!!d.aiUppers.B,C:!!d.aiUppers.C,D:!!d.aiUppers.D};
+  if(typeof d.aiExtraInstructions==='string') st.aiExtraInstructions=d.aiExtraInstructions.slice(0,500);
+  st.snap=d.snap!==false;
+  st.list=d.list.filter(function(it){return it&&BASES[it.base];}).map(function(it,i){
+    return {uid:1000+i,base:it.base,name:String(it.name||'').slice(0,40),
+      wall:['top','bottom','right','left'].indexOf(it.wall)>=0?it.wall:'top',
+      offset:num(it.offset,0,3000,0),w:num(it.w,10,600,60),d:num(it.d,10,400,60),
+      oh:num(it.oh,10,450,210),sill:num(it.sill,0,300,0),ph:num(it.ph,0,300,55),
+      x:num(it.x,-200,3000,0),y:num(it.y,-200,3000,0),
+      rot:num(it.rot,0,359,0),alignWall:it.alignWall||null,
+      kitchenStop:!!it.kitchenStop};
+  });
+  st.selected=null; st.builtFp=null; st.confirmedFp=null;
+  ['top','bottom','right','left'].forEach(function(w){
+    var inp=$('w-'+w); if(inp) inp.value=String(Math.round(st.walls[w]));
+  });
+  var hIn=$('inWallHeight'); if(hIn) hIn.value=String(Math.round(st.wallHeight));
+  var tIn=$('inWallThick'); if(tIn) tIn.value=String(Math.round(st.wallThick));
+  var snapT=$('snapToggle'); if(snapT) snapT.checked=st.snap;
+  var top=$('w-top');
+  if(top) top.dispatchEvent(new Event('input',{bubbles:true}));
+  restoring=false;
+}
+restorePlanner();
+var vp=$('viewPlanner');
+if(vp){
+  vp.addEventListener('input',queueSave);
+  vp.addEventListener('change',queueSave);
+  vp.addEventListener('pointerup',queueSave);
+}
+var sumList=$('summaryList');
+if(sumList&&window.MutationObserver)
+  new MutationObserver(queueSave).observe(sumList,{childList:true,subtree:true,characterData:true});
+
+/* Folds/info fixes run after R32's ⓘ folding (its DOMContentLoaded
+   listener was registered first): folding first would hide the
+   explanation text inside <details>, where R32 skips it and no ⓘ
+   is ever created (شبه الجزيرة / الارتفاعات). */
+function initR33(){
+/* ---------- fold helper ---------- */
+function makeFold(title,nodes,open){
+  nodes=nodes.filter(Boolean);
+  if(!nodes.length) return null;
+  var det=document.createElement('details');
+  det.className='r33-fold';
+  if(open) det.open=true;
+  var sum=document.createElement('summary');
+  if(typeof title==='string') sum.textContent=title;
+  else if(title) sum.appendChild(title);
+  det.appendChild(sum);
+  nodes[0].parentNode.insertBefore(det,nodes[0]);
+  nodes.forEach(function(n){det.appendChild(n);});
+  sum.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.info-btn,.r32-info-btn')) e.preventDefault();
+  });
+  return det;
+}
+
+/* ---------- planner folds (item 1) ---------- */
+var compFold=null,wallsFold=null,planFold=null,isoFold=null;
+(function(){
+  var side=q('#viewPlanner .card.side');
+  if(side){
+    var h=q('#comp-h',side);
+    compFold=makeFold(h,[$('compList'),q('.tip',side)],true);
+  }
+  var summary=q('#viewPlanner .summary');
+  if(summary){
+    var sh=q('h3',summary);
+    makeFold(sh,[$('summaryList')],false);
+  }
+  var walls=q('#viewPlanner section.walls');
+  if(walls){
+    var wh=$('walls-h',walls), badge=$('areaBadge',walls), grid=q('.wall-grid',walls);
+    wallsFold=makeFold(wh,[grid],true);
+    if(badge&&wallsFold) wallsFold.parentNode.insertBefore(badge,wallsFold.nextSibling);
+    var head=q('.walls-head',walls);
+    if(head&&!head.textContent.trim()) head.remove();
+  }
+  var wm=q('#viewPlanner section.wallmodel');
+  if(wm){
+    makeFold('ارتفاع الحيطة وسماكتها',[q('.wm-controls',wm)],false);
+  }
+  /* R33 follow-up: the two tall drawings fold in the confirmed
+     state (syncStage). ⓘ explanation panels stay outside the folds
+     so a tap on ⓘ in the summary always shows its text. */
+  var plan=q('#viewPlanner .plan-card');
+  if(plan){
+    var ph=$('plan-h');
+    var planKids=qa(':scope > *',plan).filter(function(n){
+      return n!==ph&&!n.classList.contains('r32-panel')
+        &&!n.classList.contains('info-more')&&!n.classList.contains('hint');
+    });
+    planFold=makeFold(ph,planKids,true);
+    if(planFold) planFold.id='r33PlanFold';
+  }
+  var isoBox=q('#viewPlanner .iso-box');
+  if(isoBox){
+    isoFold=makeFold(q('h3',isoBox),[$('isoView')],true);
+    if(isoFold) isoFold.id='r33IsoFold';
+  }
+  var wmBody=$('wmBody'), confirmBox=$('confirmBox');
+  if(wmBody&&confirmBox){
+    var line=document.createElement('p');
+    line.className='r33-wm-summary'; line.id='r33WmSummary';
+    wmBody.insertBefore(line,confirmBox);
+    var kids=qa(':scope > *',confirmBox).filter(function(n){
+      return !n.classList.contains('confirm-foot');
+    });
+    var fold=makeFold('راجع الحوائط حيطة حيطة',[$('elevGrid')].concat(kids),false);
+    if(fold){fold.id='r33ReviewFold';wmBody.insertBefore(fold,confirmBox);}
+  }
+})();
+function syncWmSummary(){
+  var line=$('r33WmSummary'),st=planState();
+  if(!line||!st) return;
+  var w=st.walls;
+  line.textContent='حيطة A — فوق '+Math.round(w.top)+' · حيطة B — يمين '+Math.round(w.right)
+    +' · حيطة C — تحت '+Math.round(w.bottom)+' · حيطة D — شمال '+Math.round(w.left)
+    +' سم · ارتفاع '+Math.round(st.wallHeight)+' سم · '+st.list.length+' عنصر على المخطط';
+}
+syncWmSummary();
+var confirmList=$('confirmList');
+if(confirmList&&window.MutationObserver)
+  new MutationObserver(syncWmSummary).observe(confirmList,{childList:true});
+
+/* planner stage: only the current stage starts expanded */
+var lastStage=null;
+function plannerStage(){
+  var aiq=$('aiqSection'),wmBody=$('wmBody');
+  if(aiq&&!aiq.hidden) return 'aiq';
+  if(wmBody&&!wmBody.hidden) return 'built';
+  return 'draw';
+}
+function syncStage(){
+  var s=plannerStage();
+  if(s===lastStage) return;
+  lastStage=s;
+  if(compFold) compFold.open=(s==='draw');
+  if(wallsFold) wallsFold.open=(s==='draw');
+  /* confirmed: fold the tall drawings + wall review closed; any
+     stage change back (edit/stale) reopens them. A fold the user
+     opens by hand in the confirmed state stays open until then. */
+  if(planFold) planFold.open=(s!=='aiq');
+  if(isoFold) isoFold.open=(s!=='aiq');
+  if(s==='aiq'){var rf=$('r33ReviewFold');if(rf) rf.open=false;}
+  var vpEl=$('viewPlanner');
+  if(vpEl) vpEl.classList.toggle('r33-confirmed',s==='aiq');
+}
+syncStage();
+if(window.MutationObserver){
+  var sobs=new MutationObserver(syncStage);
+  ['wmBody','aiqSection'].forEach(function(id){
+    var e=$(id); if(e) sobs.observe(e,{attributes:true,attributeFilter:['hidden']});
+  });
+}
+
+/* ---------- details folds (item 1) ---------- */
+(function(){
+  var form=$('form');
+  if(form){
+    var TITLES={'السقف والشفاط والتخزين':1,'الارتفاعات والأعماق':1,'ألوان المطبخ':1,
+      'الجزيرة':1,'شبه الجزيرة':1};
+    qa(':scope > .group-title',form).forEach(function(title){
+      var name=title.textContent.replace(/ⓘ/g,'').trim();
+      if(!TITLES[name]) return;
+      var nodes=[],n=title.nextElementSibling;
+      while(n&&!n.classList.contains('group-title')){nodes.push(n);n=n.nextElementSibling;}
+      if(nodes.length) makeFold(title,nodes,false);
+    });
+  }
+  var auto=$('autoDesignSection');
+  if(auto) makeFold('صمّم لي — تصميم تلقائي',[auto],false);
+  var save=$('saveCard');
+  if(save){
+    var kids=qa(':scope > *',save);
+    var saveFold=makeFold('حفظ وتصاميمي وتنزيل التصميم',kids,false);
+    if(saveFold){
+      var checkBanners=function(){
+        ['restoreBanner','linkBanner'].forEach(function(id){
+          var b=$(id); if(b&&!b.hidden) saveFold.open=true;
+        });
+      };
+      checkBanners();
+      if(window.MutationObserver){
+        var bo=new MutationObserver(checkBanners);
+        ['restoreBanner','linkBanner'].forEach(function(id){
+          var b=$(id); if(b) bo.observe(b,{attributes:true,attributeFilter:['hidden']});
+        });
+      }
+    }
+  }
+})();
+/* picking a preset closes the list — the result is the point */
+document.addEventListener('click',function(e){
+  var p=e.target.closest?e.target.closest('.preset:not(.clear)'):null;
+  if(!p) return;
+  setTimeout(function(){
+    var panel=$('presetsPanel'),tg=$('presetsToggle');
+    if(panel) panel.hidden=true;
+    if(tg) tg.setAttribute('aria-expanded','false');
+  },60);
+});
+
+/* ---------- ⓘ panels beside their headings (item 3) ---------- */
+function placePanel(btn,panel){
+  if(!btn||!panel) return;
+  if(!panel.textContent.trim())
+    panel.textContent='شرح القسم ده: عدّل القيم هنا وهتتطبق على التصميم على طول.';
+  var anchor=btn.closest?btn.closest('h1,h2,h3,.group-title'):null;
+  /* R33 race fix: before R32 moves the ⓘ beside its heading the
+     button still sits inside its .info-line, which R32 then removes
+     — placing the panel there would delete it. Wait for the anchor;
+     the observer below re-runs once R32 has moved the button. */
+  if(!anchor) return;
+  var host=anchor;
+  var sum=host.closest?host.closest('summary'):null;
+  var after=sum?sum.parentNode:host;
+  var sib=after.nextSibling,guard=0;
+  while(sib&&guard<8){
+    if(sib===panel) return;
+    if(!(sib.classList&&(sib.classList.contains('info-more')||sib.classList.contains('r32-panel')))) break;
+    sib=sib.nextSibling;guard++;
+  }
+  if(after.parentNode) after.parentNode.insertBefore(panel,after.nextSibling);
+}
+function fixInfoPanels(){
+  /* شرح الجزيرة: its ⓘ stayed inside the hidden island fields —
+     lift it into the fold's title bar so it is always tappable. */
+  var islBtn=q('[data-toggle-target="infoIsland"]');
+  if(islBtn&&!(islBtn.closest&&islBtn.closest('summary'))){
+    qa('#viewDetails .r33-fold').forEach(function(f){
+      var sum=f.querySelector('summary');
+      if(sum&&sum.textContent.indexOf('الجزيرة')>=0&&sum.textContent.indexOf('شبه')<0){
+        var t=sum.querySelector('.group-title,h2,h3')||sum;
+        t.appendChild(islBtn);
+      }
+    });
+  }
+  qa('.info-btn[data-toggle-target]').forEach(function(btn){
+    var t=btn.getAttribute('data-toggle-target');
+    if(t==='segRows') return;
+    placePanel(btn,$(t));
+  });
+  qa('.r32-info-btn').forEach(function(btn){
+    (btn._r32Panels||[]).slice().reverse().forEach(function(p){placePanel(btn,p);});
+  });
+}
+fixInfoPanels();
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',fixInfoPanels);
+window.addEventListener('load',fixInfoPanels);
+if(window.MutationObserver){
+  var pending=false;
+  new MutationObserver(function(muts){
+    if(pending) return;
+    if(!muts.some(function(m){return m.addedNodes&&m.addedNodes.length;})) return;
+    pending=true;
+    requestAnimationFrame(function(){pending=false;fixInfoPanels();});
+  }).observe(document.body,{childList:true,subtree:true});
+}
+
+qa('#viewPlanner .walls-head').forEach(function(h){
+  if(!h.textContent.trim()) h.remove();
+});
+
+/* ---------- step pills tappable (item 7) ---------- */
+(function(){
+  var targets=[
+    function(){return wallsFold||q('#viewPlanner section.walls');},
+    function(){return q('#viewPlanner .plan-card');},
+    function(){return compFold||q('#viewPlanner .card.side');},
+    function(){return q('#viewPlanner section.wallmodel');},
+    function(){var a=$('aiqSection');return (a&&!a.hidden)?a:q('#viewPlanner section.wallmodel');}
+  ];
+  qa('#mkhtt .steps li').forEach(function(li,i){
+    li.setAttribute('role','button');
+    li.setAttribute('tabindex','0');
+    li.setAttribute('aria-label',li.textContent.trim()+' — روح للمرحلة دي');
+    function go(){
+      if(i===0&&wallsFold) wallsFold.open=true;
+      if(i===2&&compFold) compFold.open=true;
+      if((i===1||i===2)&&planFold) planFold.open=true;
+      if(i===3&&isoFold) isoFold.open=true;
+      var t=targets[i]&&targets[i]();
+      if(t) t.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    li.addEventListener('click',go);
+    li.addEventListener('keydown',function(e){
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}
+    });
+  });
+})();
+
+/* ---------- editor one-line hint (item 10) ---------- */
+(function(){
+  var title=$('edTitle'),grid=$('edGrid');
+  if(!title||!grid) return;
+  var hint=document.createElement('p');
+  hint.id='r33EdHint';
+  hint.textContent='دوس على عنصر في المخطط الأول';
+  title.parentNode.insertBefore(hint,title.nextSibling);
+  function sync(){hint.hidden=!grid.hidden;}
+  sync();
+  if(window.MutationObserver)
+    new MutationObserver(sync).observe(grid,{attributes:true,attributeFilter:['hidden']});
+})();
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',initR33);
+else initR33();
 })();
 </script>
 </body>
