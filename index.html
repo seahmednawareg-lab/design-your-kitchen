@@ -1145,7 +1145,7 @@
    scroll restoration, and sticky keeps it pinned while scrolling
    either view. No body padding is reserved for it any more; the
    measured height (--mk-tab-bar-h, kept in sync by the tab script;
-   the 88px default covers the two-line mobile label before it
+   the 52px default covers the slim one-line bar before it
    runs) only feeds scroll-padding and the details view's own
    sticky bars, which stick below it. The bar's top padding honours
    a shell-injected --top-padding (the top counterpart of
@@ -1167,12 +1167,23 @@
    by it, and stick the tab bar at that same offset. The tabs are
    then the first thing under the app bar on the first screen and
    stay pinned right under it while scrolling, in every view. */
-:root{--mk-chrome-top:max(env(safe-area-inset-top,0px),var(--top-padding,0px))}
+/* R34: that chrome offset must apply ONLY when the host chrome is
+   actually present. On the live site (top-level page, no host) the
+   unconditional 96px left a big empty gap above the tabs and the
+   bar stuck 96px below the screen top — «مش لازقين فوق خالص».
+   The head script adds .mk-host to <html> only when a host signal
+   exists (the page runs in a frame, or the shell injected
+   --top-padding / --bottom-padding). Live: --mk-chrome-top is 0,
+   no body padding, the bar's top edge is the screen's top edge at
+   every scroll position. In the Space the R28 offset is unchanged:
+   tabs sit directly below the host chrome, sticky at that offset. */
+:root{--mk-chrome-top:0px}
+html.mk-host{--mk-chrome-top:max(env(safe-area-inset-top,0px),var(--top-padding,0px))}
 @media (max-width:820px){
-  :root{--mk-chrome-top:max(calc(env(safe-area-inset-top,0px) + 64px),var(--top-padding,0px),96px)}
+  html.mk-host{--mk-chrome-top:max(calc(env(safe-area-inset-top,0px) + 64px),var(--top-padding,0px),96px)}
 }
 body{padding-top:var(--mk-chrome-top)}
-html{scroll-padding-top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 12px)}
+html{scroll-padding-top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,52px) + 12px)}
 /* R27: the tabs are on EVERY screen and in EVERY state, no exceptions
    — start («منين تبدأ؟»), planner, details, design result, scrolled
    anywhere. The bar lives outside both views as body's first child,
@@ -1180,22 +1191,29 @@ html{scroll-padding-top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 1
    no view state, sticky bar, dock or overlay in the page can hide it
    or paint over it. The tab script also guards the node itself
    (re-inserts it first in body, clears any hidden/inline hiding). */
+/* R34: compact bar — total height ≤52px on mobile (6px padding +
+   38px one-line tabs + 6px + 1.5px border). Short one-line labels
+   «المخطط» / «التفاصيل» (full meaning in aria-label/title); the
+   version tag rides inline beside the tabs at 10px and adds no
+   height. */
 #mkTabBar{position:sticky;top:var(--mk-chrome-top);z-index:999;background:var(--surface);
   display:block!important;visibility:visible!important;opacity:1!important;
   border-bottom:1.5px solid var(--line);box-shadow:0 3px 14px rgba(20,40,50,.14);
-  padding:8px 12px}
-.mk-ver{display:block;text-align:center;font-size:11px;line-height:1.5;
-  color:var(--ink-soft);margin-top:4px}
+  padding:6px 10px}
+.mk-ver{flex:0 0 auto;font-size:10px;line-height:1.2;text-align:center;
+  color:var(--ink-soft)}
 #mkTabBar .mk-tab{visibility:visible!important;opacity:1!important}
-.mk-tab-inner{max-width:1240px;margin:0 auto;display:flex;gap:8px}
-.mk-tab{flex:1 1 0;min-height:52px;font:inherit;font-size:clamp(15px,4.2vw,17px);
-  font-weight:800;line-height:1.4;cursor:pointer;border:1.5px solid var(--line);
-  border-radius:11px;background:var(--surface-2);color:var(--ink);padding:8px 10px}
+.mk-tab-inner{max-width:1240px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.mk-tablist{flex:1 1 auto;min-width:0;display:flex;gap:8px}
+.mk-tab{flex:1 1 0;min-width:0;min-height:38px;font:inherit;font-size:15px;
+  font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;cursor:pointer;border:1.5px solid var(--line);
+  border-radius:10px;background:var(--surface-2);color:var(--ink);padding:5px 10px}
 .mk-tab:hover{border-color:#0e6b62}
 .mk-tab[aria-selected="true"]{background:#0e6b62;border-color:#0e6b62;color:#fff}
 .mk-tab:focus-visible{outline:2px solid #0e6b62;outline-offset:2px}
-#viewDetails .preset-tools{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 20px)}
-#viewDetails .plan-bar{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,88px) + 20px)}
+#viewDetails .preset-tools{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,52px) + 20px)}
+#viewDetails .plan-bar{top:calc(var(--mk-chrome-top) + var(--mk-tab-bar-h,52px) + 20px)}
 @media (prefers-color-scheme:dark){
   #mkTabBar{box-shadow:0 3px 14px rgba(0,0,0,.5)}
   .mk-tab:hover{border-color:#3db3a4}
@@ -1247,17 +1265,48 @@ body.dock-on .wrap{padding-bottom:calc(var(--mk-dock-h,104px) + 28px)}
    the panel is still hidden. */
 :root{--mk-preset-tools-h:240px}
 .preset,.start-opt,.wall,.vt-btn,.chip-nav{
-  scroll-margin-top:calc(var(--mk-preset-tools-h,240px) + var(--mk-tab-bar-h,88px) + 12px)}
+  scroll-margin-top:calc(var(--mk-preset-tools-h,240px) + var(--mk-tab-bar-h,52px) + 12px)}
 
 </style>
+<script>
+/* R34 host-chrome detection (see --mk-chrome-top): the Space host
+   app floats its top bar over the page frame, so the tabs must
+   reserve its height; the live site has no host chrome and the
+   tabs must stick to the very top with no gap. Host present iff
+   the page runs inside a frame or the shell injected its padding
+   vars. Runs in <head> so the first paint already has the right
+   offset; re-checks the vars once the document is parsed in case
+   the shell injects them late. */
+(function(){
+"use strict";
+function hostSignal(){
+  try{
+    if(window.self!==window.top) return true;
+    var cs=window.getComputedStyle&&getComputedStyle(document.documentElement);
+    if(cs&&(((cs.getPropertyValue('--top-padding')||'').trim())||
+            ((cs.getPropertyValue('--bottom-padding')||'').trim())))
+      return true;
+  }catch(e){ return true; }
+  return false;
+}
+function apply(){
+  if(hostSignal()) document.documentElement.classList.add('mk-host');
+}
+apply();
+if(!document.documentElement.classList.contains('mk-host'))
+  document.addEventListener('DOMContentLoaded',apply);
+})();
+</script>
 </head>
   <body>
 <nav id="mkTabBar" aria-label="التنقل بين المخطط والتفاصيل">
-  <div class="mk-tab-inner" role="tablist" aria-label="المخطط أو التفاصيل">
-    <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner">المخطط — ارسم وكلم الـ AI</button>
-    <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1">التفاصيل والتعديل</button>
+  <div class="mk-tab-inner">
+    <div class="mk-tablist" role="tablist" aria-label="المخطط أو التفاصيل">
+      <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner" aria-label="المخطط — ارسم وكلم الـ AI" title="المخطط — ارسم وكلم الـ AI">المخطط</button>
+      <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1" aria-label="التفاصيل والتعديل" title="التفاصيل والتعديل">التفاصيل</button>
+    </div>
+    <span class="mk-ver">نسخة<br>R34</span>
   </div>
-  <span class="mk-ver">نسخة R33</span>
 </nav>
 <div id="viewPlanner">
 <div id="mkhtt">
@@ -1759,12 +1808,6 @@ function pointInQuad(x, y){
     if ((a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x) inside = !inside;
   }
   return inside;
-}
-function rectInQuad(x, y, w, d){
-  var pts = [[x, y], [x + w, y], [x + w, y + d], [x, y + d],
-             [x + w / 2, y], [x + w / 2, y + d], [x, y + d / 2], [x + w, y + d / 2]];
-  for (var i = 0; i < pts.length; i++) if (!pointInQuad(pts[i][0], pts[i][1])) return false;
-  return true;
 }
 /* ============ دوران القطع وميل الحيطان ============
    كل قطعة أرضية ليها زاوية (rot) حوالين مركزها. الاحتواء بيتحسب على
@@ -20899,14 +20942,6 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 var cRowU = cornerRowT(uInf === uInfLoT ? 'low' : 'high'); // R29: either adjacent wall's storage
                 if (cRowU) topRow(cwU, null, cRowU);
               }
-              function upperWithCarveT(sg, sIdx, w, pushPlain) {
-                var lo = carveLoT > 0 ? Math.max(0, Math.min(sg.s + sg.w, carveLoT) - sg.s) : 0;
-                var hi = carveHiT > 0 ? Math.max(0, (sg.s + sg.w) - Math.max(sg.s, c.L - carveHiT)) : 0;
-                if (lo > 0 && sIdx === carveLoIdxT) emitUpperCornerT(uInfLoT);
-                var plain = w - lo - hi;
-                if (plain > 0.5) pushPlain(plain);
-                if (hi > 0 && sIdx === carveHiIdxT) emitUpperCornerT(uInfHiT);
-              }
               // The same carve over an explicit span [a, b] — the
               // stove's upper measures over its spice-extended span
               // (stoveUpperSpan), not over the stove segment alone.
@@ -26056,10 +26091,6 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             return m.year + '-' + m.month + '-' + m.day;
           } catch (e) { return new Date().toISOString().slice(0, 10); }
         }
-        function fileNameFor(name) {
-          var s = String(name).replace(/[\\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
-          return (s || 'مطبخ') + '.json';
-        }
         function buildCalculatorBackup() {
           var cfgs = lastCfgs, layouts = lastLayouts;
           if (!cfgs || !layouts) return null;
@@ -26983,19 +27014,6 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           return 'A';
         }
         function openFirstWorkingWall() { setOpenWall(null); } // R33: wall sections closed by default; explicit jumps open their wall
-        function toggleWall(key) {
-          var opening = openWallKeys.indexOf(key) < 0;
-          if (opening) ensureWallOpen(key);
-          else { openWallKeys = openWallKeys.filter(function (k) { return k !== key; }); applyOpenWalls(); }
-          // Opening a wall scrolls the page gently to the TOP of the
-          // newly opened card — immediately, in the same tap. The
-          // scroll runs one frame later, after setOpenWall has
-          // applied the new layout: when the wall above was open it
-          // has just folded shut, which shifts everything below it,
-          // so measuring/scrolling in the same frame would land on
-          // the pre-close position and lose the user's place.
-          if (opening) scrollWallCardToTop(key);
-        }
         function scrollWallCardToTop(key) {
           var card = $('wallCard' + key);
           if (!card || !card.scrollIntoView) return;
@@ -29539,7 +29557,6 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             if ((e.key === 'Enter' || e.key === ' ') && navTargetOf(e)) { e.preventDefault(); onNavActivate(e); }
           });
         }
-        if ($('chips')) $('chips').addEventListener('click', onNavActivate);
 
         // ---- Saving (W2): autosave + named designs + design file ----
         // Every design change is autosaved to localStorage — the whole
@@ -34221,17 +34238,38 @@ sync();
 /* R32 UI/UX: every instruction/explanation folded behind a small ⓘ.
    Visible screen = drawing / controls / one short label per section.
    Nothing is deleted — the full text opens on tap. */
-.r32-info-btn{
+/* R34: ⓘ is a SMALL single circle tight around the glyph, inline
+   beside its label — the glyph's own circle is the only ring (no
+   bordered disc around it: that read as huge double yellow
+   circles floating away from the words). Muted colour, 20px
+   visual box; the tap target stays ~42px via an invisible ::after
+   hit area, not visual size. Applies to both info patterns
+   (.r32-info-btn and the older .info-btn) on every screen. */
+#viewPlanner .r32-info-btn,#viewDetails .r32-info-btn,
+#viewPlanner .info-btn,#viewDetails .info-btn,
+.r32-info-btn,.info-btn{
   display:inline-flex;align-items:center;justify-content:center;
-  width:40px;height:40px;min-width:40px;min-height:40px;padding:0;
-  margin-inline-start:8px;vertical-align:middle;
-  border-radius:50%;border:1.5px solid var(--sage-dark,#5f6f4f);
-  background:var(--sage-soft,#e4e9d8);color:var(--sage-dark,#5f6f4f);
-  font:inherit;font-size:1.05rem;font-weight:700;line-height:1;cursor:pointer;
+  position:relative;flex:0 0 auto;
+  width:20px;height:20px;min-width:20px;min-height:20px;padding:0;
+  margin-inline-start:6px;vertical-align:middle;
+  border:0;border-radius:50%;background:transparent;
+  color:var(--sage-dark,#5f6f4f);
+  font:inherit;font-size:15px;font-weight:400;line-height:1;cursor:pointer;
 }
-.r32-info-btn:hover{background:var(--sage,#7d8b6a);color:#fff}
-.r32-info-btn:focus-visible{outline:2px solid var(--sage-dark,#5f6f4f);outline-offset:2px}
-.r32-info-btn[aria-expanded="true"]{background:var(--sage,#7d8b6a);color:#fff}
+.r32-info-btn::after,.info-btn::after{
+  content:'';position:absolute;inset:-11px;border-radius:50%;
+}
+.r32-info-btn:hover,.info-btn:hover{
+  background:var(--sage-soft,#e4e9d8);color:var(--sage-dark,#5f6f4f)}
+.r32-info-btn:focus-visible,.info-btn:focus-visible{
+  outline:2px solid var(--sage-dark,#5f6f4f);outline-offset:1px}
+.r32-info-btn[aria-expanded="true"],.info-btn[aria-expanded="true"]{
+  background:var(--sage-soft,#e4e9d8);color:var(--sage-dark,#5f6f4f)}
+/* a block label with an ⓘ after it shares its line with the icon
+   («ارتفاع الحيطة ⓘ») instead of dropping it to its own line */
+#mkhtt label.r32-has-info,label.r32-has-info{display:inline-block;vertical-align:middle}
+.info-line{align-items:center}
+.info-line .info-txt{padding-top:0}
 .r32-panel{
   border:1px solid var(--line,#d9cfb6);border-radius:8px;
   background:var(--surface-2,#efe7d3);padding:10px 12px;margin:6px 0 12px;
@@ -34244,7 +34282,7 @@ sync();
 #mkhtt header.top h1{margin:0}
 #mkhtt .steps{margin-top:6px}
 /* one obvious result toggle: المخطط / الشكل ثلاثي الأبعاد */
-#mkResultArea{scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,88px) + 10px)}
+#mkResultArea{scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,52px) + 10px)}
 #mkResultArea .plan-view-toggle{gap:0;border:2px solid var(--sage-dark,#5f6f4f);border-radius:12px;overflow:hidden}
 #mkResultArea .plan-view-toggle .vt-btn{
   min-height:60px;font-size:1.2rem;font-weight:800;border:0;border-radius:0;
@@ -34334,8 +34372,12 @@ function foldOne(el){
     });
     if(anchor&&anchor.tagName==='LABEL'){
       /* beside the label, not inside it: keeps the field's
-         accessible name clean and label taps untouched */
+         accessible name clean and label taps untouched. R34: a
+         block label goes inline-block so the ⓘ sits on the same
+         line immediately beside the words, not on its own line. */
       anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+      if(window.getComputedStyle&&getComputedStyle(anchor).display==='block')
+        anchor.classList.add('r32-has-info');
     }else if(anchor)anchor.appendChild(btn);
     else el.parentNode.insertBefore(btn,el);
     if(anchor)anchor._r32Btn=btn;
@@ -34413,7 +34455,7 @@ if(window.MutationObserver){
 /* item 6: anchor jumps land below the sticky tabs; dock never covers
    the bottom of the details view */
 #viewPlanner [id],#viewDetails [id]{
-  scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,88px) + 12px)}
+  scroll-margin-top:calc(var(--mk-chrome-top,0px) + var(--mk-tab-bar-h,52px) + 12px)}
 #viewDetails{padding-bottom:calc(var(--mk-dock-h,120px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 28px)}
 .dock-bar{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 /* folds */
