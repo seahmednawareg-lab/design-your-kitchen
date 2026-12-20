@@ -1305,7 +1305,7 @@ if(!document.documentElement.classList.contains('mk-host'))
       <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner" aria-label="المخطط — ارسم وكلم الـ AI" title="المخطط — ارسم وكلم الـ AI">المخطط</button>
       <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1" aria-label="التفاصيل والتعديل" title="التفاصيل والتعديل">التفاصيل</button>
     </div>
-    <span class="mk-ver">نسخة<br>R34</span>
+    <span class="mk-ver">نسخة<br>R36</span>
   </div>
 </nav>
 <div id="viewPlanner">
@@ -4259,6 +4259,7 @@ window.__mkhtt = {
   buildKitchenCore: buildKitchenCore,
   getState: function(){ return state; },
   loadPlanV9: loadPlanV9,
+  redraw: render,
   version: 'mkhtt-merged-1'
 };
 
@@ -33552,12 +33553,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             e.hybShown = true;
             return Promise.reject(e);
           }
+          /* R36: the planner drawing is the source of truth for
+             sink/stove/fridge presence + wall. A drawn element
+             always counts, whatever vintage the saved form state
+             is; only an element absent from the planner too (in a
+             planner-led session) blocks, named below. */
+          try { mkSyncEssentials(mkPlannerIntent ? 'full' : 'rescue'); } catch (eSync) {}
           var items = hybAllItems();
           var missing = [];
           if (!hybFindItem(items, 'sink')) missing.push('حوض');
           if (!hybFindItem(items, 'stove')) missing.push('بوتاجاز');
           if (!hybFindItem(items, 'fridge')) missing.push('تلاجة');
-          if (missing.length) return fail('ناقص: ' + missing.join(' / ') + ' — لازم التلاتة عشان أصمّم.');
+          if (missing.length) return fail('ناقص: ' + missing.join(' / ') + ' — لازم التلاتة عشان أصمّم. ضيفه على المخطط الأول أو علّمه في التفاصيل.');
           var key = hybKeyCurrent();
           if (!key && !opts.mockReply) return fail('لازم مفتاح Gemini API الأول: ادخل على aistudio.google.com، اضغط «Get API key» واعمل مفتاح جديد، والصقه في حقل المفتاح فوق.');
           var prompt;
@@ -33941,7 +33948,120 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             area.scrollIntoView({ behavior: 'smooth', block: 'start' });
           });
         }
+        /* R36: planner → form sync for the three essentials only.
+           The form checkboxes (sink/stove/fridge per wall) are a
+           state separate from the planner list, and a saved form
+           state from an older build could say stoveA-D=false while the
+           stove is drawn on the plan — the details auto-design
+           then blocked with «ناقص: بوتاجاز» over a drawn stove.
+           'full' (planner-led session: restored planner autosave,
+           build wall model, confirm, planner «صمّم لي») makes the
+           form match the drawing exactly — presence, wall, width
+           and pinned position, the hosting wall switched to a
+           kitchen wall with the planner's length so the element
+           actually counts. 'rescue' (details «صمّم لي» with no
+           planner step this session) only fills an essential the
+           form lacks entirely from the drawing, so an independent
+           details design (preset / share link) is never moved.
+           Nothing else in the form is touched. */
+        var mkPlannerIntent = false;
+        function mkSyncEssentials(mode) {
+          if (!window.__mkhtt || !window.__mkhtt.buildKitchenCore) return;
+          var core;
+          try { core = window.__mkhtt.buildKitchenCore(); } catch (e) { return; }
+          var VIZ = { A: 'C', B: 'B', C: 'A', D: 'D' };
+          var TYPES = ['sink', 'stove', 'fridge'];
+          var byType = { sink: [], stove: [], fridge: [] };
+          (core.floorItems || []).forEach(function (f) {
+            if (byType[f.type] && f.wall && f._pl)
+              byType[f.type].push({ plan: f.wall, along: f._pl.along, offset: f._pl.offset, depth: f._pl.depth });
+          });
+          /* Drawn but not placed against a wall: it still counts —
+             fall back to its aligned/own wall, width only. */
+          var st = window.__mkhtt.getState ? window.__mkhtt.getState() : null;
+          if (st && st.list) TYPES.forEach(function (t) {
+            var drawn = st.list.filter(function (it) { return it.base === t; });
+            for (var i = byType[t].length; i < drawn.length; i++) {
+              var it = drawn[i];
+              var plan = { top: 'A', right: 'B', bottom: 'C', left: 'D' }[it.alignWall || it.wall] || 'A';
+              var rot = ((it.rot || 0) % 180 + 180) % 180;
+              byType[t].push({ plan: plan, along: Math.round(rot === 90 ? it.d : it.w),
+                offset: null, depth: Math.round(rot === 90 ? it.w : it.d) });
+            }
+          });
+          var changed = false;
+          function setV(id, val) {
+            var el = $(id);
+            if (el && String(el.value) !== String(val)) { el.value = String(val); changed = true; }
+          }
+          function setC(id, on) {
+            var el = $(id);
+            if (el && el.checked !== !!on) { el.checked = !!on; changed = true; }
+          }
+          TYPES.forEach(function (t) {
+            var T = CAP[t], items = byType[t];
+            var formHas = KEYS.some(function (V) { var el = $(t + V); return !!(el && el.checked); });
+            if (mode !== 'full' && (formHas || !items.length)) return;
+            KEYS.forEach(function (V) { setC(t + V, false); setC('dup' + T + V, false); });
+            var dupCount = {};
+            items.forEach(function (f) {
+              var vz = VIZ[f.plan]; if (!vz) return;
+              var key = t + vz;
+              dupCount[key] = (dupCount[key] || 0) + 1;
+              var n = dupCount[key];
+              if (n > 2) return;
+              if (n === 1) {
+                setC(t + vz, true);
+                setV('w' + T + vz, Math.round(f.along));
+                if (f.offset !== null && f.offset !== undefined) {
+                  setV('pm' + T + vz, 'left'); setV('pd' + T + vz, Math.round(f.offset));
+                }
+              } else {
+                setC('dup' + T + vz, true);
+                setV('w2' + T + vz, Math.round(f.along));
+                if (f.offset !== null && f.offset !== undefined) {
+                  setV('pm2' + T + vz, 'left'); setV('pd2' + T + vz, Math.round(f.offset));
+                }
+              }
+              if (t === 'fridge') {
+                setV((n === 2 ? 'h2' : 'h') + T + vz, 190);
+                setV((n === 2 ? 'dep2' : 'dep') + T + vz, Math.round(f.depth));
+                if (n === 1) setV('frType' + vz, Math.round(f.along) === 120 ? 'sbs' : 'normal');
+              }
+              /* The hosting wall must count as a kitchen wall with
+                 a real length, or the checked element still reads
+                 as absent to the design validation. */
+              setC('kit' + vz, true);
+              var planLen = core.data && core.data.room && core.data.room.walls_cm[f.plan];
+              if (planLen) setV('len' + vz, planLen);
+            });
+          });
+          if (changed) {
+            hybCfgMemo = {};
+            try { syncKitchen(); syncItemPanels(); render(); } catch (e) {}
+            try { scheduleAutosave(); } catch (e) {}
+            try { hybSyncPoints(); } catch (e) {}
+          }
+        }
+        /* Load-time normalisation, called by the planner-autosave
+           restore (which runs after this closure): an old saved
+           pair (planner drawing + stale form) is reconciled the
+           moment the page opens. A share-link design is the
+           sender's form, never overwritten by the local drawing. */
+        window.__mkSyncEssentials = function () {
+          if (mkFromLink) return;
+          mkPlannerIntent = true;
+          mkSyncEssentials('full');
+        };
+        ['buildModelBtn', 'confirmBtn'].forEach(function (id) {
+          var b = document.getElementById(id);
+          if (b) b.addEventListener('click', function () {
+            mkPlannerIntent = true;
+            try { mkSyncEssentials('full'); } catch (e) {}
+          });
+        });
         function mkRunFromPlanner() {
+          mkPlannerIntent = true;
           var keyInp = document.getElementById('mkKey');
           var typed = keyInp ? keyInp.value.trim() : '';
           if (typed) { hybKeySet(typed); keyInp.value = ''; mkKeyRefresh(); }
@@ -34586,6 +34706,14 @@ function restorePlanner(){
   var top=$('w-top');
   if(top) top.dispatchEvent(new Event('input',{bubbles:true}));
   restoring=false;
+  /* R36: redraw the restored plan immediately. The wall-input
+     event above only re-renders when a wall length actually
+     changed, so a restored custom plan on default-size walls
+     left the SVG showing the default plan until the first tap. */
+  if(window.__mkhtt&&window.__mkhtt.redraw) window.__mkhtt.redraw();
+  /* R36: reconcile the details form's sink/stove/fridge with the
+     restored drawing (old saved pairs could disagree). */
+  if(window.__mkSyncEssentials) window.__mkSyncEssentials();
 }
 restorePlanner();
 var vp=$('viewPlanner');
