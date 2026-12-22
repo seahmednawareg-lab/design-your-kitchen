@@ -328,6 +328,10 @@
          numbers and the reason in the visible line itself, so the
          title wraps instead of clipping to one line like the others. */
       .chk-move .chk-title { white-space: normal; overflow: visible; text-overflow: clip; }
+      /* R40: causal warnings show in full on the row (cause + numbers + remedy), wrapping instead of clipping */
+      .chk-causal .chk-title { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.65; }
+      #mkhtt .door-stop-toggle { cursor: pointer; }
+      #mkhtt .door-stop-toggle text { pointer-events: none; }
       /* C9 — the preset list is no longer a 264px inner-scroll box
          (only ~3 of the 30 designs were visible): it now flows with
          the page at full height in a responsive grid — one column on
@@ -1305,7 +1309,7 @@ if(!document.documentElement.classList.contains('mk-host'))
       <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner" aria-label="المخطط — ارسم وكلم الـ AI" title="المخطط — ارسم وكلم الـ AI">المخطط</button>
       <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1" aria-label="التفاصيل والتعديل" title="التفاصيل والتعديل">التفاصيل</button>
     </div>
-    <span class="mk-ver">نسخة<br>R37</span>
+    <span class="mk-ver">نسخة<br>R40</span>
   </div>
 </nav>
 <div id="viewPlanner">
@@ -1445,6 +1449,10 @@ if(!document.documentElement.classList.contains('mk-host'))
           <div class="ed-field" id="fAlign">
             <label>التسوية على الحيطة — لو القطعة في زاوية، اختار حيطة واحدة تتساوى عليها</label>
             <div class="ed-actions" id="alignBtns"></div>
+          </div>
+          <div class="ed-field" id="fDoorStop" style="display:none">
+            <label>العلب تقف عند الباب ده؟</label>
+            <div class="ed-actions"><button class="abtn" id="doorStopBtn" type="button">قف عند الباب هنا</button></div>
           </div>
           <div class="ed-actions">
             <button class="abtn" id="dupBtn" type="button">+ نسخة تانية</button>
@@ -1659,11 +1667,13 @@ var CATALOG = [
   {id:'cabinet',  group:'وحدات حرة', name:'وحدة تخزين',    kind:'floor', w:80,  d:35, dx:130, dy:255}
 ];
 var DEFAULT_ON = {door:1, balcony:1, window:1, plumbing:1, gas:1, stove:1, sink:1, fridge:1};
+/* R38: one calm colour per unit type, white name + width inside */
 var FILLS = {
-  stove:'#46545e', sink:'#8fc0b8', fridge:'#b3c5d1', dishwasher:'#ccd6dd', washer:'#ccd6dd',
-  oven:'#5f707a', freezer:'#b3c5d1', island:'#dec08d', table:'#dec08d', cabinet:'#d3bd97'
+  stove:'#3f4a52', sink:'#2e7d74', fridge:'#7d94a8', dishwasher:'#5d7d8c', washer:'#6b8a9e',
+  oven:'#4a4238', freezer:'#7e97a3', island:'#a97c50', table:'#b0824f', cabinet:'#7d8b6a'
 };
-var LABEL_DARK = {stove:'#fff', oven:'#fff'};
+var LABEL_DARK = {stove:'#fff', sink:'#fff', fridge:'#fff', dishwasher:'#fff', washer:'#fff',
+  oven:'#fff', freezer:'#fff', island:'#fff', table:'#fff', cabinet:'#fff'};
 
 var uidSeq = 1;
 function makeInst(c){
@@ -2074,23 +2084,23 @@ function drawPlan(){
   el('rect', {x:-PAD, y:-PAD, width:w+PAD*2, height:26, fill:rulerBg}, svg);
   el('rect', {x:-PAD, y:-PAD, width:26, height:h+PAD*2, fill:rulerBg}, svg);
   var x, y;
-  for (x=0; x<=w; x+=10){
-    var major = x % 100 === 0;
-    el('line', {x1:x, y1:-PAD+26, x2:x, y2:-PAD+26-(major?11:6), stroke:ink2, 'stroke-width':major?1.1:.7}, svg);
-    if (x % 50 === 0) { var tx = txt(svg, x, -PAD+11, fmt(x), {'text-anchor':'middle','font-size':10.5, fill:ink2}); tx.setAttribute('direction','ltr'); }
+  /* R38: quiet rulers — a tick + number every 50 cm only */
+  for (x=0; x<=w; x+=50){
+    el('line', {x1:x, y1:-PAD+26, x2:x, y2:-PAD+17, stroke:ink2, 'stroke-width':.8, opacity:.55}, svg);
+    var tx = txt(svg, x, -PAD+11, fmt(x), {'text-anchor':'middle','font-size':10.5, fill:ink2, opacity:.8}); tx.setAttribute('direction','ltr');
   }
-  for (y=0; y<=h; y+=10){
-    var majorY = y % 100 === 0;
-    el('line', {x1:-PAD+26, y1:y, x2:-PAD+26-(majorY?11:6), y2:y, stroke:ink2, 'stroke-width':majorY?1.1:.7}, svg);
-    if (y % 50 === 0) { var ty = txt(svg, -PAD+11, y+3.5, fmt(y), {'text-anchor':'middle','font-size':10.5, fill:ink2}); ty.setAttribute('direction','ltr'); }
+  for (y=0; y<=h; y+=50){
+    el('line', {x1:-PAD+26, y1:y, x2:-PAD+17, y2:y, stroke:ink2, 'stroke-width':.8, opacity:.55}, svg);
+    var ty = txt(svg, -PAD+11, y+3.5, fmt(y), {'text-anchor':'middle','font-size':10.5, fill:ink2, opacity:.8}); ty.setAttribute('direction','ltr');
   }
   txt(svg, -PAD+13, -PAD+13, 'سم', {'text-anchor':'middle','font-size':10, fill:ink2, 'font-weight':'bold'});
 
   /* أرضية + جريد */
   el('polygon', {points: c.TL.x+','+c.TL.y+' '+c.TR.x+','+c.TR.y+' '+c.BR.x+','+c.BR.y+' '+c.BL.x+','+c.BL.y, fill:paper, stroke:'none'}, svg);
   var g = el('g', {'clip-path':'url(#roomClip)'}, svg);
-  for (x=0; x<=w; x+=10) el('line', {x1:x, y1:-4, x2:x, y2:h+4, stroke: x%100===0?gridM:gridC, 'stroke-width': x%100===0?1.1:.55}, g);
-  for (y=0; y<=h; y+=10) el('line', {x1:-4, y1:y, x2:w+4, y2:y, stroke: y%100===0?gridM:gridC, 'stroke-width': y%100===0?1.1:.55}, g);
+  /* R38: 50 cm grid only, faint — the units carry the drawing */
+  for (x=50; x<w; x+=50) el('line', {x1:x, y1:-4, x2:x, y2:h+4, stroke:gridC, 'stroke-width':.6, opacity:.5}, g);
+  for (y=50; y<h; y+=50) el('line', {x1:-4, y1:y, x2:w+4, y2:y, stroke:gridC, 'stroke-width':.6, opacity:.5}, g);
 
   /* الحوائط — الخط هو وش الحيطة من جوّه، والسماكة برّاه */
   el('polygon', {points: c.TL.x+','+c.TL.y+' '+c.TR.x+','+c.TR.y+' '+c.BR.x+','+c.BR.y+' '+c.BL.x+','+c.BL.y,
@@ -2120,27 +2130,27 @@ function drawPlan(){
       transform:'translate('+ctr2.x+','+ctr2.y+') rotate('+(it.rot||0)+')'}, svg);
     var sel = state.selected === it.uid;
     el('rect', {x:-it.w/2, y:-it.d/2, width:it.w, height:it.d, rx:3,
-      fill: FILLS[cc.id] || '#ccd6dd', stroke: sel?amber:wallC, 'stroke-width': sel?3:1.4}, grp);
+      fill: FILLS[cc.id] || '#7d94a8', stroke: sel?amber:'rgba(255,255,255,.85)', 'stroke-width': sel?3:1.2}, grp);
     var labelColor = LABEL_DARK[cc.id] || ink;
     if (cc.id === 'stove'){
       [[-.23,-.23],[.23,-.23],[-.23,.23],[.23,.23]].forEach(function(p,i){
-        el('circle', {cx:it.w*p[0], cy:it.d*p[1], r: i%3===0?8.5:6, fill:'none', stroke:'#e8eef1','stroke-width':1.6}, grp);
+        el('circle', {cx:it.w*p[0], cy:it.d*p[1], r: i%3===0?8.5:6, fill:'none', stroke:'rgba(255,255,255,.75)','stroke-width':1.4}, grp);
       });
     }
     if (cc.id === 'sink'){
-      el('rect', {x:-it.w/2+7, y:-it.d/2+7, width:it.w-14, height:it.d-14, rx:8, fill:'none', stroke:ink,'stroke-width':1.3, opacity:.55}, grp);
-      el('circle', {cx:0, cy:0, r:3.4, fill:ink, opacity:.55}, grp);
+      el('rect', {x:-it.w/2+7, y:-it.d/2+7, width:it.w-14, height:it.d-14, rx:8, fill:'none', stroke:'#fff','stroke-width':1.2, opacity:.6}, grp);
+      el('circle', {cx:0, cy:0, r:3.4, fill:'#fff', opacity:.6}, grp);
     }
     if (cc.id === 'fridge' || cc.id === 'freezer'){
-      el('line', {x1:-it.w/2, y1:-it.d/2+it.d*.34, x2:it.w/2, y2:-it.d/2+it.d*.34, stroke:ink,'stroke-width':1.2, opacity:.5}, grp);
+      el('line', {x1:-it.w/2, y1:-it.d/2+it.d*.34, x2:it.w/2, y2:-it.d/2+it.d*.34, stroke:'#fff','stroke-width':1.1, opacity:.55}, grp);
     }
     if (cc.id === 'washer' || cc.id === 'dishwasher'){
-      el('circle', {cx:0, cy:3, r:Math.min(it.w,it.d)*.26, fill:'none', stroke:ink,'stroke-width':1.3, opacity:.5}, grp);
+      el('circle', {cx:0, cy:3, r:Math.min(it.w,it.d)*.26, fill:'none', stroke:'#fff','stroke-width':1.2, opacity:.55}, grp);
     }
     var nm = dispName(it);
     var nameSize = Math.min(13.5, it.w / Math.max(3.2, nm.length) * 1.9);
     txt(grp, 0, -1, nm, {'text-anchor':'middle','font-size':Math.max(9.5,nameSize),'font-weight':'bold', fill:labelColor});
-    txt(grp, 0, 13, fmt(it.w)+'×'+fmt(it.d), {'text-anchor':'middle','font-size':9.5, fill:labelColor, opacity:.85});
+    txt(grp, 0, 13, fmt(it.w)+' سم', {'text-anchor':'middle','font-size':10, fill:labelColor, opacity:.9});
     if (sel){
       el('circle', {'class':'handle','data-id':it.uid, cx:it.w/2, cy:it.d/2, r:7.5, fill:amber, stroke:'#fff','stroke-width':2, cursor:'nwse-resize'}, grp);
     }
@@ -2167,7 +2177,7 @@ function drawPlan(){
         el('circle', {cx:-3.6, cy:0, r:3.1, fill:'#2b7fb8'}, pg);
         el('circle', {cx:3.6, cy:0, r:3.1, fill:'#c0452f'}, pg);
       }
-      txt(pg, 0, s * 22 + (s>0?4:-2), dispName(it),
+      if (sel) txt(pg, 0, s * 22 + (s>0?4:-2), dispName(it),
         {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: cc.id==='gas' ? amber : teal,
          'pointer-events':'none'});
       return;
@@ -2198,9 +2208,51 @@ function drawPlan(){
     }
     if (sel) el('rect', {x:-3, y:-9, width:ow+6, height:18, fill:'none', stroke:amber,'stroke-width':2,'stroke-dasharray':'5 3', rx:3}, grp);
     var lx = ow/2, ly = s * 20;
-    txt(grp, lx, ly + (s>0?4:-2), dispName(it) + ' ' + fmt(ow),
-      {'text-anchor':'middle','font-size':11.5,'font-weight':'bold', fill: sel?amber:ink,
-       'pointer-events':'none'});
+    /* R38 repair: اسم الفتحة ما يغطيش اسم وحدة أرضية — الشباك فوق
+       البوتاجاز كان اسمه «شباك 120» مرسوم فوق «بوتاجاز» وعرضها.
+       لو صندوق الاسم جوّه الأوضة هيخبط في صندوق اسم أي وحدة
+       أرضية، الاسم بيتنقل برّه خط الحيطة (فوقها) بهالة ورقية
+       تخليه مقروء فوق شريط السماكة، وبعيد عن اسم بُعد الحيطة. */
+    var lblTxt = dispName(it) + ' ' + fmt(ow);
+    var lblHalf = lblTxt.length * 3.6 + 4;
+    var lcX = ox + geo.dx * lx - geo.dy * (ly + (s > 0 ? 0 : -6));
+    var lcY = oy + geo.dy * lx + geo.dx * (ly + (s > 0 ? 0 : -6));
+    var lEx = Math.abs(geo.dx) * lblHalf + Math.abs(geo.dy) * 8;
+    var lEy = Math.abs(geo.dy) * lblHalf + Math.abs(geo.dx) * 8;
+    var clash = state.list.some(function(fi){
+      var fc = cat(fi.base);
+      if (fc.kind !== 'floor') return false;
+      var fhw = Math.max(dispName(fi).length * 4.2, 22), fhh = 15;
+      var ra = Math.abs(Math.sin(rotRad(fi))), rb = Math.abs(Math.cos(rotRad(fi)));
+      var ex = fhw * rb + fhh * ra, ey = fhw * ra + fhh * rb;
+      var fcx = fi.x + fi.w / 2, fcy = fi.y + fi.d / 2 + 6;
+      return lcX - lEx < fcx + ex && lcX + lEx > fcx - ex &&
+             lcY - lEy < fcy + ey && lcY + lEy > fcy - ey;
+    });
+    var lattrs = {'text-anchor':'middle','font-size':11.5,'font-weight':'bold',
+      fill: sel?amber:ink, 'pointer-events':'none'};
+    if (clash){
+      ly = -s * 15;
+      lattrs.stroke = paper; lattrs['stroke-width'] = 3.5; lattrs['paint-order'] = 'stroke';
+    }
+    txt(grp, lx, ly + (s>0?4:-2), lblTxt, lattrs);
+    /* R40: «قف عند الباب هنا» as a visible tap target on the plan
+       itself, beside every entry door. Default = continue past the
+       door; tapping the pill toggles it.stop (kitchenStop), the
+       same state the words channel sets. The stopped state is
+       marked on the plan: filled pill + amber bar across the
+       opening. Dragging the door itself is untouched. */
+    if (cc.id === 'door'){
+      if (it.kitchenStop) el('line', {x1:0, y1:0, x2:ow, y2:0, stroke:amber, 'stroke-width':5, opacity:.85}, grp);
+      var pillW = 156, pillY = s * 60;
+      var pill = el('g', {'class':'door-stop-toggle', 'data-id':it.uid, role:'button',
+        'aria-label': it.kitchenStop ? 'المطبخ واقف عند الباب — دوس عشان تكمّل بعد الباب' : 'قف عند الباب هنا'}, grp);
+      el('rect', {x:ow/2 - pillW/2, y:pillY - 22, width:pillW, height:44, rx:22,
+        fill: it.kitchenStop ? amber : card, stroke:amber, 'stroke-width':1.8}, pill);
+      txt(pill, ow/2, pillY + 5.5,
+        it.kitchenStop ? '✓ واقف عند الباب — كمّل؟' : '⏸ قف عند الباب هنا',
+        {'text-anchor':'middle','font-size':14.5,'font-weight':'bold', fill: it.kitchenStop ? '#fff' : ink});
+    }
   });
 
   applyViewBox();
@@ -2308,6 +2360,16 @@ function syncEditor(){
   document.getElementById('lblWidth').textContent = c.kind === 'opening' ? 'عرض الفتحة (سم)' : 'العرض (سم)';
   document.getElementById('lblOffset').textContent = c.kind === 'wallpoint' ? 'بعد النقطة من الزاوية (سم)' : 'بعده من الزاوية (سم)';
   document.getElementById('rotateBtn').style.display = c.kind === 'floor' ? '' : 'none';
+  /* R40: the same stop toggle in the editor, for the selected door */
+  var fStop = document.getElementById('fDoorStop');
+  if (fStop){
+    fStop.style.display = it.base === 'door' ? '' : 'none';
+    var stopBtn = document.getElementById('doorStopBtn');
+    if (stopBtn){
+      stopBtn.textContent = it.kitchenStop ? '✓ واقف عند الباب — كمّل بعد الباب' : '⏸ قف عند الباب هنا';
+      stopBtn.classList.toggle('on', !!it.kitchenStop);
+    }
+  }
   hint.textContent = posText(it) + '.' + (c.kind === 'wallpoint' ? ' اسحب النقطة بإيدك على المخطط ولف بيها حوالين الزوايا وهتنتقل للحيطة اللي تقرّب منها.' : c.kind === 'opening' ? ' اسحب الفتحة بإيدك على المخطط ولف بيها حوالين الزوايا وهتنتقل للحيطة اللي تقرّب منها.' : c.kind === 'floor' ? ' قرّبها من أي حيطة وهتاخد ميلها وتلزق فيها لوحدها، ولو وقفت في زاوية اختار من «التسوية على الحيطة» تحت تتساوى على أنهي واحدة.' : '');
   var nameIn = document.getElementById('inName');
   if (document.activeElement !== nameIn) nameIn.value = it.name || '';
@@ -2403,6 +2465,11 @@ document.querySelectorAll('[data-step]').forEach(function(b){
     setDim(parts[0], cur + parseInt(parts[1], 10));
   });
 });
+document.getElementById('doorStopBtn').addEventListener('click', function(){
+  var it = inst(state.selected); if (!it || it.base !== 'door') return;
+  it.kitchenStop = !it.kitchenStop;
+  render();
+});
 document.getElementById('dupBtn').addEventListener('click', function(){
   var it = inst(state.selected); if (!it) return;
   var copy = addInstance(it.base);
@@ -2441,6 +2508,18 @@ function toCm(evt){
 }
 var drag = null;
 svg.addEventListener('pointerdown', function(e){
+  /* R40: tap the door pill = toggle stop-at-door; never starts a drag */
+  var pillT = e.target.closest ? e.target.closest('.door-stop-toggle') : null;
+  if (pillT){
+    var pit = inst(parseInt(pillT.getAttribute('data-id'), 10));
+    if (pit && pit.base === 'door'){
+      pit.kitchenStop = !pit.kitchenStop;
+      state.selected = pit.uid;
+      render();
+    }
+    e.preventDefault();
+    return;
+  }
   var handle = e.target.closest ? e.target.closest('.handle') : null;
   var grp = e.target.closest ? e.target.closest('.item') : null;
   var p = toCm(e);
@@ -3306,6 +3385,9 @@ function buildKitchenCore(){
     /* R6f2 (F-NEW-1a): المفصلة جزء من بيانات الفتحة — الباب/البلكونة
        بياخد مفصلة العنصر أو "left" افتراضيًا (عقد v10) */
     if (it.base !== 'window') o.hinge = it.hinge || 'left';
+    /* R40: a door marked «قف عند الباب هنا» on the plan carries
+       kitchen_stop in the data — the same state the words set. */
+    if (it.base === 'door' && it.kitchenStop) o.kitchen_stop = true;
     return o;
   });
   data.fixed_points = state.list.filter(function(it){
@@ -3479,12 +3561,18 @@ function buildAiText(){
         openParts.push('wall ' + vz + ': open' + vz + ' "' + OPEN_V8[it.base] + '", openW' + vz + ' "' +
           Math.round(it.w) + '", openDist' + vz + ' "' + planOffsetOf(it.wall, it.offset, it.w) +
           '", openDir' + vz + ' "left", hinge' + vz + ' "' + (it.base === 'window' ? '' : (it.hinge || 'left')) +
-          '", stop' + vz + ' (k="c"; value decided from the user\'s words under the door-stop rule below), stopGap' + vz + ' (k="v", cm, default "0"; value decided from the user\'s words under the wish-channels rule below)');
+          '", stop' + vz + (it.base === 'door' && it.kitchenStop
+            ? ' true (k="c"; exact — the user marked this door «قف عند الباب هنا» on the plan; only clear words «كمّل بعد الباب» override it)'
+            : ' (k="c"; value decided from the user\'s words under the door-stop rule below)')
+          + ', stopGap' + vz + ' (k="v", cm, default "0"; value decided from the user\'s words under the wish-channels rule below)');
       } else if (openCount[vz] === 2){
         openParts.push('wall ' + vz + ' (second opening): open2' + vz + ' "' + OPEN_V8[it.base] + '", open2W' + vz + ' "' +
           Math.round(it.w) + '", open2Dist' + vz + ' "' + planOffsetOf(it.wall, it.offset, it.w) +
           '", open2Dir' + vz + ' "left", hinge2' + vz + ' "' + (it.base === 'window' ? '' : (it.hinge || 'left')) +
-          '", stop2' + vz + ' (k="c"; value decided from the user\'s words under the door-stop rule below), stop2Gap' + vz + ' (k="v", cm, default "0"; value decided from the user\'s words under the wish-channels rule below)');
+          '", stop2' + vz + (it.base === 'door' && it.kitchenStop
+            ? ' true (k="c"; exact — the user marked this door «قف عند الباب هنا» on the plan; only clear words «كمّل بعد الباب» override it)'
+            : ' (k="c"; value decided from the user\'s words under the door-stop rule below)')
+          + ', stop2Gap' + vz + ' (k="v", cm, default "0"; value decided from the user\'s words under the wish-channels rule below)');
       }
     });
   });
@@ -3496,7 +3584,10 @@ function buildAiText(){
   data.openings.forEach(function(o){
     var tail = ' on wall ' + VIZ_OF_PLAN[o.wall] + ' (visualizer; plan wall ' + o.wall + '), ' + o.width_cm + ' cm wide: ';
     if (o.type === 'door')
-      req.push('- Meaning — entry door' + tail + 'people enter the kitchen through this door; never block it; by default the kitchen run continues past this door — it ends here only if the user\'s words clearly ask for that (door-stop rule below).');
+      req.push('- Meaning — entry door' + tail + 'people enter the kitchen through this door; never block it; '
+        + (o.kitchen_stop
+          ? 'the user marked THIS door «قف عند الباب هنا» on the plan (kitchen_stop true in the data): the kitchen run ends at this door, keeping the side the run comes from — unless the user\'s words clearly say «كمّل بعد الباب».'
+          : 'by default the kitchen run continues past this door — it ends here only if the user\'s words clearly ask for that (door-stop rule below).'));
     else if (o.type === 'balcony_door')
       req.push('- Meaning — balcony door' + tail + 'this is the way out to the balcony; keep a passage of at least 91 cm clear.');
     else if (o.type === 'window')
@@ -4406,6 +4497,7 @@ render();
           </div>
           <div class="view-toggle plan-view-toggle" role="group" aria-label="نتيجة التصميم: المخطط أو الشكل ثلاثي الأبعاد">
             <button type="button" id="viewPlanBtn" class="vt-btn active" aria-pressed="true">المخطط</button>
+            <button type="button" id="viewElevBtn" class="vt-btn" aria-pressed="false">حيطة حيطة</button>
             <button type="button" id="viewIsoBtn" class="vt-btn" aria-pressed="false">الشكل ثلاثي الأبعاد</button>
           </div>
           <details class="fold">
@@ -4414,7 +4506,13 @@ render();
           </details>
 
           <div id="planBox"></div>
+          <div id="elevWrap" style="display:none"></div>
           <div id="isoWrap" style="display:none">
+            <div class="iso-door-bar">
+              <button type="button" id="isoOpenAll" class="vt-btn">فتح الكل</button>
+              <button type="button" id="isoCloseAll" class="vt-btn">قفل الكل</button>
+              <span class="iso-door-hint">دوس على أي وحدة تفتح وتقفل</span>
+            </div>
             <div id="isoEmpty"></div>
             <div class="iso-grid" id="isoGrid">
               <figure class="iso-view">
@@ -9772,9 +9870,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (sg.w - cutS > 0.01 && sg.w - cutS < 30) cutS = sg.w;
               var idxS = list.indexOf(sg);
               if (idxS < 0) return;
+              /* R40: no silent shrink/drop — the carousel's counted
+                 width eating a flexible unit is named, with numbers. */
               if (cutS >= sg.w - 0.01) {
+                notes.push('ظبطنا حيطة ' + name + ': شيلنا ' + (LABEL[sg.type] || sg.type) + ' '
+                  + Math.round(sg.w) + ' سم عشان وحدة الركن الدوّارة بتتحسب بعرضها الكامل والحيطة كانت زايدة '
+                  + Math.round(excessS) + ' سم عن طولها');
                 list.splice(idxS, 1, { type: 'empty', s: sg.s, w: sg.w });
               } else {
+                notes.push('ظبطنا حيطة ' + name + ': صغّرنا ' + (LABEL[sg.type] || sg.type) + ' من '
+                  + Math.round(sg.w) + ' لـ ' + Math.round(sg.w - cutS)
+                  + ' سم عشان وحدة الركن الدوّارة بتتحسب بعرضها الكامل والحيطة كانت زايدة '
+                  + Math.round(excessS) + ' سم عن طولها');
                 sg.w -= cutS;
                 list.splice(idxS + 1, 0, { type: 'empty', s: sg.s + sg.w, w: cutS });
               }
@@ -12207,7 +12314,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         }
         // An iso box palette (front / top / side) from one colour.
         function shadeTriad(hex) {
-          return { f: hex, t: mixHex(hex, '#ffffff', 0.13), c: mixHex(hex, '#000000', 0.15) };
+          /* R40: deeper 3D read — top face catches more light,
+             side face falls further into shade. */
+          return { f: hex, t: mixHex(hex, '#ffffff', 0.22), c: mixHex(hex, '#000000', 0.24) };
         }
         // A plan fill from one colour: mixed toward white (a touch
         // toward black for the types that sit darker), with a
@@ -12312,7 +12421,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         buildSwatches('swSecond', 'inColor2', 'inColor2On');
 
         function renderIso(cfgs, layouts, W, Dp, flip, targetId, isl) {
-          var C30 = 0.8660254, S30 = 0.5, INK = '#33302a', BRASS = '#a97f2f', LN = 'rgba(40,36,28,.45)';
+          var C30 = 0.8660254, S30 = 0.5, INK = '#33302a', BRASS = '#8a6420', LN = 'rgba(40,36,28,.45)';
           // flip=false: camera over the فوق/شمال corner — فوق + شمال are the
           // full-height back walls. flip=true: camera over the opposite
           // تحت/يمين corner — تحت + يمين become the back walls instead.
@@ -12371,7 +12480,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           }
           function pts(a) { return a.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
           function poly(a, fill, extra) {
-            return '<polygon points="' + pts(a) + '" fill="' + fill + '" ' + (extra || ('stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"')) + '/>';
+            return '<polygon points="' + pts(a) + '" fill="' + fill + '" ' + (extra || ('stroke="rgba(40,36,28,.55)" stroke-width="1.1" stroke-linejoin="round"')) + '/>';
           }
           function line(a, b, color, w, dash) {
             return '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="' + color + '" stroke-width="' + w + '"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
@@ -13133,8 +13242,16 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var h = '';
             if (capHigh) h += poly([wp(wall, s1, v0, z0), wp(wall, s1, v1, z0), wp(wall, s1, v1, z1), wp(wall, s1, v0, z1)], pal.c);
             else h += poly([wp(wall, s0, v1, z0), wp(wall, s0, v0, z0), wp(wall, s0, v0, z1), wp(wall, s0, v1, z1)], pal.c);
-            h += poly([wp(wall, s0, v1, z0), wp(wall, s1, v1, z0), wp(wall, s1, v1, z1), wp(wall, s0, v1, z1)], pal.f);
+            /* R38: tag real unit fronts so a tap can open/close them */
+            h += poly([wp(wall, s0, v1, z0), wp(wall, s1, v1, z0), wp(wall, s1, v1, z1), wp(wall, s0, v1, z1)], pal.f,
+              (z1 - z0 >= 35 && s1 - s0 >= 24)
+                ? 'class="r38-unit" stroke="' + INK + '" stroke-width="1.3" stroke-linejoin="round"'
+                : undefined);
             h += poly([wp(wall, s0, v0, z1), wp(wall, s1, v0, z1), wp(wall, s1, v1, z1), wp(wall, s0, v1, z1)], pal.t);
+            /* R40: light catches the front's top edge, shadow
+               gathers at its foot — depth without new geometry. */
+            h += line(wp(wall, s0, v1, z1 - 0.6), wp(wall, s1, v1, z1 - 0.6), 'rgba(255,255,255,.38)', 1.5);
+            if (z0 < 2) h += line(wp(wall, s0, v1, 1.2), wp(wall, s1, v1, 1.2), 'rgba(40,36,28,.30)', 2.2);
             if (detail) {
               // R10-1f2: room clipping applies to the DETAIL
               // too, not just the shell — in view 2 a far-wall
@@ -14932,7 +15049,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
 
           var parts = [];
           // Wood floor
-          parts.push(poly([P(0, 0, 0), P(W, 0, 0), P(W, Dp, 0), P(0, Dp, 0)], '#cfa878', 'stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"'));
+          parts.push(poly([P(0, 0, 0), P(W, 0, 0), P(W, Dp, 0), P(0, Dp, 0)], '#c69c66', 'stroke="' + INK + '" stroke-width="2.2" stroke-linejoin="round"'));
           for (var fy = 45; fy < Dp; fy += 45) parts.push(line(P(0, fy, 0), P(W, fy, 0), 'rgba(122,90,50,.35)', 1));
           for (var fx = 90; fx < W; fx += 90) parts.push(line(P(fx, 0, 0), P(fx, Dp, 0), 'rgba(122,90,50,.18)', 1));
           // Door swings on the floor — back walls only; a door on a hidden
@@ -14960,8 +15077,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             var lenP = Math.min((cfgs[wall] && cfgs[wall].L) || roomAlongP, roomAlongP);
             return poly([wp(wall, 0, 0, 0), wp(wall, lenP, 0, 0), wp(wall, lenP, 0, ceilH), wp(wall, 0, 0, ceilH)], fill, extra);
           }
-          parts.push(panel(backWalls[0], '#e9dec3'));
-          parts.push(panel(backWalls[1], '#f2e9d3'));
+          /* R40: the two back walls take clearly different tones
+             (one in shade, one lit) so the corner reads in depth. */
+          parts.push(panel(backWalls[0], '#e0d0a9'));
+          parts.push(panel(backWalls[1], '#f6efdb'));
           // Openings on the back walls: window above counter height, door as a recess
           backWalls.forEach(function (wall) {
             opens[wall].forEach(function (op) {
@@ -19385,7 +19504,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
                 }
                 var clearLo = fridgeObs(-1), clearHi = fridgeObs(1);
                 var tightSide = (clearHi !== null && clearHi < 6.4) || (clearLo !== null && clearLo < 6.4);
-                if (tightSide) r22.push('التلاجة على حيطة ' + WNAME[k] + ' في آخر الصف جنب حيطة أو ركن: بابها محتاج خلوص ٦٫٤ سم على الأقل جنب الحيطة عشان يفتح براحته ويتشال درج الخضار (KitchenAid) — اتأكد إن الخلوص ده موجود بره مقاس التلاجة نفسه');
+                if (tightSide) r22.push('التلاجة على حيطة ' + WNAME[k] + ' في آخر الصف جنب حيطة أو ركن: الخلوص الحالي '
+                  + (Math.round(Math.min(clearHi === null ? 99 : clearHi, clearLo === null ? 99 : clearLo) * 10) / 10)
+                  + ' سم بس، وبابها محتاج خلوص ٦٫٤ سم على الأقل جنب الحيطة عشان يفتح براحته ويتشال درج الخضار (KitchenAid) — اتأكد إن الخلوص ده موجود بره مقاس التلاجة نفسه');
                 var sandL = nbL && nbL.type !== 'empty' && nbL.type !== 'gap' && nbL.type !== 'door';
                 var sandR = nbR && nbR.type !== 'empty' && nbR.type !== 'gap' && nbR.type !== 'door';
                 if (sandL && sandR) r22.push('التلاجة على حيطة ' + WNAME[k] + ' محصورة بين علبتين من الناحيتين بلا أي خلوص: التلاجة محتاجة ١٫٣ سم فاضي على كل جانب للتهوية ولسهولة التركيب (KitchenAid) — وسّع خانة التلاجة ٣ سم على الأقل');
@@ -20133,6 +20254,298 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         // is hidden — it is just said plainly, with the numbers moved
         // into the on-demand detail.
         function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+        /* R40 — causal warnings: cause + actual number vs needed
+           number + concrete remedy, in the visible row itself (not
+           only behind «التفاصيل»). Numbers are parsed from the
+           rule's own message — OUR rules and OUR numbers, unchanged;
+           this layer only says them plainly and computes the delta
+           the remedy needs. Returns null for rules whose message
+           carries no honest actual/needed pair, and those keep
+           their existing plain sentence. */
+        function causalCheckText(c) {
+          if (c.st !== 'warn' && c.st !== 'err') return null;
+          var t = c.txt || '';
+          var w = t.replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); })
+                   .replace(/٫/g, '.');
+          function A(n) { return arNum(Math.round(n * 10) / 10); }
+          var m, out = [];
+          if (c.n === 'R1') {
+            m = w.match(/الأضلاع (\d+) \/ (\d+) \/ (\d+) سم، والمجموع (\d+)/);
+            if (m) {
+              var legs = [['الحوض والبوتاجاز', +m[1]], ['البوتاجاز والتلاجة', +m[2]], ['التلاجة والحوض', +m[3]]];
+              legs.forEach(function (lg) {
+                if (lg[1] > 274) out.push('المسافة بين ' + lg[0] + ' ' + A(lg[1]) + ' سم — أطول من ٢٧٤، فهتفضل رايح جاي بينهم؛ قرّبهم من بعض ' + A(lg[1] - 274) + ' سم على الأقل');
+                else if (lg[1] < 122) out.push('المسافة بين ' + lg[0] + ' ' + A(lg[1]) + ' سم — أقصر من ١٢٢، فهيزحموا بعض وانت شغال؛ بعّدهم عن بعض ' + A(122 - lg[1]) + ' سم على الأقل');
+              });
+              if (+m[4] > 792) out.push('مجموع أضلاع مثلث العمل ' + A(+m[4]) + ' سم — أزيد من ٧٩٢ بـ' + A(+m[4] - 792) + ' سم؛ قرّب الحوض والبوتاجاز والتلاجة من بعض');
+            }
+            var cross = w.match(/ضلع ([^؛]+?) بيعدّي جوّه ([^؛]+?) بطول (\d+) سم/g);
+            if (cross) cross.forEach(function (seg) {
+              var cm = seg.match(/ضلع (.+?) بيعدّي جوّه (.+?) بطول (\d+) سم/);
+              if (cm) out.push('طريقك بين ' + cm[1] + ' بيعدّي جوّه ' + cm[2] + ' بطول ' + A(+cm[3]) + ' سم — المسموح ٣٠ سم بس؛ حرّك ' + cm[2] + ' أو الأجهزة عشان تعدّي من برّاها');
+            });
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R2') {
+            var re2 = /(ممر العمل [^=؛]+|ممر المرور في اتجاه [^=؛]+|المسافة بين [^=؛]+|المسافة بين ذراعي حرف U [^=؛]+|مطبخ حرف U: المسافة [^=؛]+) = (\d+) سم — (?:أقل من|المطلوب ≥) (\d+)/g;
+            while ((m = re2.exec(w))) {
+              var what = m[1].replace(/^مطبخ حرف U: /, '').trim();
+              var act = +m[2], need = +m[3];
+              if (act >= need) continue;
+              var why = need >= 152 ? 'ضيّق على طباخين يشتغلوا قصاد بعض'
+                : (need >= 107 || what.indexOf('ممر العمل') >= 0) ? 'ضيّق على فتح غسالة الأطباق والفرن وانت واقف قدّامهم'
+                : 'ضيّق على المشي والحركة';
+              out.push(what + ' ' + A(act) + ' سم — ' + why + '، محتاج ' + A(need) + ' على الأقل؛ وسّعه ' + A(need - act) + ' سم (كبّر الأوضة أو صغّر/حرّك الجزيرة أو قلّل عمق العلب)');
+            }
+            m = w.match(/ممران بيتقابلوا بزاوية قائمة \((\d+) و(\d+) سم\)/);
+            if (m) out.push('الممران اللي بيتقابلوا عند الركن ' + A(+m[1]) + ' و' + A(+m[2]) + ' سم — الاتنين أضيق من ١٠٧، فالحركة عند الركن هتزنق؛ وسّع واحد فيهم على الأقل لحد ١٠٧');
+            m = w.match(/المسافة بين (.+?) وحيطة (\S+) = (\d+) سم — أقل من 91 \(ممر مرور\)/);
+            if (m && !out.some(function (x) { return x.indexOf(A(+m[3]) + ' سم') >= 0; }))
+              out.push('المسافة بين ' + m[1] + ' وحيطة ' + m[2] + ' ' + A(+m[3]) + ' سم — أقل من ٩١، فالحتة دي هتبقى ميتة؛ قرّب ' + m[1] + ' من الحيطة أو بعّدها لحد ما الممر يبقى ٩١ على الأقل');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R14') {
+            m = w.match(/المسافة بين الجدارين (\d+) سم — أقل من 180 سم المرجعية لمطبخ الممر، والممر الصافي (\d+) سم/);
+            if (m) return 'المسافة بين الجدارين ' + A(+m[1]) + ' سم والممر الصافي بين العلب ' + A(+m[2]) + ' سم — مطبخ الممر محتاج ١٨٠ سم بين الجدارين على الأقل عشان الممر يبقى عملي؛ كبّر المسافة ' + A(180 - +m[1]) + ' سم أو خلّي المطبخ على حيطة واحدة.';
+            return null;
+          }
+          if (c.n === 'R3') {
+            function landingPair(label, needHi, needLo, why) {
+              var re = new RegExp('جنب ' + label + '[^؛]*?رخامة (\\d+) / (\\d+) سم');
+              var mm = w.match(re);
+              if (!mm) return;
+              var a = +mm[1], b = +mm[2], hi = Math.max(a, b), lo = Math.min(a, b);
+              var fix = [];
+              if (hi < needHi) fix.push('زوّد الجهة الأوسع ' + A(needHi - hi) + ' سم');
+              if (lo < needLo) fix.push('زوّد الجهة الأضيق ' + A(needLo - lo) + ' سم');
+              out.push('الرخامة جنب ' + label.replace(/\\s/g, ' ') + ' ' + A(a) + ' / ' + A(b) + ' سم — ' + why + '، محتاج ' + A(needHi) + ' على جهة و' + A(needLo) + ' على التانية؛ ' + fix.join(' و'));
+            }
+            landingPair('الحوض', 61, 46, 'مش كفاية تحط الحلل والصواني وانت بتغسل');
+            landingPair('البوتاجاز', 38, 30, 'مش كفاية تنزّل حلة سخنة من على النار بأمان');
+            m = w.match(/جنب (التلاجة|الفريزر)[^؛]*?رخامة (\d+) سم بس/);
+            if (m) out.push('الرخامة جنب ' + m[1] + ' ' + A(+m[2]) + ' سم بس — محتاج ٣٨ سم على جهة المقبض تحط عليها وانت بتطلّع من ' + m[1] + '؛ زوّدها ' + A(38 - +m[2]) + ' سم');
+            m = w.match(/مساحة التحضير المتصلة جنب الحوض[^؛]*? (\d+) سم بس/);
+            if (m) out.push('سطح التحضير المتصل جنب الحوض ' + A(+m[1]) + ' سم بس — محتاج ٩١ سم متصلة ملاصقة للحوض عشان تجهّز براحتك؛ زوّده ' + A(91 - +m[1]) + ' سم');
+            m = w.match(/غسالة الأطباق[^؛]*?بعيدة عن الحوض (\d+) سم/);
+            if (m) out.push('غسالة الأطباق بعيدة عن الحوض ' + A(+m[1]) + ' سم — أبعد من ٩١، فالصرف والتحميل هيبقوا متعبين؛ قرّبها من الحوض ' + A(+m[1] - 91) + ' سم على الأقل');
+            if (/غسالة الأطباق[^؛]*على حيطة تانية غير الحوض/.test(w))
+              out.push('غسالة الأطباق على حيطة تانية غير حيطة الحوض — الصرف والتحميل أسهل بكتير وهي جنب الحوض على نفس الحيطة وفي حدود ٩١ سم منه؛ انقلها جنبه');
+            if (/مفيش مساحة وقوف 53 سم جنب غسالة الأطباق/.test(w))
+              out.push('مفيش مساحة وقوف ٥٣ سم جنب غسالة الأطباق — اللي بيحمّلها بيقف جنبها، فمحتاج وحدة جارها بعرض ٥٣ سم على الأقل؛ وسّع اللي جنبها أو بدّل مكانها');
+            m = w.match(/جنب ([^؛]+?) رخامة (\d+) سم بس — المطلوب هبوط 38/);
+            if (m) out.push('الرخامة جنب ' + m[1] + ' ' + A(+m[2]) + ' سم بس — محتاج ٣٨ سم تنزّل عليها الصينية السخنة؛ زوّدها ' + A(38 - +m[2]) + ' سم');
+            m = w.match(/بين ([^؛]+?) رخامة مشتركة (\d+) سم — منطقتا هبوط متجاورتان بيتحسبوا الأطول \+ 30 = (\d+) سم/);
+            if (m) out.push('الرخامة المشتركة بين ' + m[1] + ' ' + A(+m[2]) + ' سم — صغيرة على الجهازين مع بعض، محتاج ' + A(+m[3]) + ' سم؛ زوّدها ' + A(+m[3] - +m[2]) + ' سم أو بعّد الجهازين عن بعض');
+            if (out.length && /الحيطة مليانة على آخرها/.test(w))
+              out.push('والحيطة مليانة على آخرها، فده أقصى رخامة ممكنة من غير ما تحرّك جهاز مثبّت أو تصغّر ركنة');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R21') {
+            m = w.match(/التلاجة على حيطة (\S+) لازقة في ([^ ]+(?: [^ ]+)?) مباشرة/);
+            return 'التلاجة لازقة في ' + (m ? m[2] : 'البوتاجاز/الفرن') + ' مباشرة — الخلوص بينهم صفر، وحرارة الفرن هتتعب التلاجة وتزوّد استهلاكها؛ سيب بينهم علبة فاصلة ١٥ سم على الأقل أو بدّل أماكنهم.';
+          }
+          if (c.n === 'R22') {
+            m = w.match(/الخلوص الحالي ([\d.]+) سم بس/);
+            if (m) return 'خلوص باب التلاجة جنب الحيطة/الركن ' + A(+m[1]) + ' سم بس — محتاج ٦٫٤ سم على الأقل عشان الباب يفتح براحته ودرج الخضار يتشال؛ زوّد الخلوص ' + A(Math.max(0, 6.4 - +m[1])) + ' سم (حرّك التلاجة بعيد عن الركن أو صغّر اللي جنبها).';
+            if (/محصورة بين علبتين/.test(w))
+              return 'التلاجة محصورة بين علبتين والخلوص على كل جانب صفر — محتاجة ١٫٣ سم فاضي على كل جانب للتهوية والتركيب؛ وسّع خانة التلاجة حوالي ٣ سم.';
+            m = w.match(/حافته السفلية على ارتفاع (\d+) سم/);
+            if (m) return 'حافة باب الميكروويف السفلية على ارتفاع ' + A(+m[1]) + ' سم — أعلى من ١٤٠ سم الآمنة بـ' + A(+m[1] - 140) + ' سم، فطلوع حاجة سخنة من فوق مستوى عينك خطر حروق؛ نزّله لحد ١٤٠ أو أقل.';
+            if (/الفرن البلت-إن/.test(w))
+              return 'الفرن البلت-إن محتاج فجوة تهوية ٣٥–٥٠ مم وراه وظهر مفتوح في دولابه — من غيرها الحرارة هتتحبس وتقصّر عمره؛ سيب الفجوة دي عند التركيب.';
+            m = w.match(/بابا (\S+) و(\S+) التاني على حيطة (\S+) بيفتحوا قصاد بعض/);
+            if (m) return 'باب ' + m[1] + ' وباب ' + m[2] + ' على حيطة ' + m[3] + ' لازقين في بعض وبيفتحوا قصاد بعض، فمفصلاتهم ممكن تخبط في بعض؛ اتأكد من اتجاه فتح البابين أو سيب علبة فاصلة بينهم.';
+            m = w.match(/باب غسالة الأطباق المفتوح على حيطة (\S+) هيبقى في طريق باب (\S+)/);
+            if (m) return 'باب غسالة الأطباق وهي مفتوحة على حيطة ' + m[1] + ' هيبقى في طريق باب ' + m[2] + ' اللي جنبها، فالبابين هيعيقوا بعض؛ اتأكد إنهم مش هيتفتحوا في وش بعض أو بدّل مكان غسالة الأطباق.';
+            return null;
+          }
+          if (c.n === 'R4') {
+            m = w.match(/واجهة الرخامة الإجمالية (\d+) سم — دي (\d+)[%٪] بس من طول الرنّات الكلي (\d+) سم، والهدف لمقاس مطبخك 30[%٪] على الأقل من الرنّات \(حوالي (\d+) سم\)/);
+            if (m) return 'سطح الشغل ' + A(+m[1]) + ' سم — دي ' + A(+m[2]) + '٪ بس من الرنّات (' + A(+m[3]) + ' سم)، والهدف لمقاس مطبخك ٣٠٪ على الأقل (حوالي ' + A(+m[4]) + ' سم)؛ زوّد رخامة حوالي ' + A(+m[4] - +m[1]) + ' سم أو قلّل الأجهزة الطويلة اللي واكلة الرن.';
+            return null;
+          }
+          if (c.n === 'R18') {
+            var pairs = w.match(/حيطة (\S+) (\d+) سم وحيطة (\S+) (\d+) سم/g);
+            if (pairs) return pairs.map(function (seg) {
+              var pm = seg.match(/حيطة (\S+) (\d+) سم وحيطة (\S+) (\d+) سم/);
+              return 'حيطة ' + pm[1] + ' ' + A(+pm[2]) + ' سم وحيطة ' + pm[3] + ' ' + A(+pm[4]) + ' سم — الفرق ' + A(Math.abs(+pm[2] - +pm[4])) + ' سم، والشكل بيتبني على الطول الأكبر؛ راجع المقاسين قبل التنفيذ وخلّيهم قد بعض';
+            }).join('؛ ') + '.';
+            return null;
+          }
+          if (c.n === 'R19') {
+            m = w.match(/فراغ فاضل على حيطة (\S+): (\d+) سم من طول الحيطة \((\d+) سم\)/);
+            if (m) return 'فيه فراغ ' + A(+m[2]) + ' سم على حيطة ' + m[1] + ' (طولها ' + A(+m[3]) + ' سم) من غير علب — التوزيع سايبه فاضي زي ما هو من غير ملء تلقائي؛ خد بالك منه قبل التنفيذ أو زوّد علبة تملاه.';
+            return null;
+          }
+          if (c.n === 'R5') {
+            m = w.match(/إجمالي واجهة التخزين \(رفوف \+ أدراج، بمستوياتها\) (\d+) سم — هدف المطبخ ال\S+ ≥ (\d+) سم/);
+            if (m) out.push('واجهة التخزين ' + A(+m[1]) + ' سم — أقل من هدف مطبخك ' + A(+m[2]) + ' سم بـ' + A(+m[2] - +m[1]) + ' سم، فحاجات هتفضل برّه العلب؛ فعّل علب تخزين على حيطة أو زوّد العلب');
+            m = w.match(/التخزين القريب من الحوض (\d+)% بس/);
+            if (m) out.push('التخزين القريب من الحوض ' + A(+m[1]) + '٪ بس — المطلوب حوالي ٣٠٪ منه على بعد ١٨٣ سم أو أقل من الحوض، وإلا هتفضل رايح جاي؛ قرّب جزء من التخزين من الحوض');
+            m = w.match(/تخزين الأطباق العلوي على بعد ≤ 183 سم من الحوض (\d+) سم — أقل من 152/);
+            if (m) out.push('تخزين الأطباق العلوي القريب من الحوض ' + A(+m[1]) + ' سم — أقل من ١٥٢ سم بـ' + A(152 - +m[1]) + ' سم؛ زوّد علوي قريب من الحوض');
+            if (/دولاب الأجهزة العميق|علبة التخزين الطويلة/.test(w) && /بين الحوض والبوتاجاز/.test(w))
+              out.push('فيه علبة عميقة واقفة بين الحوض والبوتاجاز وبتقطع شغلك بينهم؛ مكانها أحسن في آخر الرن');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R6') {
+            m = w.match(/الفجوة بين السفلي والعلوي (\d+) سم أقل من الحد الأدنى (\d+) سم/);
+            if (m) out.push('الفجوة بين السفلي والعلوي فوق البوتاجاز ' + A(+m[1]) + ' سم — أقل من خلوص الشفاط المطلوب ' + A(+m[2]) + ' سم بـ' + A(+m[2] - +m[1]) + ' سم، فالحرارة والدهون هيوصلوا للعلوي؛ زوّد المسافة بين السفلي والعلوي لحد ' + A(+m[2]) + ' على الأقل');
+            m = w.match(/السقف (\d+) سم أقل من ارتفاع العلب نفسه \(سفلي (\d+) \+ فراغ (\d+) \+ علوي (\d+) = (\d+)\)/);
+            if (m) out.push('السقف ' + A(+m[1]) + ' سم أوطى من ارتفاع العلب نفسه ' + A(+m[5]) + ' سم (سفلي ' + A(+m[2]) + ' + فراغ ' + A(+m[3]) + ' + علوي ' + A(+m[4]) + ') بـ' + A(+m[5] - +m[1]) + ' سم، فالعلوي مش هيركب؛ قلّل ارتفاع العلوي أو الفراغ أو راجع ارتفاع السقف');
+            m = w.match(/المسافة بين السفلي والعلوي اللي دخلتها (\d+) سم أقل من 46/);
+            if (m) out.push('المسافة بين السفلي والعلوي ' + A(+m[1]) + ' سم — أقل من ٤٦ سم المريحة للشغل فوق الرخامة بـ' + A(46 - +m[1]) + ' سم؛ زوّدها لحد ٤٦ على الأقل');
+            m = w.match(/السقف (\d+) سم واطي على التخزين العلوي — التخزين بيتلغي لما ارتفاعه يقل عن 30 سم \(بيحتاج سقف (\d+) سم على الأقل\)/);
+            if (m) out.push('علب التخزين العلوية مش هتظهر لأن السقف ' + A(+m[1]) + ' سم واطي عليها — صف التخزين محتاج ٣٠ سم على الأقل وسقف ' + A(+m[2]) + ' سم؛ قلّل ارتفاع العلوي أو الفراغ عشان يفضى مكان للصف');
+            if (/مفيش نوع شفاط مختار/.test(w)) out.push('لسه مخترتش نوع شفاط للبوتاجاز؛ اختره من الإعدادات اللي فوق');
+            m = w.match(/علوي البوتاجاز على حيطة (\S+) اتشال: الشباك فوق البوتاجاز/);
+            if (m) out.push('مفيش علبة علوية فوق البوتاجاز على حيطة ' + m[1] + ' (٠ علبة) لأن الشباك فوقه والعلوي فوق الشباك ملغي؛ فعّل «علب فوق الشباك» على الحيطة لو عايزها ترجع');
+            m = w.match(/علوي البوتاجاز على حيطة (\S+) مش هيتبني لأن المطبخ واقف عند باب الدخول/);
+            if (m) out.push('مفيش علبة علوية فوق البوتاجاز على حيطة ' + m[1] + ' (٠ علبة) لأن البوتاجاز بعد حافة «قف عند الباب»؛ حرّك البوتاجاز قبل حافة الوقف أو شيل الوقف من على الباب');
+            var reRow6 = /علب التخزين مفعّلة على حيطة (\S+) بس ارتفاع صف التخزين اللي دخلته (-?\d+) سم/g;
+            while ((m = reRow6.exec(w))) out.push('علب التخزين على حيطة ' + m[1] + ' مش هتظهر (٠ علبة) لأن ارتفاع صف التخزين اللي دخلته ' + A(+m[2]) + ' سم — الصف محتاج ٣٠ سم على الأقل؛ زوّد ارتفاع الصف لحد ٣٠ على الأقل أو سيب الحقل فاضي ويرجع للافتراضي');
+            var reCeil6 = /علب التخزين مفعّلة على حيطة (\S+) بس السقف (\d+) سم واطي — التخزين العلوي بيتلغي على الحيطة دي \(بيحتاج سقف (\d+) سم على الأقل\)/g;
+            while ((m = reCeil6.exec(w))) out.push('علب التخزين على حيطة ' + m[1] + ' مش هتظهر (٠ علبة) لأن السقف ' + A(+m[2]) + ' سم واطي عليها — صف التخزين محتاج ٣٠ سم على الأقل وسقف ' + A(+m[3]) + ' سم، يعني ناقص ' + A(+m[3] - +m[2]) + ' سم؛ قلّل ارتفاع العلوي أو الفراغ عشان يفضى مكان للصف');
+            m = w.match(/ركن العلوي مختار على حيطة (\S+) بس العلوي مطفي عليها/);
+            if (m) out.push('ركن العلوي مختار على حيطة ' + m[1] + ' بس العلوي مطفي عليها، فمفيش ركن علوي مرسوم (٠ علبة)؛ فعّل العلوي على الحيطة عشان يترسم');
+            if (/خلوص الشفاط الهرمي تحت العلبة العلوية ضيق/.test(w)) out.push('العلوي راكب فوق الشفاط الهرمي والخلوص تحته ضيق على تهوية الشفاط؛ اتأكد من ارتفاع الشفاط وتركيبه قبل التنفيذ أو شيل العلبة اللي فوقه');
+            m = w.match(/العلوي فوق الشفاط الهرمي مختار بس العلوي مطفي على حيطة (\S+)/);
+            if (m) out.push('اخترت علبة علوية فوق الشفاط الهرمي بس العلوي مطفي على حيطة ' + m[1] + '، فمفيش علبة مرسومة فوق الشفاط (٠ علبة)؛ فعّل العلوي على الحيطة عشان تترسم');
+            m = w.match(/الشفاط المسطح محتاج علبة علوية فوق البوتاجاز يتغطى بيها، والعلوي مطفي على حيطة (\S+)/);
+            if (m) out.push('الشفاط المسطح محتاج علبة علوية فوق البوتاجاز يتدارى فيها والعلوي مطفي على حيطة ' + m[1] + '، فمفيش علبة فوقه (٠ علبة)؛ فعّل العلوي على الحيطة أو اختر شفاط هرمي');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R9') {
+            if (/البوتاجاز لازق في التلاجة مباشرة/.test(w))
+              out.push('البوتاجاز لازق في التلاجة مباشرة والرخامة الفاصلة بينهم صفر — حرارة البوتاجاز بتجهد التلاجة وبتضيع هبوط الاتنين؛ سيب رخامة فاصلة بينهم (٣٨ سم على جهة التلاجة على الأقل)');
+            if (/تحت الشباك/.test(w)) out.push('البوتاجاز تحت الشباك — الهوا هيطفي الشعلة والدهون هتوسّخ الشباك؛ انقله من تحته');
+            if (/على حيطتين مختلفتين/.test(w)) out.push('الحوض وغسالة الأطباق على حيطتين مختلفتين — الصرف والتحميل أصعب؛ قرّب غسالة الأطباق من الحوض على نفس الحيطة وفي حدود ٩١ سم');
+            m = w.match(/المطبقية فوق الحوض.*?على حيطة (\S+) مش بتترسم/);
+            if (m) out.push('رف الأطباق فوق الحوض على حيطة ' + m[1] + ' مش هيظهر (٠ رف مرسوم) لأن الشباك فوق الحوض والعلوي فوقه ملغي؛ فعّل «علب فوق الشباك» على الحيطة لو عايزه يظهر');
+            var rePin9 = /([^؛]+?) على حيطة (\S+) مثبّت عند (\d+) سم [^؛]*?، والتوزيع الحالي حاطه عند (\d+) سم/g;
+            while ((m = rePin9.exec(w))) out.push(m[1].trim() + ' على حيطة ' + m[2] + ' مثبّت عند ' + A(+m[3]) + ' سم بس التوزيع حاطه عند ' + A(+m[4]) + ' سم — فرق ' + A(Math.abs(+m[4] - +m[3])) + ' سم، والمسموح ١٠ سم بس؛ عدّل العروض أو مكان الفتحة عشان ييجي في مكانه المثبّت');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R13') {
+            var ov = w.match(/\(تداخل (\d+) سم\)/g);
+            if (/أكبر من الأوضة/.test(w)) {
+              m = w.match(/(\d+)×(\d+) سم أكبر من الأوضة نفسها \((\d+)×(\d+)\)/);
+              if (m) out.push('مقاسها ' + A(+m[1]) + '×' + A(+m[2]) + ' سم أكبر من الأوضة نفسها ' + A(+m[3]) + '×' + A(+m[4]) + ' سم؛ صغّرها أو كبّر الأوضة');
+            }
+            if (ov && /فوق جهاز مثبّت|محطوطة غلط/.test(w))
+              out.push('واقفة فوق مكان مش فاضي (تداخل ' + ov.map(function (x) { return A(+x.match(/\d+/)[0]); }).join(' و') + ' سم) — مكانها لازم يبقى آخر الصف أو فجوة فاضية؛ حرّكها من قسمها في الفورم');
+            m = w.match(/بروز (?:بار شبه الجزيرة|البار) (\d+) سم بس/);
+            if (m) out.push('بروز البار ' + A(+m[1]) + ' سم بس — القياسي للجلوس ٣٨ سم، فالركب هتخبط في قاعدتها؛ زوّد البروز ' + A(38 - +m[1]) + ' سم');
+            m = w.match(/(?:عمق|عرض) (?:الجزيرة|شبه الجزيرة) (\d+) سم أقل من 91 سم/);
+            if (m) out.push('عمقها ' + A(+m[1]) + ' سم — أقل من ٩١ سم الحد الأدنى مع مقاعد بـ' + A(91 - +m[1]) + ' سم، فالجلوس عليها هيبقى ضيّق؛ زوّد عمقها لحد ٩١ على الأقل أو شيل المقاعد');
+            m = w.match(/طول (?:الجزيرة|شبه الجزيرة) (\d+) سم لا يتسع لمقعد واحد/);
+            if (m) out.push('طولها ' + A(+m[1]) + ' سم — أقل من ٦١ سم اللي المقعد الواحد محتاجها بـ' + A(61 - +m[1]) + ' سم، فالبار شكلي ومحدش هيقعد عليه؛ طوّلها لحد ٦١ على الأقل أو شيل البار');
+            m = w.match(/أضيق ممر حواليها (\d+) سم بس — أقل من 91 سم المطلوبة للحركة/);
+            if (m) out.push('أضيق ممر حواليها ' + A(+m[1]) + ' سم بس — أقل من ٩١ سم المطلوبة للحركة بـ' + A(91 - +m[1]) + ' سم، فالأوضة ضيقة عليها بالموضع التلقائي؛ صغّر عمقها أو اختر موضع «ثابت» وحرّكها بنفسك أو شيلها خالص');
+            m = w.match(/(?:الجزيرة|شبه الجزيرة) متداخلة مع ([^؛—]+)/);
+            if (m) out.push('خابطة في ' + m[1].trim() + ' والخلوص حواليها صفر — لازم يبقى حواليها ممر فاضي من كل جهة حرة؛ حرّكها أو صغّرها لحد ما تفك التداخل');
+            m = w.match(/مقاس (?:الجزيرة|شبه الجزيرة) (\d+)×(\d+) سم — القياسي 180×98/);
+            if (m) out.push('مقاسها ' + A(+m[1]) + '×' + A(+m[2]) + ' سم — القياسي ١٨٠×٩٨ (٦٠ علب + ٣٨ بروز بار)؛ اتأكد إن ده المقاس اللي انت عايزه فعلًا');
+            if (/فاتظبطت|اتظبطت على آخر مكان/.test(w)) out.push('المكان اللي اخترته كان هيطلّعها برّه المطبخ فاتحرّكت لأقرب مكان جوّاه؛ راجع مكانها على المخطط');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R17') {
+            if (/مالوش باب ولا فتحة دخول/.test(w)) return 'المطبخ مالوش أي باب أو فتحة تدخل منه — لازم دخول على حيطة واحدة على الأقل؛ اختر نوع الفتحة من قايمة «الفتحة اللي على الحيطة» لأي حيطة.';
+            if (/مسدودة بـ/.test(w)) {
+              m = w.match(/مسدودة بـ([^—]+)—/);
+              return 'مساحة المناورة قدّام الباب مسدودة بـ' + (m ? m[1].trim() : 'علبة') + ' — لازم تفضل فاضية بعرض الفتحة وعمق ٩١ سم على الأقل عشان تدخل وتتحرك؛ فضّي الحتة دي من العلب.';
+            }
+            if (/طريق البلكونة مش فاضي/.test(w))
+              return 'طريق البلكونة مش فاضي — لازم يفضل مستقيمًا بعرض ٩١ سم من باب الدخول لباب البلكونة؛ فضّي الطريق ده من العلب.';
+            if (/باب الدخول وباب البلكونة على نفس الحيطة/.test(w))
+              return 'باب الدخول وباب البلكونة على نفس الحيطة، فالطريق بينهم ماشي على طول الحيطة نفسها قدّام الرن؛ خلّي الحتة اللي بينهم على طول الحيطة فاضية من العلب عشان تعدّي براحتك.';
+            if (/طريق البلكونة الكامل بيتحسب لما تحدد باب الدخول/.test(w))
+              return 'فيه باب بلكونة بس لسه مفيش باب دخول محدد (٠ باب دخول)، فطريق البلكونة لسه ما اتحسبش؛ حدد باب الدخول على حيطة عشان الطريق بينهم يتراجع بعرض ٩١ سم.';
+            return null;
+          }
+          if (c.n === 'R10') {
+            var re10 = /ضلفة (?:واحدة )?(عرضها|ارتفاعها) (\d+) سم — أكتر من (\d+)/g, hit10 = false;
+            while ((m = re10.exec(w))) {
+              hit10 = true;
+              out.push('فيه ضلفة ' + m[1] + ' ' + A(+m[2]) + ' سم — أزيد من ' + A(+m[3]) + ' بـ' + A(+m[2] - +m[3]) + ' سم، فهتتعب المفصلات وتتقّل في الفتح؛ قسّمها ضلفتين أو حط قائم/عارضة وسط');
+            }
+            var reShelf10 = /مقطع ([^؛]+?) على حيطة (\S+) عرضه (\d+) سم — رف بلا دعم أطول من 90/g;
+            while ((m = reShelf10.exec(w))) { hit10 = true; out.push('مقطع ' + m[1].trim() + ' على حيطة ' + m[2] + ' عرضه ' + A(+m[3]) + ' سم من غير دعامة في النص — أطول من ٩٠ سم بـ' + A(+m[3] - 90) + ' سم، فممكن يتني مع الوزن؛ قسّمه أو حط قائم وسطه'); }
+            if (!hit10 && /رف بلا دعم/.test(w)) { hit10 = true; out.push('فيه رف طويل من غير دعامة في النص وممكن يتني مع الوزن؛ قسّمه أو حط دعامة وسطه'); }
+            return hit10 ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R7') {
+            // R40 repair: the corner row was the last generic title
+            // («الأركان محتاجة تتظبط») — it now states the cause, the
+            // actual vs needed numbers and the remedy in the row
+            // itself, from the rule's own values: a dead corner is
+            // the rule's empty 60x60 corner square (0 cabinets in
+            // it), and the all-blind case is 0 functional corners
+            // against the 1 NKBA G29 requires.
+            var reDead7 = /ركن حيطة (\S+) وحيطة (\S+) فاضي/g;
+            while ((m = reDead7.exec(w))) out.push('ركن حيطة ' + m[1] + ' وحيطة ' + m[2] + ' فاضي: مربع الركن ٦٠×٦٠ سم فيه ٠ علب لأن معالجة الركن «بلا» ومفيش رن ماليه من أي ناحية، فالمساحة دي ميتة وصعبة الوصول؛ اختر معالجة للركن (دوّارة أو قطرية أو عمياء أو ركنة) أو مدّ الرن لحد الركن');
+            if (/كل وحدات الركن عمياء/.test(w))
+              out.push('كل وحدات الركن عمياء: الزوايا الوظيفية (دوّارة أو قطرية أو ركنة) ٠، والمطلوب ١ على الأقل، فالأركان العمياء مساحات ميتة صعبة الوصول؛ حوّل ركن واحد على الأقل لدوّارة أو قطرية أو ركنة');
+            if (!out.length && /مفيش وحدة ركن متوزعة/.test(w))
+              out.push('فيه ركن بين حيطتين من غير علبة ركن (٠ علبة ركن عليه)، فمربعه فاضي وصعب الوصول؛ اختر معالجة للركن على إحدى الحيطتين (دوّارة أو قطرية أو عمياء أو ركنة)');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R8') {
+            var reNarrow8 = /فتحة حيطة (\S+) عرضها (\d+) سم — أقل من 80/g;
+            while ((m = reNarrow8.exec(w))) out.push('فتحة حيطة ' + m[1] + ' عرضها ' + A(+m[2]) + ' سم — أضيق من ٨٠ سم الصافي الحد الأدنى لباب الدخول بـ' + A(80 - +m[2]) + ' سم، فالدخول منها هيبقى صعب؛ وسّعها ' + A(80 - +m[2]) + ' سم على الأقل');
+            var reDoorDoor8 = /قوس باب حيطة (\S+) بيصطدم بقوس باب حيطة (\S+)/g;
+            while ((m = reDoorDoor8.exec(w))) out.push('باب حيطة ' + m[1] + ' وباب حيطة ' + m[2] + ' بيخبطوا في بعض وهما بيفتحوا، فمفيش واحد فيهم هيفتح بحرية؛ بعّد البابين عن بعض أو غيّر اتجاه فتح واحد فيهم لحد ما قوسين الفتح يفكّوا من بعض');
+            var reDoorHit8 = /قوس باب حيطة (\S+) بيصطدم بـ?([^—؛]+?) — الباب مش هيفتح بحرية/g;
+            while ((m = reDoorHit8.exec(w))) { if (m[2].indexOf('قوس باب') === 0) continue; out.push('باب حيطة ' + m[1] + ' بيخبط في ' + m[2].trim() + ' وهو بيفتح، فمش هيفتح بحرية؛ حرّك الباب أو ' + m[2].trim() + ' لحد ما قوس الفتح يبقى فاضي تمامًا'); }
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R11') {
+            m = w.match(/ارتفاع العلب \(سفلي (\d+) \+ فراغ (\d+) \+ علوي (\d+) \+ الكورنيشة (\d+) = (\d+) سم\) أكبر من ارتفاع السقف (\d+) سم بفارق (\d+) سم/);
+            if (m) out.push('ارتفاع العلب ' + A(+m[5]) + ' سم (سفلي ' + A(+m[1]) + ' + فراغ ' + A(+m[2]) + ' + علوي ' + A(+m[3]) + ' + كورنيشة ' + A(+m[4]) + ') أكبر من السقف ' + A(+m[6]) + ' سم بـ' + A(+m[7]) + ' سم، فالعلوي مش هيركب والتخزين اتلغى أصلًا؛ قلّل ارتفاع العلوي أو الفراغ أو الكورنيشة ' + A(+m[7]) + ' سم على الأقل أو ارفع السقف');
+            var reIns11 = /أنت مثبّت التخزين على (\d+) سم بس (?:الميزانية|ميزانية حيطة (\S+)) مش مكفّية: سفلي (\d+) \+ فراغ (\d+) \+ علوي (\d+) \+ تخزين \d+ \+ (?:الكورنيشة|الفراغ فوق التخزين على الحيطة دي) (\d+) = (\d+) سم — أكبر من ارتفاع السقف (\d+) سم بفارق (\d+) سم/g;
+            while ((m = reIns11.exec(w))) out.push('التخزين مثبّت على ' + A(+m[1]) + ' سم' + (m[2] ? ' على حيطة ' + m[2] : '') + ' بس المجموع ' + A(+m[7]) + ' سم (سفلي ' + A(+m[3]) + ' + فراغ ' + A(+m[4]) + ' + علوي ' + A(+m[5]) + ' + تخزين ' + A(+m[1]) + ' + فراغ فوق التخزين ' + A(+m[6]) + ') أكبر من السقف ' + A(+m[8]) + ' سم بـ' + A(+m[9]) + ' سم؛ قلّل ارتفاع التخزين المثبّت ' + A(+m[9]) + ' سم على الأقل أو قلّل العلوي أو الفراغ');
+            m = w.match(/البانتري الطويل 210 سم.*?على حيطة (.+?) مش هيدخل لوحده تحت سقف (\d+) سم/);
+            if (m) out.push('البانتري الطويل على حيطة ' + m[1].trim() + ' ارتفاعه ٢١٠ سم — أطول من السقف ' + A(+m[2]) + ' سم بـ' + A(210 - +m[2]) + ' سم، فمش هيدخل لوحده تحته؛ شيل البانتري أو راجع ارتفاع السقف');
+            var reTall11 = /(التلاجة|الفريزر)(?:[^؛]*?) ارتفاعه (\d+) سم(?:[^؛]*?)مش هيدخل لوحده تحت سقف (\d+) سم — أطول من السقف بـ (\d+) سم/g;
+            while ((m = reTall11.exec(w))) out.push(m[1] + ' ارتفاعه ' + A(+m[2]) + ' سم — أطول من السقف ' + A(+m[3]) + ' سم بـ' + A(+m[4]) + ' سم، فمش هيدخل لوحده تحته؛ اختر موديل أقصر أو راجع ارتفاع السقف');
+            var reBridge11 = /الكوبري فوق (التلاجة|الفريزر)(?:[^؛]*?) ارتفاعه (\d+) سم فوق الجهاز: (\d+) \+ \d+ = (\d+) سم — أعلى من ارتفاع السقف (\d+) سم بفارق (\d+) سم/g;
+            while ((m = reBridge11.exec(w))) out.push('الكوبري فوق ' + m[1] + ' ارتفاعه ' + A(+m[2]) + ' سم فوق جهاز ارتفاعه ' + A(+m[3]) + ' سم، فالمجموع ' + A(+m[4]) + ' سم — أعلى من السقف ' + A(+m[5]) + ' سم بـ' + A(+m[6]) + ' سم ومش هيركب؛ قلّل ارتفاع الجهاز ' + A(+m[6]) + ' سم على الأقل أو ارفع السقف');
+            m = w.match(/ارتفاع صف التخزين اللي دخلته (-?\d+) سم — الصف بيتبني بس بارتفاع موجب \(30 سم على الأقل\)/);
+            if (m) out.push('علب التخزين مش هتتبني (٠ علبة) لأن ارتفاع صف التخزين اللي دخلته ' + A(+m[1]) + ' سم — الصف محتاج ٣٠ سم على الأقل؛ زوّد ارتفاع الصف لحد ٣٠ على الأقل أو سيب الحقل فاضي ويرجع للافتراضي');
+            m = w.match(/التخزين العلوي اتلغى كله: ميزانية السقف مش مكفّية أي صف تخزين \(اللي فاضل فوق العلوي بعد الكورنيشة (\d+) سم بس، والصف محتاج 30 سم على الأقل\)/);
+            if (m) out.push('علب التخزين اتلغت كلها (٠ علبة) لأن اللي فاضل فوق العلوي بعد الكورنيشة ' + A(+m[1]) + ' سم بس — الصف محتاج ٣٠ سم على الأقل، يعني ناقص ' + A(30 - +m[1]) + ' سم؛ قلّل ارتفاع العلوي أو الكورنيشة ' + A(30 - +m[1]) + ' سم على الأقل أو ارفع السقف');
+            var reWallSto11 = /التخزين العلوي اتلغى على حيطة (\S+): الفراغ فوق التخزين على الحيطة دي (\d+) سم سايب فوق العلوي (\d+) سم بس، والصف محتاج 30 سم على الأقل/g;
+            while ((m = reWallSto11.exec(w))) out.push('علب التخزين على حيطة ' + m[1] + ' اتلغت (٠ علبة) لأن الفراغ فوق التخزين على الحيطة دي ' + A(+m[2]) + ' سم سايب فوق العلوي ' + A(+m[3]) + ' سم بس — الصف محتاج ٣٠ سم على الأقل، يعني ناقص ' + A(30 - +m[3]) + ' سم؛ قلّل الفراغ فوق التخزين على الحيطة دي ' + A(30 - +m[3]) + ' سم على الأقل');
+            var reNoCarrier11 = /علب التخزين مفعّلة على حيطة (\S+) بس مفيش علب تحتها تشيلها/g;
+            while ((m = reNoCarrier11.exec(w))) out.push('علب التخزين مفعّلة على حيطة ' + m[1] + ' بس مفيش تحتها حاجة تشيلها — لا تلاجة/فريزر ولا علب علوية — فمش هتتبني خالص (٠ علبة)؛ فعّل العلب العلوية على الحيطة أو ضيف تلاجة عشان التخزين يقف على حاجة');
+            var reBridgeSto11 = /تخزين الكوبري فوق (التلاجة|الفريزر) على حيطة (\S+) اتحذف: اللي فاضل فوق الكوبري (\d+) سم بس \(أقل من 30\)/g;
+            while ((m = reBridgeSto11.exec(w))) out.push('تخزين الكوبري فوق ' + m[1] + ' على حيطة ' + m[2] + ' اتحذف (٠ علبة فوق الكوبري) لأن اللي فاضل فوق الكوبري ' + A(+m[3]) + ' سم بس — محتاج ٣٠ سم على الأقل، يعني ناقص ' + A(30 - +m[3]) + ' سم، وباقي صف التخزين على الحيطة شغال عادي؛ قلّل الكورنيشة أو ارتفاع الكوبري ' + A(30 - +m[3]) + ' سم لو عايزه يرجع');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R12') {
+            var reOver12 = /الحاجات اللي على حيطة (\S+) \((\d+) سم\) أكبر من طول الحيطة نفسها \((\d+) سم\) — زيادة (\d+) سم/g;
+            while ((m = reOver12.exec(w))) out.push('العلب والأجهزة على حيطة ' + m[1] + ' مجموعها ' + A(+m[2]) + ' سم — أطول من الحيطة نفسها ' + A(+m[3]) + ' سم بـ' + A(+m[4]) + ' سم، فمش هتتسع؛ قلّل حاجة منها أو صغّر عروضها ' + A(+m[4]) + ' سم على الأقل أو كبّر الحيطة');
+            var reSliver12 = /مقطع رخامة (\d+) سم على حيطة (\S+) جنب ([^—؛]+?) — أقل من 30 سم/g;
+            while ((m = reSliver12.exec(w))) out.push('شريحة رخامة ' + A(+m[1]) + ' سم على حيطة ' + m[2] + ' جنب ' + m[3].trim() + ' — أقل من ٣٠ سم بـ' + A(30 - +m[1]) + ' سم، فمش هتنفع هبوط جنب الجهاز؛ كبّرها لحد ٣٠ سم على الأقل أو ادمجها في اللي جنبها');
+            m = w.match(/التصدير نفسه فيه علب أقل من 30 سم: ([^؛.]+)/);
+            if (m) out.push('فيه علب في التصميم أقل من ٣٠ سم: ' + m[1].trim().replace(/\d+/g, function (d) { return A(+d); }) + ' — العلبة محتاجة ٣٠ سم على الأقل عشان تبقى عملية؛ كبّر كل واحدة لحد ٣٠ أو ادمجها في اللي جنبها');
+            m = w.match(/فيه علبة أقل من 30 سم في قايمتك اليدوية نفسها \(([^)]+)\)/);
+            if (m) out.push('فيه علبة في قايمتك اليدوية أقل من ٣٠ سم: ' + m[1].trim().replace(/\d+/g, function (d) { return A(+d); }) + ' — دي من كتابتك انت فاتسيبت زي ما هي، والعلبة العملية محتاجة ٣٠ سم على الأقل؛ لو مش قصدك كبّرها لحد ٣٠ أو ادمجها في اللي جنبها');
+            return out.length ? out.join('؛ ') + '.' : null;
+          }
+          if (c.n === 'R23') {
+            m = w.match(/حيطة (\S+) مفعّلة للمطبخ بس مفيش عليها أي علب ولا أجهزة/);
+            if (m) return 'حيطة ' + m[1] + ' مفعّلة للمطبخ بس عليها ٠ علب و٠ أجهزة — لسه ما اخترتش عليها حاجة؛ ضيف علب أو أجهزة من قسم الحيطة دي، أو اقفل تفعيلها لو مش هتشتغل.';
+            return null;
+          }
+          if (c.n === 'R25') {
+            // A wish row already states its cause, its numbers and
+            // what stayed as it was — show it in full on the row
+            // instead of the generic «طلب الضلف محتاج انتباه» title.
+            return t;
+          }
+          return null;
+        }
         function simpleCheckText(c) {
           var t = c.txt || '';
           // A moved-appliance row (R20) is already one plain sentence
@@ -20190,7 +20603,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             }
             return 'النقطة دي لسه هتتراجع لما بياناتها تكمل.';
           }
-          // err / warn — one plain sentence, no engineering numbers.
+          // R40: err / warn — causal sentence with the numbers in it.
+          var causal = causalCheckText(c);
+          if (causal) return causal;
           var parts = [];
           switch (c.n) {
             case 'R1':
@@ -20424,6 +20839,8 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             }
             return 'لسه هتتراجع';
           }
+          var causalT = causalCheckText(c);
+          if (causalT) return causalT.replace(/\.$/, '');
           switch (c.n) {
             case 'R1': return 'مثلث العمل مش مظبوط';
             case 'R2': return c.st === 'err' ? 'الممر ضيّق أوي' : 'الممر أضيق من المريح';
@@ -20792,7 +21209,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               + (fx.wall ? ' data-fix-wall="' + fx.wall + '" data-fix-type="' + fx.type + '" data-fix-inst="' + fx.inst + '" data-fix-idx="' + fx.idx + '"' : '')
               + '>روح صلّحها</button>';
           }
-          return '<li class="chk-' + c.st + (c.move ? ' chk-move' : '') + '"><span class="ic">' + CHK_ICONS[c.st] + '</span>'
+          return '<li class="chk-' + c.st + (c.move ? ' chk-move' : '') + ((c.st === 'warn' || c.st === 'err') ? ' chk-causal' : '') + '"><span class="ic">' + CHK_ICONS[c.st] + '</span>'
             + '<span class="chk-main"><span class="chk-title">' + esc(shortCheckTitle(c)) + '</span>'
             + fxBtn
             + '<button type="button" class="chk-det-btn" aria-expanded="false">التفاصيل</button>'
@@ -21366,6 +21783,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             $('isoGrid').style.display = 'none';
             $('isoBox').innerHTML = '';
             $('isoBox2').innerHTML = '';
+            if (window.__mkElev) window.__mkElev(null, null); /* R38 */
             buildWorkshopTable(null, null, null);
             if ($('segEditor')) $('segEditor').innerHTML = '';
             $('chkList').innerHTML = '<li class="chk-info"><span class="ic">–</span><span>ادخل طول حيطة واحدة على الأقل وهنبدأ نراجع تصميمك على طول.</span></li>';
@@ -21441,9 +21859,9 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               }
             }
           });
-          var ox = 112 + Math.max(0, overL) * k, oy = 112 + Math.max(0, overT) * k;
+          var ox = 78 + Math.max(0, overL) * k, oy = 78 + Math.max(0, overT) * k; /* R38: generous but not empty margin */
           var pw = W * k, ph = Dp * k;
-          var vw = ox + pw + 112 + Math.max(0, overR) * k, vh = oy + ph + 112 + Math.max(0, overB) * k;
+          var vw = ox + pw + 78 + Math.max(0, overR) * k, vh = oy + ph + 78 + Math.max(0, overB) * k;
           var ink = '#33302a', dim = '#8a7c5c';
           var parts = [];
 
@@ -25476,29 +25894,19 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             }
             return expandDimChunks(clipArmEntries(segsD.concat((uncoveredByWall[wall] || []).map(function (uv) { return { s: uv.s, w: uv.w, type: 'empty' }; }))));
           }
+          /* R38 clean plan: no segment dimension chains around the
+             plan (the chain lives on «حيطة حيطة» elevations, where it
+             sums exactly) — one wall label with its length per side,
+             planner letters: A فوق · B يمين · C تحت · D شمال. */
           var by = oy + ph;
-          if (cfgs.C.set) {
-            dimEntries('C').forEach(function (sg) { dimH(sg.s, sg.s + sg.w, oy - 24, dimText(sg)); });
-            dimH(0, cfgs.C.L, oy - 58, 'طول حيطة فوق ' + Math.round(cfgs.C.L));
-          }
-          if (cfgs.A.set) {
-            dimEntries('A').forEach(function (sg) { dimH(sg.s, sg.s + sg.w, by + 26, dimText(sg)); });
-            dimH(0, cfgs.A.L, by + 56, 'طول حيطة تحت ' + Math.round(cfgs.A.L));
-          }
-          if (cfgs.D.set) {
-            dimEntries('D').forEach(function (sg) { dimV(sg.s, sg.s + sg.w, ox - 26, dimText(sg), -1); });
-            dimV(0, cfgs.D.L, ox - 58, 'طول حيطة شمال ' + Math.round(cfgs.D.L), -1);
-          }
-          if (cfgs.B.set) {
-            dimEntries('B').forEach(function (sg) { dimV(sg.s, sg.s + sg.w, ox + pw + 26, dimText(sg), 1); });
-            dimV(0, cfgs.B.L, ox + pw + 58, 'طول حيطة يمين ' + Math.round(cfgs.B.L), 1);
-          }
-
-          // Wall names
-          textAt(ox + pw / 2, oy - 86, 'حيطة فوق', 13, 700, '#5c5546', false);
-          textAt(ox + pw / 2, by + 84, 'حيطة تحت', 13, 700, '#5c5546', false);
-          textAt(ox - 88, oy + ph / 2, 'حيطة شمال', 13, 700, '#5c5546', true);
-          textAt(ox + pw + 88, oy + ph / 2, 'حيطة يمين', 13, 700, '#5c5546', true);
+          if (cfgs.C.set) dimH(0, cfgs.C.L, oy - 22, '');
+          if (cfgs.A.set) dimH(0, cfgs.A.L, by + 22, '');
+          if (cfgs.D.set) dimV(0, cfgs.D.L, ox - 22, '', -1);
+          if (cfgs.B.set) dimV(0, cfgs.B.L, ox + pw + 22, '', 1);
+          textAt(ox + pw / 2, oy - 40, 'حيطة A — فوق' + (cfgs.C.set ? ' · ' + Math.round(cfgs.C.L) + ' سم' : ''), 15, 700, '#4a4438', false);
+          textAt(ox + pw / 2, by + 52, 'حيطة C — تحت' + (cfgs.A.set ? ' · ' + Math.round(cfgs.A.L) + ' سم' : ''), 15, 700, '#4a4438', false);
+          textAt(ox - 44, oy + ph / 2, 'حيطة D — شمال' + (cfgs.D.set ? ' · ' + Math.round(cfgs.D.L) + ' سم' : ''), 15, 700, '#4a4438', true);
+          textAt(ox + pw + 44, oy + ph / 2, 'حيطة B — يمين' + (cfgs.B.set ? ' · ' + Math.round(cfgs.B.L) + ' سم' : ''), 15, 700, '#4a4438', true);
 
           // DR-15 (round 4): a wall whose biggest segment is over
           // 2× its smallest (120 beside 50, 75 beside 35 — R8d
@@ -25532,10 +25940,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // 2 units in from the old edge line, whose glyph box
             // clipped 1 unit past the plan's top/left edge.
             var noteN = 'تفاوت في مقاسات الحيطة دي: من ' + Math.round(mnN) + ' لـ ' + Math.round(mxN) + ' سم';
-            if (wall === 'C') textAt(ox + pw / 2, oy - 102, noteN, 11, 700, '#4a4438', false);
-            else if (wall === 'A') textAt(ox + pw / 2, by + 102, noteN, 11, 700, '#4a4438', false);
-            else if (wall === 'D') textAt(ox - 102, oy + ph / 2, noteN, 11, 700, '#4a4438', true);
-            else textAt(ox + pw + 104, oy + ph / 2, noteN, 11, 700, '#4a4438', true);
+            if (wall === 'C') textAt(ox + pw / 2, oy - 64, noteN, 11, 700, '#4a4438', false);
+            else if (wall === 'A') textAt(ox + pw / 2, by + 72, noteN, 11, 700, '#4a4438', false);
+            else if (wall === 'D') textAt(ox - 66, oy + ph / 2, noteN, 11, 700, '#4a4438', true);
+            else textAt(ox + pw + 66, oy + ph / 2, noteN, 11, 700, '#4a4438', true);
           });
 
           // R8d (DR-08): a room whose opposite walls differ is
@@ -25616,6 +26024,22 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             });
           })();
           $('planBox').innerHTML = '<svg viewBox="0 0 ' + vw.toFixed(0) + ' ' + vh.toFixed(0) + '" role="img" aria-label="مخطط المطبخ من فوق">' + parts.join('') + '</svg>';
+          if (window.__mkElev) {
+            /* R40: real heights for the elevations' height strip —
+               the same currentHeights/topRowFor budget the 3D and
+               the checks read, per wall. */
+            var _eH = currentHeights();
+            var _eCeil = rawNum($('inCeil')) === null ? 280 : rawNum($('inCeil'));
+            window.__mkElevHeights = { ceil: _eCeil, base: _eH.base, gap: _eH.gap,
+              upper: _eH.upper, row: _eH.row, walls: {} };
+            KEYS.forEach(function (k) {
+              window.__mkElevHeights.walls[k] = {
+                rowH: cfgs[k].storage ? topRowFor(_eCeil, _eH, cfgs[k].gapAbove).rowH : 0,
+                gapAbove: cfgs[k].gapAbove, storage: !!cfgs[k].storage, uppers: !!cfgs[k].uppers
+              };
+            });
+            window.__mkElev(cfgs, layouts); /* R38 حيطة حيطة */
+          }
 
           // The per-cabinet list lives in ONE place only — the
           // workshop table below (the old chips strip duplicated
@@ -30237,7 +30661,17 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         function setupStartGate(restored) {
-          if (restored) enterApp('restore');
+          if (restored) { enterApp('restore'); return; }
+          /* R38 first entry: no saved state and no share link —
+             preload a complete editable example (حرف L) so the
+             first screen is a full design, zero taps. Autosave /
+             share-link state never reaches here (restored=true),
+             and nothing is written to storage until the user
+             actually edits. Presets stay one tap away. */
+          var pb = document.querySelector('.preset[data-i="1"]');
+          if (pb) pb.classList.add('active');
+          applyPreset(PRESETS[1]);
+          enterApp('example');
         }
         if ($('startPresetsBtn')) $('startPresetsBtn').addEventListener('click', function () {
           enterApp('presets');
@@ -33949,7 +34383,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               sv('open' + slot + 'Dist' + vz, o.offset_cm);
               sv('open' + slot + 'Dir' + vz, 'left');
               sv('hinge' + slot + vz, t === 'window' ? '' : (o.hinge || 'left'));
-              cv('stop' + slot + vz, false); // R13: no predetermined stop — the reply decides from the user's words
+              /* R40: a plan-marked door («قف عند الباب هنا») lands
+                 in the form stop state exactly like the words
+                 channel does; unmarked doors stay continue. */
+              cv('stop' + slot + vz, t === 'entry' && !!o.kitchen_stop);
             });
           });
           // corners: the planner prompt's own rule (diagonal 95 only
@@ -34097,6 +34534,41 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (planLen) setV('len' + vz, planLen);
             });
           });
+          /* R40: in a planner-led session the plan's openings and
+             door-stop marks are the form's too — toggling the pill
+             then building/confirming ends the cabinets at that
+             door, and toggling it off continues past it, exactly
+             like the words channel. Walls with no planner opening
+             keep their form opening (and any words-set stop). */
+          if (mode === 'full' && core.data && core.data.openings) {
+            var byWallStop = {};
+            core.data.openings.forEach(function (o) {
+              var vz2 = VIZ[o.wall]; if (!vz2) return;
+              (byWallStop[vz2] = byWallStop[vz2] || []).push(o);
+            });
+            var OPEN2VIZ2 = { door: 'entry', balcony_door: 'balcony', window: 'window' };
+            Object.keys(byWallStop).forEach(function (vz2) {
+              byWallStop[vz2].sort(function (a, b) { return a.offset_cm - b.offset_cm; });
+              byWallStop[vz2].slice(0, 2).forEach(function (o, i) {
+                var slot2 = i === 0 ? '' : '2';
+                var t2 = OPEN2VIZ2[o.type] || 'window';
+                setV('open' + slot2 + vz2, t2);
+                setV('open' + slot2 + 'W' + vz2, o.width_cm);
+                setV('open' + slot2 + 'Dist' + vz2, o.offset_cm);
+                setV('open' + slot2 + 'Dir' + vz2, 'left');
+                setV('hinge' + slot2 + vz2, t2 === 'window' ? '' : (o.hinge || 'left'));
+                var wantStop = t2 === 'entry' && !!o.kitchen_stop;
+                if (doorStopGet('stop' + slot2 + vz2) !== wantStop) {
+                  doorStopSet('stop' + slot2 + vz2, wantStop);
+                  changed = true;
+                }
+              });
+              if (byWallStop[vz2].length === 1) {
+                setV('open2' + vz2, 'none');
+                if (doorStopGet('stop2' + vz2)) { doorStopSet('stop2' + vz2, false); changed = true; }
+              }
+            });
+          }
           if (changed) {
             hybCfgMemo = {};
             try { syncKitchen(); syncItemPanels(); render(); } catch (e) {}
@@ -35064,6 +35536,505 @@ qa('#viewPlanner .walls-head').forEach(function(h){
 if(document.readyState==='loading')
   document.addEventListener('DOMContentLoaded',initR33);
 else initR33();
+})();
+</script>
+<style>
+/* R38 — حيطة حيطة elevations + 3D door bar */
+#elevWrap svg{width:100%;height:auto;display:block}
+.elev-wall{margin:0 0 18px}
+.elev-wall h3{margin:0 0 6px;font-size:1.05rem;font-weight:700}
+.elev-iso-btn{margin:2px 0 8px;padding:8px 16px;border:1.5px solid var(--sage-dark,#5f6f4f);border-radius:999px;background:var(--card,#fffdf6);font-weight:700;cursor:pointer;min-height:40px}
+.elev-iso-btn[aria-expanded="true"]{background:var(--sage-dark,#5f6f4f);color:#fff}
+.elev-iso{margin:0 0 10px}
+.iso-door-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.iso-door-bar .vt-btn{flex:0 0 auto;padding:8px 18px}
+.iso-door-hint{font-size:.85rem;opacity:.75}
+#isoBox svg polygon,#isoBox2 svg polygon{cursor:pointer}
+</style>
+<script>
+/* ================= R38 =================
+   1) «حيطة حيطة» elevations: one clean elevation per wall
+      (base + upper rows), planner letters A فوق · B يمين ·
+      C تحت · D شمال, one dimension chain whose segments sum
+      exactly to the wall length.
+   2) 3D units open/close on the existing SVG iso: tap a unit
+      toggles an ajar door leaf + interior; فتح الكل / قفل الكل.
+   Drawing/presentation only — no geometry/solver/export change. */
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+  var ELEV_ORDER = [
+    { key: 'C', label: 'حيطة A — فوق' },
+    { key: 'B', label: 'حيطة B — يمين' },
+    { key: 'A', label: 'حيطة C — تحت' },
+    { key: 'D', label: 'حيطة D — شمال' }
+  ];
+  var ELEV_FILL = {
+    drawers: '#7d8b6a', counter: '#d9c9a3', sink: '#2e7d74', dish: '#5d7d8c',
+    deep: '#6f7f5e', shallow: '#93a37e', doorunit: '#86936f', narrow: '#a9b795',
+    spice: '#c9a86a', corner: '#71835f', trash: '#5d7d8c', combo: '#7d8b6a',
+    stove: '#3a3630', washer: '#7d94a8', appl: '#8b9c76', fridge: '#8fa3b0',
+    freezer: '#7e97a3', oven: '#4a4238', micro: '#5c5546', tower: '#6f7f5e',
+    pantry: '#71835f', door: '#9a6b43', window: '#bcd9e8', empty: '#f3ead6',
+    openshelf: '#e0c184', gap: '#e8dfc8'
+  };
+  var ELEV_LABEL = {
+    drawers: 'أدراج', counter: 'كاونتر', sink: 'حوض', dish: 'أطباق', stove: 'بوتاجاز',
+    washer: 'غسالة', appl: 'أجهزة', fridge: 'ثلاجة', freezer: 'فريزر', corner: 'ركن',
+    oven: 'فرن', micro: 'ميكروويف', tower: 'برج', pantry: 'تخزين',
+    deep: 'أدراج عميقة', shallow: 'أدراج ضحلة', doorunit: 'ضلف',
+    narrow: 'ضيق', spice: 'توابل', trash: 'زبالة',
+    openshelf: 'أرفف', combo: 'ضلف+درج', door: 'باب'
+  };
+  var TALL = { fridge: 1, freezer: 1, pantry: 1, tower: 1, appl: 1, door: 1 };
+  var NO_UPPER = { stove: 1, fridge: 1, freezer: 1, pantry: 1, tower: 1, appl: 1, oven: 1, micro: 1, door: 1, empty: 1, gap: 1 };
+
+  var OPEN_NAME = { passage: 'فتحة مفتوحة', door: 'باب', entry: 'باب دخول', balcony: 'باب بلكونة', window: 'شباك' };
+  /* R39: gaps/openings are named by their reason, never «فاضي» */
+  function segName(sg) {
+    if (sg.type === 'door') return OPEN_NAME[sg.openType] || 'باب';
+    if (sg.type === 'empty' || sg.type === 'gap') {
+      var r = sg.emptyReason;
+      if (!r) {
+        if (sg.stopEmpty) r = 'stop';
+        else if (sg.fridgeClear) r = 'fridge';
+        else if (sg.arm) r = 'corner';
+        else if (sg.wishEmpty || sg.wishSeg) r = 'wish';
+        else if (sg.type === 'gap') r = sg.rem ? 'manual' : 'gap';
+      }
+      return { corner: 'منطقة ركن', stop: 'وقف عند الباب', opening: 'فتحة', fridge: 'خلوص',
+        wish: 'فراغ مطلوب', manual: 'باقي القايمة', gap: 'فاصل', pinned: 'مسافة مثبتة',
+        leftover: 'فراغ بلا علبة' }[r] || 'فراغ بلا علبة';
+    }
+    return ELEV_LABEL[sg.type] || sg.type;
+  }
+
+  /* Clip the wall's segments to [0, L], fill every gap, so the
+     chain covers the wall exactly; rounded widths use largest
+     remainder so they sum to L to the centimetre. */
+  function chainSegs(cfg, lay) {
+    var L = cfg.L, raw = (lay && lay.segs ? lay.segs.slice() : [])
+      .filter(function (sg) { return sg.w > 0.01; })
+      .sort(function (a, b) { return a.s - b.s; });
+    var out = [], cur = 0;
+    raw.forEach(function (sg) {
+      var a = Math.max(cur, Math.min(L, sg.s)), b = Math.max(a, Math.min(L, sg.s + sg.w));
+      if (a > cur + 0.01) out.push({ type: 'empty', s: cur, w: a - cur });
+      if (b > a + 0.01) { out.push({ type: sg.type, s: a, w: b - a, upperType: sg.upperType, openType: sg.openType, emptyReason: sg.emptyReason, stopEmpty: sg.stopEmpty, fridgeClear: sg.fridgeClear, arm: sg.arm, wishEmpty: sg.wishEmpty, wishSeg: sg.wishSeg, rem: sg.rem }); cur = b; }
+    });
+    if (cur < L - 0.01) out.push({ type: 'empty', s: cur, w: L - cur });
+    if (!out.length) out.push({ type: 'empty', s: 0, w: L });
+    var floors = out.map(function (sg) { return Math.floor(sg.w); });
+    var rest = Math.round(L) - floors.reduce(function (a, b) { return a + b; }, 0);
+    var order = out.map(function (sg, i) { return i; })
+      .sort(function (i, j) { return (out[j].w - floors[j]) - (out[i].w - floors[i]); });
+    for (var r = 0; r < rest && r < order.length; r++) floors[order[r]]++;
+    out.forEach(function (sg, i) { sg.rw = floors[i]; });
+    return out;
+  }
+
+  /* R40: real height budget for one wall — base + gap + upper +
+     storage row + remainder = ceiling, exact cm. Heights come
+     from window.__mkElevHeights (the main render's own
+     currentHeights/topRowFor); the fallback mirrors the defaults
+     only if an elevation is ever drawn before a main render. */
+  function elevHeights(cfg, key) {
+    var g = window.__mkElevHeights || { ceil: 280, base: 90, gap: 75, upper: 70, row: 55, walls: {} };
+    var w = (g.walls && g.walls[key]) || {};
+    var hasUpper = !!(cfg.kitchen && cfg.uppers);
+    var rowH = (cfg.kitchen && cfg.storage) ? (w.rowH || 0) : 0;
+    var rows = [{ id: 'base', name: 'سفلي', cm: g.base, fill: '#7d8b6a', dark: false }];
+    if (hasUpper) {
+      rows.push({ id: 'gap', name: 'فراغ', cm: g.gap, fill: '#f3ead6', dark: true });
+      rows.push({ id: 'upper', name: 'علوي', cm: g.upper, fill: '#a9b795', dark: false });
+    }
+    if (rowH > 0) rows.push({ id: 'row', name: 'تخزين', cm: rowH, fill: '#8a7c5c', dark: false });
+    var used = rows.reduce(function (a, r) { return a + r.cm; }, 0);
+    var rest = Math.round((g.ceil - used) * 10) / 10;
+    rows.push({ id: 'rest', cm: rest, fill: '#e9dcbc', dark: true,
+      name: rest < 0 ? 'زيادة عن السقف' : rowH > 0 ? 'فوق التخزين' : hasUpper ? 'فراغ لحد السقف' : 'فراغ فوق السفلي' });
+    return { ceil: g.ceil, rows: rows, hasUpper: hasUpper, rowH: rowH,
+      base: g.base, gap: g.gap, upper: g.upper,
+      stack: Math.max(g.ceil, used) };
+  }
+
+  function elevSvg(cfg, lay, key) {
+    var L = cfg.L, segs = chainSegs(cfg, lay);
+    var hz = elevHeights(cfg, key);
+    var padX = 16, stripW = 20, stripGap = 12, labelW = 34;
+    var top = 30;
+    var scaleY = 238 / Math.max(120, hz.stack);
+    var wallH = hz.stack * scaleY;
+    var W = padX + L + stripGap + stripW + labelW, H = top + wallH + 96;
+    var floorY = top + wallH;
+    function X(s) { return padX + s; }
+    function Y(z) { return floorY - z * scaleY; }
+    var ink = '#4a4438', dim = '#8a7c5c', parts = [];
+    function box(x, y, w, h, fill) {
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + Math.max(0, w).toFixed(1) +
+        '" height="' + Math.max(0, h).toFixed(1) + '" fill="' + fill + '" stroke="rgba(255,255,255,.9)" stroke-width="1.2"/>');
+      /* R40 depth cue: soft shade on the unit's side edge + a
+         light line on its top edge, so fronts read as boxes. */
+      if (w > 8 && h > 10) {
+        parts.push('<rect x="' + (x + w - 3.5).toFixed(1) + '" y="' + y.toFixed(1) + '" width="3.5" height="' + h.toFixed(1) + '" fill="rgba(40,36,28,.13)"/>');
+        parts.push('<line x1="' + x.toFixed(1) + '" y1="' + (y + 1).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + (y + 1).toFixed(1) + '" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>');
+      }
+    }
+    function handle(cx, y, wdt) {
+      var hw = Math.min(16, Math.max(7, wdt * 0.34));
+      parts.push('<line x1="' + (cx - hw / 2).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (cx + hw / 2).toFixed(1) +
+        '" y2="' + y.toFixed(1) + '" stroke="#8a6420" stroke-width="2.6" stroke-linecap="round"/>');
+    }
+    function label(cx, cy, name, wdt, dark, force) {
+      var col = dark ? ink : '#ffffff';
+      if (wdt >= 30) {
+        var fs = wdt >= 44 ? 13 : 11.5;
+        if (name.length > 7 && wdt < 72) fs = 10.5;
+        parts.push('<text x="' + cx.toFixed(1) + '" y="' + (cy + 5).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="' + col + '">' + esc(name) + '</text>');
+      } else if (force) {
+        parts.push('<text x="' + cx.toFixed(1) + '" y="' + cy.toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + col + '" transform="rotate(-90 ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')">' + esc(name) + '</text>');
+      }
+    }
+    var zBase = hz.base, zGapTop = hz.base + hz.gap, zUpTop = zGapTop + hz.upper, zRowTop = zUpTop + hz.rowH;
+    /* wall outline + ceiling line */
+    parts.push('<rect x="' + padX + '" y="' + Y(hz.ceil).toFixed(1) + '" width="' + L + '" height="' + (floorY - Y(hz.ceil)).toFixed(1) +
+      '" fill="#faf5e9" stroke="' + ink + '" stroke-width="1.6"/>');
+    parts.push('<text x="' + X(L / 2).toFixed(1) + '" y="' + (Y(hz.ceil) - 8).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + ink + '">السقف ' + Math.round(hz.ceil) + ' سم</text>');
+    segs.forEach(function (sg) {
+      var x = X(sg.s), w = sg.w, fill = ELEV_FILL[sg.type] || '#a9b795';
+      var dark = (sg.type === 'empty' || sg.type === 'gap' || sg.type === 'counter' || sg.type === 'openshelf');
+      var tallCm = sg.type === 'door' ? 210
+        : (sg.type === 'fridge' || sg.type === 'freezer') ? 190
+        : TALL[sg.type] ? Math.min(210, hz.ceil) : 0;
+      if (tallCm) {
+        box(x, Y(tallCm), w, tallCm * scaleY, fill);
+        label(x + w / 2, Y(tallCm / 2), segName(sg), sg.rw, dark, sg.type === 'door' || sg.type === 'empty' || sg.type === 'gap');
+        if (sg.type === 'fridge' || sg.type === 'freezer')
+          parts.push('<line x1="' + x.toFixed(1) + '" y1="' + Y(tallCm * 0.66).toFixed(1) + '" x2="' + (x + w).toFixed(1) + '" y2="' + Y(tallCm * 0.66).toFixed(1) + '" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>');
+        return;
+      }
+      /* base unit */
+      box(x, Y(zBase), w, zBase * scaleY, fill);
+      label(x + w / 2, Y(zBase / 2), segName(sg), sg.rw, dark, sg.type === 'empty' || sg.type === 'gap');
+      if (!dark && sg.type !== 'stove' && sg.type !== 'sink' && w >= 24) handle(x + w / 2, Y(zBase) + 9, w);
+      if (sg.type === 'drawers' || sg.type === 'deep') {
+        [0.36, 0.68].forEach(function (f) {
+          parts.push('<line x1="' + (x + 3).toFixed(1) + '" y1="' + Y(zBase * f).toFixed(1) + '" x2="' + (x + w - 3).toFixed(1) + '" y2="' + Y(zBase * f).toFixed(1) + '" stroke="rgba(40,36,28,.28)" stroke-width="1.1"/>');
+        });
+      }
+      /* worktop slab over the base run (not over appliances) */
+      if (sg.type !== 'stove' && sg.type !== 'empty' && sg.type !== 'gap')
+        parts.push('<rect x="' + (x - 1).toFixed(1) + '" y="' + (Y(zBase) - 4).toFixed(1) + '" width="' + (w + 2).toFixed(1) + '" height="4" fill="#9a6b43"/>');
+      if (hz.hasUpper && cfg.kitchen && !NO_UPPER[sg.type]) {
+        var ut = sg.upperType || (sg.type === 'sink' ? 'dishrack' : 'doors');
+        var uFill = ut === 'glass' ? '#bcd9e8' : (ut === 'openshelf' ? '#e0c184' : '#a9b795');
+        var uName = ut === 'dishrack' ? 'مطبقية' : (ut === 'glass' ? 'علوي زجاج' : (ut === 'openshelf' ? 'أرفف' : 'علوي'));
+        box(x, Y(zUpTop), w, hz.upper * scaleY, uFill);
+        label(x + w / 2, Y(zGapTop + hz.upper / 2), uName, sg.rw, ut !== 'doors');
+        if (ut === 'doors' && w >= 24) handle(x + w / 2, Y(zGapTop) - 8, w);
+        if (hz.rowH > 0) {
+          box(x, Y(zRowTop), w, hz.rowH * scaleY, '#b3a284');
+          label(x + w / 2, Y(zUpTop + hz.rowH / 2), 'تخزين', sg.rw, false);
+        }
+      }
+    });
+    /* window marks over the counter, at real sill/height band */
+    [lay && lay.open, lay && lay.open2].forEach(function (op) {
+      if (!op || op.type !== 'window') return;
+      var x = X(Math.max(0, op.pos)), w = Math.min(op.w, L - Math.max(0, op.pos));
+      if (w <= 0) return;
+      var wz1 = hz.hasUpper ? zUpTop - 4 : zBase + 120, wz0 = zBase + 14;
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + Y(wz1).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + ((wz1 - wz0) * scaleY).toFixed(1) +
+        '" fill="rgba(188,217,232,.55)" stroke="#7d94a8" stroke-width="1.2"/>');
+      parts.push('<line x1="' + (x + w / 2).toFixed(1) + '" y1="' + Y(wz1).toFixed(1) + '" x2="' + (x + w / 2).toFixed(1) + '" y2="' + Y(wz0).toFixed(1) + '" stroke="#7d94a8" stroke-width="1"/>');
+      if (w >= 40) parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (Y((wz0 + wz1) / 2) + 4).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#3d5a6b">شباك</text>');
+    });
+    /* R40 vertical height strip, connected to the drawing by
+       guide lines at every row boundary; segments sum to ceiling. */
+    var sx = padX + L + stripGap, zCur = 0;
+    hz.rows.forEach(function (r) {
+      var cm = r.id === 'rest' ? Math.abs(r.cm) : r.cm;
+      var y1 = Y(zCur + cm), y0 = Y(zCur), hh = Math.max(0, y0 - y1);
+      parts.push('<line x1="' + X(L).toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + sx + '" y2="' + y1.toFixed(1) + '" stroke="' + dim + '" stroke-width="1" stroke-dasharray="3 3"/>');
+      parts.push('<rect class="r40-hstrip-seg" data-cm="' + r.cm + '" x="' + sx + '" y="' + y1.toFixed(1) + '" width="' + stripW + '" height="' + hh.toFixed(1) +
+        '" fill="' + (r.cm < 0 ? '#d98a7a' : r.fill) + '" stroke="' + dim + '" stroke-width="1"/>');
+      var shortH = { base: 'سفلي', gap: 'فراغ', upper: 'علوي', row: 'تخزين', rest: 'فوق' }[r.id] || r.name;
+      var txtH = shortH + ' ' + Math.round(Math.abs(r.cm));
+      if (hh >= 34) {
+        var cxh = sx + stripW / 2, cyh = (y0 + y1) / 2;
+        parts.push('<text x="' + cxh + '" y="' + cyh.toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + (r.dark ? ink : '#fff') +
+          '" transform="rotate(-90 ' + cxh + ' ' + cyh.toFixed(1) + ')">' + esc(txtH) + '</text>');
+      } else {
+        parts.push('<text x="' + (sx + stripW + 4) + '" y="' + ((y0 + y1) / 2 + 4).toFixed(1) + '" font-size="11" font-weight="700" fill="' + ink + '">' + Math.round(Math.abs(r.cm)) + '</text>');
+      }
+      zCur += cm;
+    });
+    parts.push('<line x1="' + X(L).toFixed(1) + '" y1="' + floorY.toFixed(1) + '" x2="' + sx + '" y2="' + floorY.toFixed(1) + '" stroke="' + dim + '" stroke-width="1" stroke-dasharray="3 3"/>');
+    /* R39 segmented ruler strip directly under the base row */
+    var ry = floorY + 8, rh = 24;
+    segs.forEach(function (sg, i) {
+      var x1 = X(sg.s), x2 = X(sg.s + sg.w);
+      var openSeg = (sg.type === 'empty' || sg.type === 'gap' || sg.type === 'door');
+      var fill = sg.type === 'door' ? '#e6d3bd' : openSeg ? '#f6efdd' : (i % 2 ? '#e9dcbc' : '#f3ead6');
+      parts.push('<line x1="' + x1.toFixed(1) + '" y1="' + floorY.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + ry + '" stroke="' + dim + '" stroke-width="1"/>');
+      parts.push('<rect class="r39-ruler-seg" data-w="' + sg.rw + '" x="' + x1.toFixed(1) + '" y="' + ry + '" width="' + Math.max(0, sg.w).toFixed(1) + '" height="' + rh + '" fill="' + fill + '" stroke="' + dim + '" stroke-width="1"' + (openSeg ? ' stroke-dasharray="4 3"' : '') + '/>');
+      parts.push('<text x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + (ry + rh / 2 + 4.5) + '" text-anchor="middle" font-size="' + (sg.w < 16 ? 10.5 : 12.5) + '" font-weight="700" fill="' + ink + '">' + sg.rw + '</text>');
+    });
+    parts.push('<line x1="' + X(L).toFixed(1) + '" y1="' + floorY.toFixed(1) + '" x2="' + X(L).toFixed(1) + '" y2="' + ry + '" stroke="' + dim + '" stroke-width="1"/>');
+    var ty = ry + rh + 16;
+    parts.push('<line x1="' + X(0) + '" y1="' + ty + '" x2="' + X(L).toFixed(1) + '" y2="' + ty + '" stroke="' + dim + '" stroke-width="1"/>');
+    parts.push('<line x1="' + X(0) + '" y1="' + (ty - 4) + '" x2="' + X(0) + '" y2="' + (ty + 4) + '" stroke="' + dim + '" stroke-width="1"/>');
+    parts.push('<line x1="' + X(L).toFixed(1) + '" y1="' + (ty - 4) + '" x2="' + X(L).toFixed(1) + '" y2="' + (ty + 4) + '" stroke="' + dim + '" stroke-width="1"/>');
+    parts.push('<text x="' + X(L / 2).toFixed(1) + '" y="' + (ty + 15) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + ink + '">الإجمالي ' + Math.round(L) + ' سم</text>');
+    var hLine = hz.rows.map(function (r) { return Math.round(Math.abs(r.cm)) + ' ' + r.name; }).join(' + ')
+      + ' = ' + Math.round(hz.ceil) + ' سقف';
+    parts.push('<text x="' + (W / 2).toFixed(1) + '" y="' + (ty + 34) + '" text-anchor="middle" font-size="11" font-weight="700" fill="' + dim + '">الارتفاعات سم: ' + esc(hLine) + '</text>');
+    return '<svg viewBox="0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" data-wall-total="' + Math.round(L) + '" data-ceil="' + Math.round(hz.ceil) + '" role="img" aria-label="واجهة حيطة">' + parts.join('') + '</svg>';
+  }
+
+  /* R40: per-wall 3D-ish iso — one wall at a time, slight depth,
+     rendered lazily only when its button is opened (initial load
+     pays nothing for it). Front faces keep the elevation's own
+     spans/heights; top + side faces give the depth. */
+  function elevIsoSvg(cfg, lay, key) {
+    var L = cfg.L, segs = chainSegs(cfg, lay), hz = elevHeights(cfg, key);
+    var dx = 30, dy = -19, padX = 14, top = 34;
+    var scaleY = 218 / Math.max(120, hz.stack), wallH = hz.stack * scaleY;
+    var W = padX + L + dx + 16, H = top + wallH + 44;
+    var floorY = top + wallH, ink = '#4a4438', parts = [];
+    function X(s) { return padX + s; }
+    function Y(z) { return floorY - z * scaleY; }
+    function shade(hex, f) {
+      var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+      function c(v) { return Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); }
+      return 'rgb(' + c(r) + ',' + c(g) + ',' + c(b) + ')';
+    }
+    function isoBox(x, z0, z1, w, fill, depth) {
+      var ddx = dx * depth, ddy = dy * depth, y1 = Y(z1), y0 = Y(z0);
+      parts.push('<polygon points="' + (x + ddx) + ',' + (y1 + ddy) + ' ' + (x + w + ddx) + ',' + (y1 + ddy) + ' ' + (x + w) + ',' + y1 + ' ' + x + ',' + y1 + '" fill="' + shade(fill, 0.20) + '" stroke="rgba(40,36,28,.45)" stroke-width="1"/>');
+      parts.push('<polygon points="' + (x + w) + ',' + y1 + ' ' + (x + w + ddx) + ',' + (y1 + ddy) + ' ' + (x + w + ddx) + ',' + (y0 + ddy) + ' ' + (x + w) + ',' + y0 + '" fill="' + shade(fill, -0.20) + '" stroke="rgba(40,36,28,.45)" stroke-width="1"/>');
+      parts.push('<rect x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (y0 - y1).toFixed(1) + '" fill="' + fill + '" stroke="rgba(40,36,28,.5)" stroke-width="1.1"/>');
+    }
+    function label(cx, cy, name, wdt, dark) {
+      if (wdt < 30) return;
+      parts.push('<text x="' + cx.toFixed(1) + '" y="' + (cy + 5).toFixed(1) + '" text-anchor="middle" font-size="' + (wdt >= 44 ? 12.5 : 11) + '" font-weight="700" fill="' + (dark ? ink : '#fff') + '">' + esc(name) + '</text>');
+    }
+    /* back wall plane + floor hint */
+    parts.push('<rect x="' + X(0) + '" y="' + Y(hz.ceil).toFixed(1) + '" width="' + L + '" height="' + (floorY - Y(hz.ceil)).toFixed(1) + '" fill="#f6efdb" stroke="#8a7c5c" stroke-width="1.2"/>');
+    parts.push('<text x="' + X(L / 2).toFixed(1) + '" y="' + (Y(hz.ceil) - 8).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + ink + '">السقف ' + Math.round(hz.ceil) + ' سم</text>');
+    parts.push('<polygon points="' + X(0) + ',' + floorY + ' ' + X(L) + ',' + floorY + ' ' + (X(L) + dx) + ',' + (floorY + dy) + ' ' + (X(0) + dx) + ',' + (floorY + dy) + '" fill="#cfa878"/>');
+    var zBase = hz.base, zGapTop = hz.base + hz.gap, zUpTop = zGapTop + hz.upper, zRowTop = zUpTop + hz.rowH;
+    /* far-to-near: storage, upper, then base/tall in front */
+    segs.forEach(function (sg) {
+      if (!hz.hasUpper || !cfg.kitchen || NO_UPPER[sg.type] || TALL[sg.type]) return;
+      if (hz.rowH > 0) isoBox(X(sg.s), zUpTop, zRowTop, sg.w, '#b3a284', 0.55);
+      var ut = sg.upperType || (sg.type === 'sink' ? 'dishrack' : 'doors');
+      isoBox(X(sg.s), zGapTop, zUpTop, sg.w, ut === 'glass' ? '#bcd9e8' : (ut === 'openshelf' ? '#e0c184' : '#a9b795'), 0.55);
+      label(X(sg.s) + sg.w / 2, Y(zGapTop + hz.upper / 2), ut === 'dishrack' ? 'مطبقية' : 'علوي', sg.rw, ut !== 'doors');
+    });
+    segs.forEach(function (sg) {
+      var fill = ELEV_FILL[sg.type] || '#a9b795';
+      var dark = (sg.type === 'empty' || sg.type === 'gap' || sg.type === 'counter' || sg.type === 'openshelf');
+      var tallCm = sg.type === 'door' ? 210 : (sg.type === 'fridge' || sg.type === 'freezer') ? 190 : TALL[sg.type] ? Math.min(210, hz.ceil) : 0;
+      if (sg.type === 'empty' || sg.type === 'gap') {
+        parts.push('<rect x="' + X(sg.s).toFixed(1) + '" y="' + Y(zBase).toFixed(1) + '" width="' + sg.w.toFixed(1) + '" height="' + (zBase * scaleY).toFixed(1) + '" fill="#f3ead6" stroke="#8a7c5c" stroke-dasharray="4 3"/>');
+        label(X(sg.s) + sg.w / 2, Y(zBase / 2), segName(sg), sg.rw, true);
+        return;
+      }
+      isoBox(X(sg.s), 0, tallCm || zBase, sg.w, fill, tallCm ? 1 : 1);
+      label(X(sg.s) + sg.w / 2, Y((tallCm || zBase) / 2), segName(sg), sg.rw, dark);
+      if (!tallCm && !dark && sg.type !== 'stove' && sg.type !== 'sink' && sg.w >= 24) {
+        var hw = Math.min(16, Math.max(7, sg.w * 0.34)), cx = X(sg.s) + sg.w / 2;
+        parts.push('<line x1="' + (cx - hw / 2).toFixed(1) + '" y1="' + (Y(zBase) + 9).toFixed(1) + '" x2="' + (cx + hw / 2).toFixed(1) + '" y2="' + (Y(zBase) + 9).toFixed(1) + '" stroke="#8a6420" stroke-width="2.6" stroke-linecap="round"/>');
+      }
+    });
+    parts.push('<text x="' + (W / 2).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="' + ink + '">سقف ' + Math.round(hz.ceil) + ' سم · سفلي ' + Math.round(hz.base) + (hz.hasUpper ? ' · علوي ' + Math.round(hz.upper) : '') + (hz.rowH > 0 ? ' · تخزين ' + Math.round(hz.rowH) : '') + '</text>');
+    return '<svg viewBox="0 0 ' + W.toFixed(0) + ' ' + H.toFixed(0) + '" role="img" aria-label="منظر ثلاثي لحيطة واحدة">' + parts.join('') + '</svg>';
+  }
+
+  var elevIsoOpen = null, elevLast = null;
+  window.__mkElev = function (cfgs, layouts) {
+    var wrap = $('elevWrap');
+    if (!wrap) return;
+    if (!cfgs || !layouts) { wrap.innerHTML = ''; elevLast = null; return; }
+    elevLast = { cfgs: cfgs, layouts: layouts };
+    var html = '';
+    ELEV_ORDER.forEach(function (w) {
+      var cfg = cfgs[w.key];
+      if (!cfg || !cfg.set) return;
+      var open = elevIsoOpen === w.key;
+      html += '<figure class="elev-wall"><h3>' + w.label + ' · ' + Math.round(cfg.L) + ' سم</h3>' +
+        elevSvg(cfg, layouts[w.key], w.key) +
+        '<button type="button" class="elev-iso-btn" data-elev-iso="' + w.key + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        (open ? 'اقفل منظر 3D للحيطة دي' : 'شوف الحيطة دي 3D') + '</button>' +
+        '<div class="elev-iso" data-elev-iso-box="' + w.key + '"' + (open ? '' : ' hidden') + '>' +
+        (open ? elevIsoSvg(cfg, layouts[w.key], w.key) : '') + '</div></figure>';
+    });
+    wrap.innerHTML = html || '<p class="hint">ادخل أطوال الحوائط عشان الواجهات تترسم.</p>';
+    if (!wrap._r40Bound) {
+      wrap._r40Bound = true;
+      wrap.addEventListener('click', function (e) {
+        var b = e.target && e.target.closest ? e.target.closest('[data-elev-iso]') : null;
+        if (!b || !elevLast) return;
+        var k = b.getAttribute('data-elev-iso');
+        elevIsoOpen = elevIsoOpen === k ? null : k;
+        window.__mkElev(elevLast.cfgs, elevLast.layouts);
+      });
+    }
+  };
+
+  /* ---- view toggle: third view «حيطة حيطة» ---- */
+  var elevBtn = $('viewElevBtn'), planBtn = $('viewPlanBtn'), isoBtn = $('viewIsoBtn');
+  function showElev(on) {
+    var ew = $('elevWrap');
+    if (!ew) return;
+    if (on) {
+      $('planBox').style.display = 'none';
+      $('isoWrap').style.display = 'none';
+      ew.style.display = '';
+    } else {
+      ew.style.display = 'none';
+    }
+    if (elevBtn) {
+      elevBtn.classList.toggle('active', !!on);
+      elevBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (on) {
+      [planBtn, isoBtn].forEach(function (b) {
+        if (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); }
+      });
+    }
+  }
+  if (elevBtn) elevBtn.addEventListener('click', function () {
+    var ew = $('elevWrap');
+    if (ew && !ew.innerHTML) {
+      var f = $('lenA');
+      if (f) f.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    showElev(true);
+  });
+  [planBtn, isoBtn, $('dockPlanBtn'), $('dockIsoBtn')].forEach(function (b) {
+    if (b) b.addEventListener('click', function () { showElev(false); });
+  });
+
+  /* ---- 3D units open / close ---- */
+  var openSet = { isoBox: {}, isoBox2: {} };
+  function candidates(svg) {
+    if (!svg) return [];
+    var vb = svg.viewBox && svg.viewBox.baseVal;
+    var area = vb ? vb.width * vb.height : 1e9;
+    return Array.prototype.slice.call(svg.querySelectorAll('polygon.r38-unit')).filter(function (p) {
+      var b;
+      try { b = p.getBBox(); } catch (e) { return false; }
+      return b.width > 14 && b.height > 18 && b.width * b.height < area * 0.22;
+    });
+  }
+  function drawDoors(boxId) {
+    var box = $(boxId);
+    if (!box) return;
+    var svg = box.querySelector('svg');
+    if (!svg) return;
+    Array.prototype.slice.call(svg.querySelectorAll('.r38-door')).forEach(function (n) { n.remove(); });
+    var cands = candidates(svg);
+    Object.keys(openSet[boxId]).forEach(function (idx) {
+      var p = cands[+idx];
+      if (!p) return;
+      var pts = (p.getAttribute('points') || '').trim().split(/\s+/).map(function (q) {
+        var xy = q.split(','); return [parseFloat(xy[0]), parseFloat(xy[1])];
+      });
+      if (pts.length < 4) return;
+      var ns = 'http://www.w3.org/2000/svg';
+      var g = document.createElementNS(ns, 'g');
+      g.setAttribute('class', 'r38-door');
+      g.setAttribute('pointer-events', 'none');
+      function mk(tag, attrs) {
+        var el = document.createElementNS(ns, tag);
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+        g.appendChild(el); return el;
+      }
+      /* R40 interior: shaded cavity with a lit inner side wall,
+         shelf boards with a bright front edge, and a floor shadow */
+      mk('polygon', { points: p.getAttribute('points'), fill: 'rgba(38,32,24,.92)' });
+      var inSide = [pts[0], [pts[0][0] + (pts[1][0] - pts[0][0]) * 0.16, pts[0][1] + (pts[1][1] - pts[0][1]) * 0.16],
+        [pts[3][0] + (pts[2][0] - pts[3][0]) * 0.16, pts[3][1] + (pts[2][1] - pts[3][1]) * 0.16], pts[3]];
+      mk('polygon', { points: inSide.map(function (q) { return q.join(','); }).join(' '), fill: 'rgba(255,247,234,.14)' });
+      [0.34, 0.62].forEach(function (f) {
+        var l = [pts[0][0] + (pts[3][0] - pts[0][0]) * f, pts[0][1] + (pts[3][1] - pts[0][1]) * f];
+        var r = [pts[1][0] + (pts[2][0] - pts[1][0]) * f, pts[1][1] + (pts[2][1] - pts[1][1]) * f];
+        mk('polygon', { points: l.join(',') + ' ' + r.join(',') + ' ' + [r[0], r[1] + 3.2].join(',') + ' ' + [l[0], l[1] + 3.2].join(','), fill: 'rgba(255,247,234,.20)' });
+        mk('line', { x1: l[0], y1: l[1], x2: r[0], y2: r[1], stroke: 'rgba(255,247,234,.75)', 'stroke-width': '1.6' });
+      });
+      /* ajar leaf hinged on the left edge, swung toward viewer */
+      var dx = pts[1][0] - pts[0][0], dy = pts[1][1] - pts[0][1];
+      var drop = Math.abs(pts[0][1] - pts[3][1]) * 0.07;
+      var fb = [pts[0][0] - dx * 0.58, pts[0][1] - dy * 0.58 + drop];
+      var ft = [pts[3][0] - dx * 0.58, pts[3][1] - dy * 0.58 + drop];
+      /* leaf with thickness: shaded edge strip on the free side,
+         an inset panel line, and a bar handle */
+      var edge = [fb, [fb[0] + dx * 0.045, fb[1] + dy * 0.045 + 1.5], [ft[0] + dx * 0.045, ft[1] + dy * 0.045 + 1.5], ft];
+      mk('polygon', { points: edge.map(function (q) { return q.join(','); }).join(' '), fill: 'rgba(40,36,28,.35)' });
+      mk('polygon', {
+        points: pts[0].join(',') + ' ' + fb.join(',') + ' ' + ft.join(',') + ' ' + pts[3].join(','),
+        fill: p.getAttribute('fill') || '#a97c50', stroke: 'rgba(40,36,28,.65)', 'stroke-width': '1.2', 'stroke-linejoin': 'round'
+      });
+      var ins = 0.14, insetPts = [
+        [pts[0][0] + (fb[0] - pts[0][0]) * ins, pts[0][1] + (fb[1] - pts[0][1]) * ins + (pts[3][1] - pts[0][1]) * 0.07],
+        [fb[0] - (fb[0] - pts[0][0]) * ins, fb[1] - (fb[1] - pts[0][1]) * ins + (ft[1] - fb[1]) * 0.07],
+        [ft[0] - (ft[0] - pts[3][0]) * ins, ft[1] - (ft[1] - pts[3][1]) * ins - (ft[1] - fb[1]) * 0.07],
+        [pts[3][0] + (ft[0] - pts[3][0]) * ins, pts[3][1] + (ft[1] - pts[3][1]) * ins - (pts[3][1] - pts[0][1]) * 0.07]
+      ];
+      mk('polygon', { points: insetPts.map(function (q) { return q.join(','); }).join(' '),
+        fill: 'rgba(255,255,255,.10)', stroke: 'rgba(40,36,28,.35)', 'stroke-width': '1' });
+      var hx = fb[0] + dx * 0.10, hy = (fb[1] + ft[1]) / 2;
+      mk('line', { x1: hx, y1: hy - 7, x2: hx, y2: hy + 7, stroke: '#8a6420', 'stroke-width': '3', 'stroke-linecap': 'round' });
+      svg.appendChild(g);
+    });
+  }
+  function redrawAllDoors() { drawDoors('isoBox'); drawDoors('isoBox2'); }
+  ['isoBox', 'isoBox2'].forEach(function (boxId) {
+    var box = $(boxId);
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var svg = box.querySelector('svg');
+      if (!svg) return;
+      var cands = candidates(svg), idx = cands.indexOf(e.target);
+      if (idx < 0 && svg.getScreenCTM) {
+        var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+        var loc = pt.matrixTransform(svg.getScreenCTM().inverse());
+        for (var i = cands.length - 1; i >= 0; i--) {
+          var bb = cands[i].getBBox();
+          if (loc.x >= bb.x && loc.x <= bb.x + bb.width && loc.y >= bb.y && loc.y <= bb.y + bb.height) { idx = i; break; }
+        }
+      }
+      if (idx < 0) return;
+      if (openSet[boxId][idx]) delete openSet[boxId][idx];
+      else openSet[boxId][idx] = 1;
+      drawDoors(boxId);
+    });
+    /* render() rebuilds the iso SVG — reapply open doors after */
+    if (window.MutationObserver) {
+      var pending = false;
+      new MutationObserver(function () {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(function () { pending = false; drawDoors(boxId); });
+      }).observe(box, { childList: true });
+    }
+  });
+  var openAll = $('isoOpenAll'), closeAll = $('isoCloseAll');
+  if (openAll) openAll.addEventListener('click', function () {
+    ['isoBox', 'isoBox2'].forEach(function (boxId) {
+      var box = $(boxId), svg = box && box.querySelector('svg');
+      candidates(svg).forEach(function (p, i) { openSet[boxId][i] = 1; });
+    });
+    redrawAllDoors();
+  });
+  if (closeAll) closeAll.addEventListener('click', function () {
+    openSet = { isoBox: {}, isoBox2: {} };
+    redrawAllDoors();
+  });
 })();
 </script>
 </body>
