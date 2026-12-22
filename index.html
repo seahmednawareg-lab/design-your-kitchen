@@ -1305,7 +1305,7 @@ if(!document.documentElement.classList.contains('mk-host'))
       <button type="button" class="mk-tab" id="mkTabPlanner" role="tab" aria-selected="true" aria-controls="viewPlanner" aria-label="المخطط — ارسم وكلم الـ AI" title="المخطط — ارسم وكلم الـ AI">المخطط</button>
       <button type="button" class="mk-tab" id="mkTabDetails" role="tab" aria-selected="false" aria-controls="viewDetails" tabindex="-1" aria-label="التفاصيل والتعديل" title="التفاصيل والتعديل">التفاصيل</button>
     </div>
-    <span class="mk-ver">نسخة<br>R36</span>
+    <span class="mk-ver">نسخة<br>R37</span>
   </div>
 </nav>
 <div id="viewPlanner">
@@ -17762,6 +17762,102 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               lateTags.push('<text x="' + tPos[0].toFixed(1) + '" y="' + tPos[1].toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#2e2a21" stroke="rgba(255,253,247,.85)" stroke-width="3" style="paint-order:stroke">' + islTagTxt + '</text>');
             }
           });
+          // R37: the swung entry leaf joins the depth-sorted box
+          // stream as narrow strips along its width, each keyed by
+          // its centre's plan depth D=a+b in this view. The leaf
+          // used to paint after EVERY cabinet box regardless of
+          // depth, so it striped over fronts that honestly stand
+          // in front of it (the fridge/bridge in the four-wall
+          // view, the stove/dishwasher run beside a يمين door).
+          // Strips, not one quad: the hinge end can sit behind a
+          // base front while the free end stands in front of an
+          // upper. The opening, frame and swing arc stay with the
+          // wall panels above (painted before the cabinets); the
+          // deferred labels/handles keep their late stages over
+          // the leaf. Balcony leaves sit closed in the wall plane
+          // in the openings pass, already occluded correctly.
+          backWalls.forEach(function (wall) {
+            opens[wall].forEach(function (op) {
+              if (op.type === 'window' || op.type === 'passage' || op.type === 'balcony') return;
+              // The open door itself: a thin panel (4 cm thick)
+              // hinged at the doorway edge — back face, visible
+              // edge and top drawn per strip so it reads as a
+              // panel swung into the room. A touch narrower and
+              // shorter than the opening, like a real door.
+              var g = doorGeom(wall, op);
+              var DH = 204, T = 4;
+              var shrink = Math.max(0.5, (op.w - 3) / op.w);
+              var E = [g.H[0] + (g.E[0] - g.H[0]) * shrink, g.H[1] + (g.E[1] - g.H[1]) * shrink];
+              var dv = [E[0] - g.H[0], E[1] - g.H[1]];
+              var nv = [-dv[1], dv[0]], nl = Math.sqrt(nv[0] * nv[0] + nv[1] * nv[1]) || 1;
+              nv = [nv[0] / nl * T, nv[1] / nl * T];
+              function dp(u, z, off) {
+                return P(g.H[0] + dv[0] * u + (off ? nv[0] : 0), g.H[1] + dv[1] * u + (off ? nv[1] : 0), z);
+              }
+              // R8a-f2 (item 2): a swung entry leaf whose panel
+              // would stand over a dish rack's front face is NOT
+              // drawn at all, so the rack renders identically in
+              // both views (see rackQuads above).
+              var slabQuad = [dp(0, 0, 0), dp(1, 0, 0), dp(1, DH, 0), dp(0, DH, 0)];
+              if (rackQuads.some(function (rq) { return quadHit(slabQuad, rq); })) return;
+              var nStrips = Math.max(6, Math.ceil(op.w / 7.5));
+              for (var si = 0; si < nStrips; si++) {
+                var u0 = si / nStrips, u1 = (si + 1) / nStrips, h = '';
+                // Faces carry no stroke of their own (a stroked
+                // strip would seam the leaf into slats); the
+                // leaf's outline is struck as per-strip edge
+                // segments, so an occluding cabinet cuts the
+                // outline exactly where it covers the leaf.
+                h += poly([dp(u0, 0, 1), dp(u1, 0, 1), dp(u1, DH, 1), dp(u0, DH, 1)], '#8a6238', 'stroke="none"');
+                h += line(dp(u0, 0, 1), dp(u1, 0, 1), INK, 1.3);
+                h += line(dp(u0, DH, 1), dp(u1, DH, 1), INK, 1.3);
+                if (si === 0) h += line(dp(0, 0, 1), dp(0, DH, 1), INK, 1.3);
+                if (si === nStrips - 1) {
+                  h += poly([dp(1, 0, 0), dp(1, 0, 1), dp(1, DH, 1), dp(1, DH, 0)], '#77572c', 'stroke="none"');
+                  h += line(dp(1, 0, 1), dp(1, DH, 1), INK, 1.3);
+                }
+                h += poly([dp(u0, DH, 0), dp(u1, DH, 0), dp(u1, DH, 1), dp(u0, DH, 1)], '#b0824f', 'stroke="none"');
+                h += poly([dp(u0, 0, 0), dp(u1, 0, 0), dp(u1, DH, 0), dp(u0, DH, 0)], '#a97c50', 'stroke="none"');
+                h += line(dp(u0, 0, 0), dp(u1, 0, 0), INK, 1.3);
+                h += line(dp(u0, DH, 0), dp(u1, DH, 0), INK, 1.3);
+                if (si === 0) h += line(dp(0, 0, 0), dp(0, DH, 0), INK, 1.3);
+                if (si === nStrips - 1) h += line(dp(1, 0, 0), dp(1, DH, 0), INK, 1.3);
+                // Recessed panel mouldings on the front face,
+                // clipped to this strip's u-range.
+                [[0.14, 0.86, 118, 188], [0.14, 0.86, 22, 100]].forEach(function (m) {
+                  var a = Math.max(u0, m[0]), b = Math.min(u1, m[1]);
+                  if (b - a < 0.004) return;
+                  h += '<polygon points="' + pts([dp(a, m[2], 0), dp(b, m[2], 0), dp(b, m[3], 0), dp(a, m[3], 0)]) + '" fill="rgba(90,60,25,.14)" stroke="none"/>';
+                  h += line(dp(a, m[2], 0), dp(b, m[2], 0), '#77572c', 1.2);
+                  h += line(dp(a, m[3], 0), dp(b, m[3], 0), '#77572c', 1.2);
+                  if (u0 <= m[0] && m[0] < u1) h += line(dp(m[0], m[2], 0), dp(m[0], m[3], 0), '#77572c', 1.2);
+                  if (u0 <= m[1] && m[1] < u1) h += line(dp(m[1], m[2], 0), dp(m[1], m[3], 0), '#77572c', 1.2);
+                });
+                // Hinges at the hinged edge.
+                [[30, 48], [152, 170]].forEach(function (hz) {
+                  var a = Math.max(u0, 0), b = Math.min(u1, 0.055);
+                  if (b - a < 0.004) return;
+                  h += poly([dp(a, hz[0], 0), dp(b, hz[0], 0), dp(b, hz[1], 0), dp(a, hz[1], 0)], '#5a4632', 'stroke="none"');
+                });
+                // Lever handle near the free edge, split per strip
+                // so a cabinet in front of the leaf covers the
+                // part of the lever behind it too.
+                var la = Math.max(u0, 0.7), lb = Math.min(u1, 0.9);
+                if (lb - la > 0.004) h += line(dp(lb, 102, 0), dp(la, 102, 0), BRASS, 3);
+                if (u0 <= 0.9 && 0.9 < u1) {
+                  var hp = dp(0.9, 102, 0);
+                  h += '<circle cx="' + hp[0].toFixed(1) + '" cy="' + hp[1].toFixed(1) + '" r="2.6" fill="' + BRASS + '" stroke="' + INK + '" stroke-width="0.8"/>';
+                }
+                var uc = (u0 + u1) / 2;
+                var cxL = g.H[0] + dv[0] * uc + nv[0] / 2, cyL = g.H[1] + dv[1] * uc + nv[1] / 2;
+                var keyL = flip ? (W - cxL) + (Dp - cyL) : cxL + cyL;
+                // exempt: the leaf swings past its wall's front
+                // plane into the room, so it clips to the room
+                // silhouette only, never to the wall slab.
+                boxes.push({ key: keyL, seq: seq++, html: h, wall: wall, exempt: true, leaf: true });
+              }
+            });
+          });
           boxes.sort(function (a, b) { return (a.key - b.key) || (a.seq - b.seq); });
           // R8a-f2 (item 3): EVERY export-door handle now rides
           // the late handle pass. R8a-f routed only the
@@ -17937,7 +18033,10 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
             // triangle cut away, no floor showing behind it)
             // while ordinary protruding boxes still cut at
             // their wall's front plane.
-            parts.push(clipToWall(b.cornerPanel ? clipAgainstFridge(liftHandles(b)) : liftHandles(b), (b.cornerPanel || b.exempt) ? null : b.wall));
+            // R37: a leaf strip keeps its brass lever inline — it
+            // must occlude/be occluded at the strip's own depth,
+            // not ride the late handle pass over nearer cabinets.
+            parts.push(clipToWall(b.leaf ? b.html : b.cornerPanel ? clipAgainstFridge(liftHandles(b)) : liftHandles(b), (b.cornerPanel || b.exempt) ? null : b.wall));
           });
           // DR-02 (round 3): the late boxes (a pinned appliance
           // standing in a blind corner's trim zone) paint now —
@@ -17955,68 +18054,11 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           // pass), so neither a nearer neighbour nor the open entry
           // leaf can ever paint over a label.
 
-          // Door slabs — back walls only. Openings on the hidden (near)
-          // walls are not drawn in this view; back-wall windows were
-          // already drawn with the back-wall panels above.
-          backWalls.forEach(function (wall) {
-            opens[wall].forEach(function (op) {
-            var s0 = op.pos, s1 = op.pos + op.w, sm = (s0 + s1) / 2;
-            if (op.type === 'window' || op.type === 'passage' || op.type === 'balcony') {
-              return;
-            } else {
-              // The door's wooden frame is NOT drawn here: it sits flat
-              // on the wall face, so it is painted with the wall panels
-              // (see the openings pass above) and the cabinets occlude
-              // it — only the swung-open slab below belongs to this
-              // late pass, because the slab stands in the room, in
-              // front of the wall and its casing.
-              // The open door itself: a thin panel (4 cm thick) hinged at the
-              // doorway edge — back face, visible edge and top are drawn so it
-              // reads as a panel swung into the room, not a flat slab. It is a
-              // touch narrower and shorter than the opening, like a real door.
-              var g = doorGeom(wall, op);
-              var DH = 204, T = 4;
-              var shrink = Math.max(0.5, (op.w - 3) / op.w);
-              var E = [g.H[0] + (g.E[0] - g.H[0]) * shrink, g.H[1] + (g.E[1] - g.H[1]) * shrink];
-              var dv = [E[0] - g.H[0], E[1] - g.H[1]];
-              var nv = [-dv[1], dv[0]], nl = Math.sqrt(nv[0] * nv[0] + nv[1] * nv[1]) || 1;
-              nv = [nv[0] / nl * T, nv[1] / nl * T];
-              function dp(u, z, off) {
-                return P(g.H[0] + dv[0] * u + (off ? nv[0] : 0), g.H[1] + dv[1] * u + (off ? nv[1] : 0), z);
-              }
-              // R8a-f2 (item 2): a swung entry leaf whose panel
-              // would stand over a dish rack's front face is NOT
-              // drawn — panel, mouldings, hinges, lever bar and
-              // knob all go with it. In N5's second view the leaf
-              // stood squarely over the rack: its brown back panel
-              // plus its own long brass lever read as a different,
-              // open rack cabinet with one long handle, and the
-              // rack's and sink's labels sat covered behind it,
-              // while the first view showed the rack's true face
-              // (two short dashes, «56.5» «56.5»). With the panel
-              // gone the rack renders identically in both views.
-              // The R8a-f flush-order fix (numbers to midTags) was
-              // not enough on its own — the panel itself had to go.
-              var slabQuad = [dp(0, 0, 0), dp(1, 0, 0), dp(1, DH, 0), dp(0, DH, 0)];
-              if (rackQuads.some(function (rq) { return quadHit(slabQuad, rq); })) return;
-              parts.push(poly([dp(0, 0, 1), dp(1, 0, 1), dp(1, DH, 1), dp(0, DH, 1)], '#8a6238'));
-              parts.push(poly([dp(1, 0, 0), dp(1, 0, 1), dp(1, DH, 1), dp(1, DH, 0)], '#77572c'));
-              parts.push(poly([dp(0, DH, 0), dp(1, DH, 0), dp(1, DH, 1), dp(0, DH, 1)], '#b0824f'));
-              parts.push(poly([dp(0, 0, 0), dp(1, 0, 0), dp(1, DH, 0), dp(0, DH, 0)], '#a97c50'));
-              // Recessed panel mouldings on the front face.
-              var mould = 'fill="rgba(90,60,25,.14)" stroke="#77572c" stroke-width="1.2" stroke-linejoin="round"';
-              parts.push('<polygon points="' + pts([dp(0.14, 118, 0), dp(0.86, 118, 0), dp(0.86, 188, 0), dp(0.14, 188, 0)]) + '" ' + mould + '/>');
-              parts.push('<polygon points="' + pts([dp(0.14, 22, 0), dp(0.86, 22, 0), dp(0.86, 100, 0), dp(0.14, 100, 0)]) + '" ' + mould + '/>');
-              // Hinges at the hinged edge.
-              parts.push(poly([dp(0, 30, 0), dp(0.055, 30, 0), dp(0.055, 48, 0), dp(0, 48, 0)], '#5a4632', 'stroke="none"'));
-              parts.push(poly([dp(0, 152, 0), dp(0.055, 152, 0), dp(0.055, 170, 0), dp(0, 170, 0)], '#5a4632', 'stroke="none"'));
-              // Lever handle near the free edge.
-              var hp = dp(0.9, 102, 0);
-              parts.push('<circle cx="' + hp[0].toFixed(1) + '" cy="' + hp[1].toFixed(1) + '" r="2.6" fill="' + BRASS + '" stroke="' + INK + '" stroke-width="0.8"/>');
-              parts.push(line(dp(0.9, 102, 0), dp(0.7, 102, 0), BRASS, 3));
-            }
-            });
-          });
+          // R37: the door slabs no longer paint here, after every
+          // cabinet — each leaf rides the depth-sorted box stream
+          // above as strips keyed by plan depth, so cabinets in
+          // front of it occlude it and cabinets behind it stay
+          // covered by it.
 
           // DR-28: the deferred tags land HERE — after the open
           // door slabs. The swung-open entry leaf used to be the
@@ -28509,6 +28551,19 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
         function wallOverflows() {
           var out = [], seen = {};
           if (!lastLayouts) return out;
+          // R37: the lock message carries the wall's own
+          // accounting (cabinets + openings + corner arms), so
+          // the breakdown can be named instead of printing the
+          // whole total as «العلب». Message only — the lock
+          // itself and every total are unchanged.
+          var trimsMsg = lastCfgs ? computeCornerTrims(lastCfgs) : null;
+          function acctFor(k, lay) {
+            if (!trimsMsg || !lay || !lay.segs) return null;
+            return wallAcct(lay.segs, trimsMsg.low[k], trimsMsg.high[k],
+              trimsMsg.trimTreat && trimsMsg.trimTreat[k] && trimsMsg.trimTreat[k].low,
+              trimsMsg.trimTreat && trimsMsg.trimTreat[k] && trimsMsg.trimTreat[k].high,
+              lastCfgs[k] && lastCfgs[k].L);
+          }
           KEYS.forEach(function (k) {
             var lay = lastLayouts[k];
             if (!lay || !lay.warns || seen[k]) return;
@@ -28516,7 +28571,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               if (seen[k] || w.indexOf('أكبر من طول الحيطة') < 0) return;
               var m = w.match(/حيطة (\S+) \((\d+) سم\) أكبر من طول الحيطة نفسها \((\d+) سم\) — زيادة (\d+) سم/);
               out.push(m
-                ? { key: k, wall: m[1], total: +m[2], len: +m[3], over: +m[4] }
+                ? { key: k, wall: m[1], total: +m[2], len: +m[3], over: +m[4], acct: acctFor(k, lay) }
                 : { key: k, wall: WNAME[k], total: 0, len: 0, over: 0 });
               seen[k] = 1;
             });
@@ -28532,7 +28587,7 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
               var manualOv = (lay.warns || []).some(function (w) { return w.indexOf('أطول من الحيطة') >= 0 || w.indexOf('اليدوية مجموعها') >= 0; });
               if (manualOv || acctOvG.total > lastCfgs[k].L + 0.01) {
                 var totalOv = Math.max(Math.round(acctOvG.total), Math.round(lastCfgs[k].L) + 1);
-                out.push({ key: k, wall: WNAME[k], total: totalOv, len: Math.round(lastCfgs[k].L), over: totalOv - Math.round(lastCfgs[k].L) });
+                out.push({ key: k, wall: WNAME[k], total: totalOv, len: Math.round(lastCfgs[k].L), over: totalOv - Math.round(lastCfgs[k].L), acct: acctOvG });
                 seen[k] = 1;
               }
             }
@@ -28540,12 +28595,18 @@ Adapted from Text-to-Layout (arXiv:2509.00543v1, Duggempudi et al.) — the pape
           return out;
         }
         function exportBlockMsg(ovs) {
+          // R37: name the breakdown and the exact remedy — the
+          // total is cabinets PLUS openings/arms, never «العلب»
+          // alone, and the fix is sized (shrink a fixed unit by
+          // the excess, or lengthen the wall to the total).
           var parts = ovs.map(function (o) {
-            return o.over
-              ? 'حيطة ' + o.wall + ' مليانة زيادة بـ ' + o.over + ' سم (العلب ' + o.total + ' سم على حيطة طولها ' + o.len + ' سم)'
-              : 'حيطة ' + o.wall + ' مليانة علب أكتر من طولها';
+            if (!o.over) return 'حيطة ' + o.wall + ' مليانة علب أكتر من طولها';
+            var bd = o.acct ? wallAcctText(o.acct, o.total).trim() : '(المجموع ' + o.total + ' سم)';
+            return 'حيطة ' + o.wall + ' مليانة زيادة بـ ' + o.over + ' سم ' + bd
+              + ' على حيطة طولها ' + o.len + ' سم — صغّر وحدة ثابتة ' + o.over
+              + ' سم أو كبّر الحيطة لـ' + o.total + ' سم';
           });
-          return 'التصدير متوقف: ' + parts.join('؛ ') + '. شيّل وحدة من الحيطة دي أو صغّر عرضها — أو كبّر طول الحيطة — والتصدير هيشتغل على طول أول ما الحيطة تتظبط.';
+          return 'التصدير متوقف: ' + parts.join('؛ ') + '. والتصدير هيشتغل على طول أول ما الحيطة تتظبط.';
         }
         // DR-07: the peninsula standing on a pinned appliance
         // locks the export exactly like an over-full wall — the
